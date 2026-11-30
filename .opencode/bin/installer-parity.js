@@ -166,14 +166,13 @@ function walk(root) {
   return { files, links };
 }
 
-/** Foto en memoria de un arbol: contenido de cada archivo y destino de cada
- *  enlace. Se compara contra el disco despues de la segunda instalacion; no
- *  hace falta copiar el arbol entero a otro directorio. */
+/** Foto en memoria de un arbol, para compararlo con el disco mas tarde sin
+ *  tener que copiarlo a otro directorio. */
 function snapshot(root) {
   const { files, links } = walk(root);
   const bytes = new Map();
   for (const f of files) bytes.set(f, fs.readFileSync(path.join(root, f)));
-  return { bytes, links: new Map(links) };
+  return { bytes, links };
 }
 
 /** Diferencias entre una foto y el arbol actual, como lineas de reporte. */
@@ -185,15 +184,13 @@ function snapshotDiff(snap, root) {
   if (gone.length) out.push('desaparecieron ' + gone.length + ': ' + gone.slice(0, SHOWN).join(', '));
   if (added.length) out.push('aparecieron ' + added.length + ': ' + added.slice(0, SHOWN).join(', '));
 
-  const linkDiff = [...snap.links.keys()].filter((k) => now.links.get(k) !== snap.links.get(k));
+  const linkDiff = [];
+  for (const [k, target] of snap.links) if (now.links.get(k) !== target) linkDiff.push(k);
   for (const k of now.links.keys()) if (!snap.links.has(k)) linkDiff.push(k);
   if (linkDiff.length) out.push('enlaces distintos: ' + linkDiff.slice(0, SHOWN).join(', '));
 
-  const changed = [];
-  for (const [k, buf] of snap.bytes) {
-    if (!now.files.has(k)) continue;
-    if (!fs.readFileSync(path.join(root, k)).equals(buf)) changed.push(k);
-  }
+  const changed = [...snap.bytes].filter(([k, buf]) =>
+    now.files.has(k) && !fs.readFileSync(path.join(root, k)).equals(buf)).map(([k]) => k);
   if (changed.length) out.push(changed.length + ' con contenido distinto: ' + changed.slice(0, SHOWN).join(', '));
   return out;
 }
@@ -232,30 +229,26 @@ function compareProfile(profile) {
   const dirPs1 = newProject(path.join(WORK, profile.name + '-ps1'), profile);
 
   const passes = profile.install || 1;
-  const afterFirst = {};
-  for (const [name, install, dir, key] of [
-    ['init-opencode.js', runNodeInstaller, dirNode, 'node'],
-    ['init-opencode.ps1', runPs1Installer, dirPs1, 'ps1'],
-  ]) {
+  const sides = [
+    { label: 'Node', file: 'init-opencode.js', install: runNodeInstaller, dir: dirNode },
+    { label: '.ps1', file: 'init-opencode.ps1', install: runPs1Installer, dir: dirPs1 },
+  ];
+  for (const side of sides) {
+    let first = null;
     for (let pass = 1; pass <= passes; pass++) {
       try {
-        install(dir);
+        side.install(side.dir);
       } catch (e) {
-        bad(name + ' fallo (exit ' + e.status + ') en la pasada ' + pass);
+        bad(side.file + ' fallo (exit ' + e.status + ') en la pasada ' + pass);
         return;
       }
-      if (pass === 1 && passes > 1) afterFirst[key] = snapshot(dir);
+      // Foto tras la primera pasada: la segunda tiene que dejar lo mismo.
+      if (pass === 1 && passes > 1) first = snapshot(side.dir);
     }
-  }
-
-  // Idempotencia: reinstalar encima no puede dejar basura ni reescribir
-  // archivos con otro contenido. Se mide por instalador, antes de comparar.
-  if (passes > 1) {
-    for (const [label, dir] of [['Node', dirNode], ['.ps1', dirPs1]]) {
-      const d = snapshotDiff(afterFirst[label === 'Node' ? 'node' : 'ps1'], dir);
-      if (d.length) bad('reinstalar cambio el arbol (' + label + '): ' + d.join(' | '));
-      else ok('reinstalar no cambia nada (' + label + '): mismas rutas, enlaces y contenido');
-    }
+    if (!first) continue;
+    const d = snapshotDiff(first, side.dir);
+    if (d.length) bad('reinstalar cambio el arbol (' + side.label + '): ' + d.join(' | '));
+    else ok('reinstalar no cambia nada (' + side.label + '): mismas rutas, enlaces y contenido');
   }
 
   const a = walk(dirNode);
