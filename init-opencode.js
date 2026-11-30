@@ -1231,6 +1231,13 @@ function main() {
 
   console.log('');
   console.log(SEP);
+
+  // Contrato de exit: un error de copia es un fallo de instalacion, no una
+  // advertencia. Antes se salia 0 con "Errores: 3" en pantalla, asi que un
+  // wrapper (CI, script de bootstrap) no podia distinguir una instalacion a
+  // medias de una completa. process.exitCode en vez de process.exit(): la
+  // salida ya se imprimio y no se pierde nada.
+  if (errors > 0) process.exitCode = 1;
 }
 
 try {

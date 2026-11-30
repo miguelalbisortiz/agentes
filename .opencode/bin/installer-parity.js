@@ -26,6 +26,11 @@
  *   cual sale del instalador: un BOM no tolera, porque counts.js y opencode lo
  *   leen con JSON.parse y el BOM ya rompio una instalacion.
  *
+ *   Ademas de comparar arboles se comprueba el CONTRATO DE EXIT: con un
+ *   error de copia los dos tienen que salir 1. Arboles iguales no cubre eso;
+ *   antes los dos salian 0 con "Errores: N" en pantalla y un wrapper (CI,
+ *   bootstrap) leia una instalacion a medias como exito.
+ *
  *   El .ps1 solo corre en Windows. En otro SO el test sale con SKIP y exit 0;
  *   el gate real es el job de Windows de la CI.
  *
@@ -280,6 +285,29 @@ function compareProfile(profile) {
   }
 }
 
+// El error se fuerza con `.agents` como ARCHIVO: el instalador intenta copiar
+// la carpeta de skills encima y falla igual en los dos runtimes (EEXIST en
+// Node, "Container cannot be copied onto existing leaf item" en PowerShell).
+// Se comprueba solo el exit code: el mensaje y el conteo de errores pueden
+// diferir sin que eso sea una divergencia.
+function checkExitContract() {
+  head('exit code: un error de copia tiene que salir 1');
+  const dirNode = newProject(path.join(WORK, 'error-node'), { name: 'error', marker: 'package.json', body: '{ "name": "demo" }\n' });
+  const dirPs1 = newProject(path.join(WORK, 'error-ps1'), { name: 'error', marker: 'package.json', body: '{ "name": "demo" }\n' });
+  for (const d of [dirNode, dirPs1]) fs.writeFileSync(path.join(d, '.agents'), 'esto es un archivo, no un directorio\n');
+
+  const runs = [
+    ['init-opencode.js', () => runNodeInstaller(dirNode)],
+    ['init-opencode.ps1', () => runPs1Installer(dirPs1)],
+  ];
+  for (const [who, install] of runs) {
+    let status = 0;
+    try { install(); } catch (e) { status = typeof e.status === 'number' ? e.status : -1; }
+    if (status === 1) ok(who + ' sale 1 (se esperaba 1)');
+    else bad(who + ' salio ' + status + ' con un error de copia (se esperaba 1)');
+  }
+}
+
 function run() {
   console.log('Pack: ' + PACK);
   console.log('Work: ' + WORK);
@@ -304,6 +332,12 @@ function run() {
     } catch (e) {
       bad('excepcion en ' + p.name + ': ' + String(e.message || e).split('\n')[0]);
     }
+  }
+
+  try {
+    checkExitContract();
+  } catch (e) {
+    bad('excepcion en exit code: ' + String(e.message || e).split('\n')[0]);
   }
 
   console.log('');

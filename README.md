@@ -311,6 +311,8 @@ Cada flag de `init-opencode.js` con su equivalente en el `.ps1`:
 
 `--force` / `-Force` se aceptan por compatibilidad, pero no cambian nada: el instalador nunca pregunta y siempre sobreescribe.
 
+**Códigos de salida:** `0` = instalación completa. `1` = hubo al menos un error de copia (revisa la línea `Errores:` del resumen). Las advertencias de conteo no cambian el código: sólo un error real lo hace. Los dos instaladores comparten el contrato y la CI lo verifica.
+
 ### Actualizar
 
 Vuelve a ejecutar el mismo comando con la misma ruta. Como la instalación es idempotente, actualiza lo que haya cambiado sin duplicar nada ni pisar tus archivos.
@@ -330,7 +332,7 @@ Se corre desde la raíz del pack:
 | Salud general del pack | `node .opencode/bin/smoke-test.js` | **32/32** |
 | El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
 | El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
-| Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node y fusión V1/V2, con docs) |
+| Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node y fusión V1/V2, con docs) + mismo exit con errores |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **9/9** |
 | Presupuesto de tokens | `node .opencode/bin/measure-tokens.js` | **33 %** · suelo 30 % PASS |
 

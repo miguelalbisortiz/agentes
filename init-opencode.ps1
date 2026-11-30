@@ -1040,3 +1040,9 @@ else {
 
 Write-Host ""
 Write-Host "====================================================" -ForegroundColor Cyan
+
+# Contrato de exit: un error de copia es un fallo de instalacion, no una
+# advertencia. Antes se salia 0 con "Errores: N" en pantalla, asi que un
+# wrapper (CI, script de bootstrap) no podia distinguir una instalacion a
+# medias de una completa. Mismo contrato que init-opencode.js.
+if ($script:errors -gt 0) { exit 1 }
