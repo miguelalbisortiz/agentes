@@ -1,0 +1,11 @@
+# Finales de linea fijados en el repo, no por maquina.
+#
+# WHY: con core.autocrlf=true cada `git add` avisaba "LF will be replaced by
+# CRLF", y el arbol que instalaba el test de paridad dependia del checkout y
+# no del commit: el mismo SHA daba bytes distintos en Windows y en Linux. Con
+# `eol=lf` el indice y el checkout coinciden en todos los SO, asi que comparar
+# byte a byte es reproducible.
+#
+# Los scripts que solo corren en Windows (PowerShell) funcionan con LF; el pack
+# no tiene .bat ni .cmd, que serian los unicos que exigirian CRLF.
+* text=auto eol=lf
