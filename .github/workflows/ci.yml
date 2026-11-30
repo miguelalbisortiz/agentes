@@ -147,6 +147,26 @@ jobs:
       - name: "eval-static (E1-E9)"
         run: node .opencode/bin/eval-static.js
 
+      # project-profile only emits an LSP entry when the binary is on PATH;
+      # where no language server is installed that branch never runs, which is
+      # exactly the "declared but never executed" pattern this repo rejects.
+      # typescript-language-server is cheap to install and enough to walk it.
+      - name: "project-profile: LSP override with binary present"
+        run: |
+          npm install -g typescript-language-server typescript
+          mkdir -p "$RUNNER_TEMP/lsp-fixture"
+          cd "$RUNNER_TEMP/lsp-fixture"
+          printf '{ "name": "demo", "devDependencies": { "typescript": "^5" } }\n' > package.json
+          printf '' > tsconfig.json
+          node "$GITHUB_WORKSPACE/.opencode/bin/project-profile.js" --json . > plan.json
+          node -e "
+            const p = require('./plan.json');
+            const s = p.lsp.servers.typescript;
+            if (!s) { console.error('falta el override LSP de typescript'); process.exit(1); }
+            if (!s.command.length || !s.extensions.includes('.ts')) { console.error('override LSP incompleto: ' + JSON.stringify(s)); process.exit(1); }
+            console.log('ok: ' + s.command.join(' ') + '  ' + s.extensions.join(' '));
+          "
+
       # The point of this job: install the pack for real on Ubuntu.
       - name: "installer-test.js (Node)"
         run: node .opencode/bin/installer-test.js
