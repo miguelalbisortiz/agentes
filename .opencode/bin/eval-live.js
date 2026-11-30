@@ -39,7 +39,9 @@ const { spawnSync } = require('child_process');
 // ---------------------------------------------------------------------------
 
 const PACK = path.resolve(__dirname, '..', '..');
-const CASES_FILE = path.join(PACK, 'evals', 'cases', 'live.json');
+// Fuera de evals/cases/: ese directorio es el dataset de eval-static, que carga
+// todos sus *.json y avisaba "case sin id/kind" por cada caso de este archivo.
+const CASES_FILE = path.join(PACK, 'evals', 'live.json');
 // El instalador del pack. NO confundir con project-init.js: ese solo gestiona
 // docs/PROJECT.md y ni siquiera tiene flag --project-path (lo ignora y escribe
 // en el cwd, que fue como destrozo un PROJECT.md en el propio pack).
