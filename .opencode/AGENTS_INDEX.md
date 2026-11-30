@@ -154,7 +154,7 @@
 - **90** agents (.opencode/agents)
 - **74** commands (.opencode/commands)
 - **59** skills (.agents/skills)
-- **21** native CLIs (.opencode/bin)
+- **22** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **2** active MCPs + **14** optional MCP(s)
 <!-- COUNTS-END -->

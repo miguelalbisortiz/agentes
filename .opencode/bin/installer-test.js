@@ -6,7 +6,7 @@
  *   init-opencode.js is a full port of init-opencode.ps1 and rewrote every
  *   copy path of the installer. The risks are the ones the PowerShell suite
  *   was written for, so this file is a faithful port of installer-test.ps1:
- *   same 7 scenarios, same 48 checks, same messages - but running the Node
+ *   same 7 scenarios, same 49 checks, same messages - but running the Node
  *   installer, from Node, with zero dependencies.
  *
  * Scenarios:

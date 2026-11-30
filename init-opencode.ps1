@@ -281,14 +281,14 @@ $pkCommands = (Get-ChildItem (Join-Path $PackPath ".opencode\commands\*.md") -Er
 $pkSkills   = (Get-ChildItem (Join-Path $PackPath ".agents\skills") -Directory -ErrorAction SilentlyContinue).Count
 $pkMcpCfg   = Join-Path $PackPath "opencode.json"
 $pkMcpNames = @()
-if (Test-Path $pkMcpCfg) { try { $pkMcpNames = @((Get-Content $pkMcpCfg -Raw | ConvertFrom-Json).mcp.PSObject.Properties.Name) } catch {} }
+if (Test-Path $pkMcpCfg) { try { $pkMcpNames = @((Get-Content $pkMcpCfg -Raw | ConvertFrom-Json).mcp.servers.PSObject.Properties.Name) } catch {} }
 $pkMcpLine  = if ($pkMcpNames.Count) { "$($pkMcpNames.Count) MCPs ($($pkMcpNames -join ', '))" } else { "MCPs: sin configurar" }
 Write-Host "  - $pkAgents agents especializados" -ForegroundColor White
 Write-Host "  - $pkCommands slash commands" -ForegroundColor White
 Write-Host "  - $pkSkills skills" -ForegroundColor White
 Write-Host "  - $pkMcpLine" -ForegroundColor White
 Write-Host "  - 16+ CLI scripts" -ForegroundColor White
-Write-Host "  - Plugins (vibeguard, pty, dcp)" -ForegroundColor White
+Write-Host "  - Plugins (hookify, local V2)" -ForegroundColor White
 Write-Host "  - Manual completo" -ForegroundColor White
 if ($AgentsToDrop.Count -gt 0) {
     Write-Host "  - Filtro de stack '$DetectedStack': $($AgentsToDrop.Count) agentes de lenguaje NO se copian" -ForegroundColor DarkCyan
@@ -421,6 +421,153 @@ function Merge-JsonConservative {
     }
 }
 
+# --- Plan de activacion (misma fuente que init-opencode.js) ---
+# El perfil decide MCP y LSP por proyecto. Para no duplicar esa tabla aqui (la
+# duplicacion es como divergieron los dos instaladores), se pide el plan a
+# project-profile.js, que es la unica fuente de verdad. Sin Node o sin plan,
+# se cae a la config del pack maestro.
+$ProfilePlan = $null
+$profilerJs = Join-Path $PackPath ".opencode\bin\project-profile.js"
+if (Test-Path $profilerJs) {
+    $planArgs = @($profilerJs, $ProjectPath, "--json")
+    if (-not $AllAgents -and $Stack) { $planArgs += @("--stack", $Stack) }
+    try {
+        $rawPlan = & node @planArgs 2>$null
+        if ($LASTEXITCODE -eq 0 -and $rawPlan) {
+            $ProfilePlan = (($rawPlan -join "`n") | ConvertFrom-Json -ErrorAction Stop)
+        }
+    } catch { $ProfilePlan = $null }
+}
+if (-not $ProfilePlan) {
+    Write-Host "[WARN] project-profile.js no respondio: MCP/LSP salen de la config del pack" -ForegroundColor Yellow
+}
+
+# Genera la configuracion del proyecto a partir del plan, igual que
+# applyProfileConfig() del instalador Node: MCP/LSP/plugins son el alcance del
+# proyecto, el resto de claves del pack se conservan.
+function Get-ProfileConfig {
+    param([string]$PackDir, $Plan)
+    $packCfgPath = Join-Path $PackDir "opencode.json"
+    if (-not (Test-Path $packCfgPath)) { return $null }
+    $packCfg = Get-Content $packCfgPath -Raw | ConvertFrom-Json
+
+    $generated = [ordered]@{}
+    foreach ($p in $packCfg.PSObject.Properties) {
+        if (@("mcp", "lsp", "plugins", "plugin", "snapshot") -contains $p.Name) { continue }
+        $generated[$p.Name] = $p.Value
+    }
+    $generated["snapshots"] = if ($null -ne $packCfg.snapshots) { $packCfg.snapshots } else { $false }
+
+    # MCP del plan: definicion del pack (context7) o del catalogo opcional.
+    $catalog = @()
+    $catPath = Join-Path $PackDir ".opencode\mcp.optional.json"
+    if (Test-Path $catPath) { try { $catalog = @((Get-Content $catPath -Raw | ConvertFrom-Json).optional_mcps) } catch {} }
+    $servers = [ordered]@{}
+    if ($Plan -and $Plan.mcp) {
+        foreach ($m in @($Plan.mcp.enabled)) {
+            $name = $m.name
+            if ($packCfg.mcp.servers.PSObject.Properties[$name]) {
+                $servers[$name] = $packCfg.mcp.servers.$name
+            } else {
+                $opt = $catalog | Where-Object { $_.name -eq $name } | Select-Object -First 1
+                if ($opt) { $servers[$name] = [pscustomobject]@{ type = "local"; command = @($opt.command) } }
+            }
+        }
+    } elseif ($packCfg.mcp.servers) {
+        foreach ($p in $packCfg.mcp.servers.PSObject.Properties) { $servers[$p.Name] = $p.Value }
+    }
+    $generated["mcp"] = [pscustomobject]@{ servers = [pscustomobject]$servers }
+
+    # LSP: los servidores integrados son `lsp: true`; el objeto solo aparece
+    # cuando el plan declara un servidor para el stack detectado.
+    $lspIds = @()
+    if ($Plan -and $Plan.lsp -and $Plan.lsp.servers) { $lspIds = @($Plan.lsp.servers.PSObject.Properties.Name) }
+    if ($lspIds.Count -gt 0) {
+        $lspObj = [ordered]@{}
+        foreach ($id in $lspIds) { $lspObj[$id] = $Plan.lsp.servers.$id }
+        $generated["lsp"] = [pscustomobject]$lspObj
+    } elseif ($Plan -and $Plan.lsp -and $Plan.lsp.enableBuiltins) {
+        $generated["lsp"] = $true
+    } elseif ($packCfg.lsp -ne $null) {
+        $generated["lsp"] = $packCfg.lsp
+    }
+
+    if ($Plan -and $Plan.plugins -and @($Plan.plugins.install).Count -gt 0) {
+        $generated["plugins"] = @($Plan.plugins.install)
+    }
+    return [pscustomobject]$generated
+}
+
+function Merge-ProfileConfig {
+    param($Generated, [string]$Destination, [string]$Description)
+    if (-not $Generated) { $script:skipped++; return }
+
+    if (-not (Test-Path $Destination)) {
+        try {
+            $newJson = $Generated | ConvertTo-Json -Depth 32
+            $null = $newJson | ConvertFrom-Json
+            # Sin BOM: counts.js y opencode leen el archivo con JSON.parse y el
+            # BOM de Set-Content -Encoding UTF8 (PS 5.1) rompia el parseo.
+            [System.IO.File]::WriteAllText($Destination, $newJson, (New-Object System.Text.UTF8Encoding($false)))
+            Write-Host "  [OK] $Description (creado desde el perfil)" -ForegroundColor Green
+            $script:copied++
+        } catch {
+            Write-Host "  [ERROR] $Description - $($_.Exception.Message)" -ForegroundColor Red
+            $script:errors++
+        }
+        return
+    }
+
+    try {
+        $dst = Get-Content $Destination -Raw -ErrorAction Stop | ConvertFrom-Json
+        $changed = $false
+        foreach ($p in $Generated.PSObject.Properties) {
+            if (-not $dst.PSObject.Properties[$p.Name]) {
+                $dst | Add-Member -NotePropertyName $p.Name -NotePropertyValue $p.Value
+                $changed = $true
+                continue
+            }
+            # Igual que el instalador Node: mcp suma servidores y lsp suma ids;
+            # una clave que el proyecto ya tiene nunca se pisa.
+            if ($p.Name -eq "mcp" -and $dst.mcp -is [System.Management.Automation.PSCustomObject] -and $p.Value.servers) {
+                if ($dst.mcp.servers -isnot [System.Management.Automation.PSCustomObject]) {
+                    $dst.mcp | Add-Member -NotePropertyName "servers" -NotePropertyValue $p.Value.servers -Force
+                    $changed = $true
+                    continue
+                }
+                foreach ($s in $p.Value.servers.PSObject.Properties) {
+                    if (-not $dst.mcp.servers.PSObject.Properties[$s.Name]) {
+                        $dst.mcp.servers | Add-Member -NotePropertyName $s.Name -NotePropertyValue $s.Value
+                        $changed = $true
+                    }
+                }
+                continue
+            }
+            if ($p.Name -eq "lsp" -and $p.Value -is [System.Management.Automation.PSCustomObject] -and $dst.lsp -is [System.Management.Automation.PSCustomObject]) {
+                foreach ($id in $p.Value.PSObject.Properties) {
+                    if (-not $dst.lsp.PSObject.Properties[$id.Name]) {
+                        $dst.lsp | Add-Member -NotePropertyName $id.Name -NotePropertyValue $id.Value
+                        $changed = $true
+                    }
+                }
+            }
+        }
+        if (-not $changed) {
+            Write-Host "  [OK] $Description (sin cambios: lo del proyecto ya lo cubre)" -ForegroundColor Green
+            $script:copied++
+            return
+        }
+        $newJson = $dst | ConvertTo-Json -Depth 32
+        $null = $newJson | ConvertFrom-Json
+        [System.IO.File]::WriteAllText($Destination, $newJson, (New-Object System.Text.UTF8Encoding($false)))
+        Write-Host "  [OK] $Description (fusionado conservador: solo claves nuevas del perfil)" -ForegroundColor Green
+        $script:copied++
+    } catch {
+        Write-Host "  [WARN] $Description ilegible -> se conserva el del proyecto (no se sobreescribe)" -ForegroundColor Yellow
+        $script:skipped++
+    }
+}
+
 # Contadores
 $script:copied = 0
 $script:skipped = 0
@@ -434,7 +581,7 @@ Write-Host "[1/7] Archivos raiz..." -ForegroundColor Yellow
 Write-Host "----------------------------------------------------" -ForegroundColor DarkGray
 
 # Fusion conservadora: el proyecto manda, el pack solo aporta lo que falta.
-Merge-JsonConservative -Source (Join-Path $PackPath "opencode.json") -Destination (Join-Path $ProjectPath "opencode.json") -Description "opencode.json (MCP activo: context7; el resto, opt-in)"
+Merge-ProfileConfig -Generated (Get-ProfileConfig -PackDir $PackPath -Plan $ProfilePlan) -Destination (Join-Path $ProjectPath "opencode.json") -Description "opencode.json (MCP/LSP del perfil; el resto, opt-in)"
 Merge-JsonConservative -Source (Join-Path $PackPath "skills-lock.json") -Destination (Join-Path $ProjectPath "skills-lock.json") -Description "skills-lock.json"
 Merge-Gitignore -Source (Join-Path $PackPath ".gitignore") -Destination (Join-Path $ProjectPath ".gitignore")
 
@@ -844,8 +991,9 @@ foreach ($check in $checks) {
 $mcpConfig = Join-Path $ProjectPath "opencode.json"
 if (Test-Path $mcpConfig) {
     $config = Get-Content $mcpConfig -Raw | ConvertFrom-Json
-    $mcpCount = ($config.mcp | Get-Member -MemberType NoteProperty).Count
-    $mcpList = (@($config.mcp | Get-Member -MemberType NoteProperty) | ForEach-Object { $_.Name }) -join ', '
+    $mcpNames = @($config.mcp.servers.PSObject.Properties.Name)
+    $mcpCount = $mcpNames.Count
+    $mcpList = $mcpNames -join ', '
     Write-Host "  [OK] MCPs configurados: $mcpCount ($mcpList)" -ForegroundColor Green
 }
 
@@ -864,7 +1012,7 @@ if ($allGood -and $script:errors -eq 0) {
     $finCommands = (Get-ChildItem (Join-Path $ProjectPath ".opencode\commands\*.md") -ErrorAction SilentlyContinue).Count
     $finSkills   = (Get-ChildItem (Join-Path $ProjectPath ".agents\skills") -Directory -ErrorAction SilentlyContinue).Count
     $finMcpCount = 0; $finMcpNames = @()
-    if (Test-Path $mcpConfig) { try { $cfg = Get-Content $mcpConfig -Raw | ConvertFrom-Json; $finMcpNames = @($cfg.mcp.PSObject.Properties.Name); $finMcpCount = $finMcpNames.Count } catch {} }
+    if (Test-Path $mcpConfig) { try { $cfg = Get-Content $mcpConfig -Raw | ConvertFrom-Json; $finMcpNames = @($cfg.mcp.servers.PSObject.Properties.Name); $finMcpCount = $finMcpNames.Count } catch {} }
 
     Write-Host "  [EXITO] Pack instalado correctamente!" -ForegroundColor Green
     Write-Host ""
@@ -874,7 +1022,7 @@ if ($allGood -and $script:errors -eq 0) {
     Write-Host "    - $finSkills skills (stripe, clerk, supabase, docker, vercel, etc.)" -ForegroundColor White
     Write-Host "    - $finMcpCount MCPs$(if ($finMcpNames.Count) { ' (' + ($finMcpNames -join ', ') + ')' })" -ForegroundColor White
     Write-Host "    - CLI scripts de validacion y utilidades" -ForegroundColor White
-    Write-Host "    - Plugins (vibeguard, pty, dcp)" -ForegroundColor White
+    Write-Host "    - Plugins (hookify, local V2)" -ForegroundColor White
     Write-Host "    - Manual completo" -ForegroundColor White
     Write-Host "    - Templates y estructura docs" -ForegroundColor White
     Write-Host ""

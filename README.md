@@ -22,7 +22,7 @@ Sobre el ecosistema de desarrollo de software con IA, este pack no aplica una pr
 - **90** agents (.opencode/agents)
 - **74** commands (.opencode/commands)
 - **59** skills (.agents/skills)
-- **21** native CLIs (.opencode/bin)
+- **22** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **2** active MCPs + **14** optional MCP(s)
 <!-- COUNTS-END -->
@@ -255,7 +255,7 @@ Si Windows bloquea el script por política de ejecución:
 powershell -ExecutionPolicy Bypass -File init-opencode.ps1 -ProjectPath "C:\mi-proyecto"
 ```
 
-> **Los dos producen exactamente el mismo árbol.** La CI lo comprueba fichero a fichero: 249 archivos, 0 diferencias de contenido.
+> **Los dos producen exactamente el mismo árbol.** La CI lo comprueba instalando el mismo perfil con cada uno y comparando los árboles completos: 342 archivos en un proyecto Flutter y 351 en uno Node, 0 diferencias de contenido. Todo se compara byte a byte salvo `opencode.json`, que se compara como JSON porque cada runtime lo formatea distinto (2 espacios y LF en Node, 4 y CRLF en `ConvertTo-Json`); el contenido también tiene que coincidir.
 
 El instalador **no pregunta nada**: se lanza y corre solo hasta el final.
 
@@ -329,13 +329,14 @@ Se corre desde la raíz del pack:
 | Frontmatter de agents, skills y commands | `node .opencode/bin/validate-frontmatter.js` | **538 · 0 fallos** |
 | Salud general del pack | `node .opencode/bin/smoke-test.js` | **32/32** |
 | El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
-| El instalador legado | `node .opencode/bin/installer-test.ps1` | **48/48** — sin perfil ni poda |
+| El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
+| Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **342/351 archivos · 0 diferencias** |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **9/9** |
 | Presupuesto de tokens | `node .opencode/bin/measure-tokens.js` | **33 %** · suelo 30 % PASS |
 
 ### Gate en CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) corre **en cada push y en cada pull request** en **dos jobs**: `verify` (Windows, con **ambos** instaladores) y `linux` (Ubuntu, con el instalador Node). Un cambio que rompa cualquier chequeo **no llega**.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) corre **en cada push y en cada pull request** en **dos jobs**: `verify` (Windows, con **ambos** instaladores y el test de paridad entre ellos) y `linux` (Ubuntu, con el instalador Node). Un cambio que rompa cualquier chequeo **no llega**.
 
 `measure-tokens` corre ahí **solo informativo** (`continue-on-error`). Sale en **verde** cuando se cumple el suelo del 30 % y en rojo si cae por debajo. **La meta del 40 % se reporta como `OPEN`, no como fallo**: un objetivo aspiracional que hace enrojar un comando que todo el mundo ejecuta en local, mientras la CI lo deja pasar, es una métrica sobre la que nadie actúa. El suelo real lo fija el caso `E7`.
 
