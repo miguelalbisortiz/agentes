@@ -37,7 +37,13 @@ function New-Project([string]$Path, [string]$Marker = 'pubspec.yaml') {
     if (Test-Path $Path) { Remove-Item $Path -Recurse -Force -ErrorAction SilentlyContinue }
     New-Item -ItemType Directory -Path $Path -Force | Out-Null
     # El marker va ANTES de init: asi Detect-Stack ve el stack real
-    if ($Marker) { Set-Content -Path (Join-Path $Path $Marker) -Value 'name: x' }
+    # package.json tiene que ser JSON valido: Node 24 aborta cualquier script si
+    # el package.json padre no parsea (ERR_INVALID_PACKAGE_CONFIG), asi que T6
+    # fallaba en counts/smoke por el marker, no por el instalador.
+    if ($Marker) {
+        $body = if ($Marker -like '*.json') { '{ "name": "x" }' } else { 'name: x' }
+        Set-Content -Path (Join-Path $Path $Marker) -Value $body
+    }
     return $Path
 }
 

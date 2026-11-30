@@ -80,7 +80,13 @@ function head(msg) {
 function newProject(dir, marker = 'pubspec.yaml') {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  if (marker) fs.writeFileSync(path.join(dir, marker), 'name: x\n');
+  // package.json tiene que ser JSON valido: Node 24 aborta cualquier script si
+  // el package.json padre no parsea (ERR_INVALID_PACKAGE_CONFIG), asi que T6
+  // fallaba en counts/smoke por el marker, no por el instalador.
+  if (marker) {
+    const body = marker.endsWith('.json') ? '{ "name": "x" }\n' : 'name: x\n';
+    fs.writeFileSync(path.join(dir, marker), body);
+  }
   return dir;
 }
 
