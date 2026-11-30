@@ -110,6 +110,72 @@ function Detect-Stack {
     return ""
 }
 
+# Quita de las superficies de dispatch las filas de tabla y vinetas que solo
+# nombran agentes que el perfil no instalo: borrar el .md deja al router, a los
+# comandos, a AGENTS.md y a manual/ROUTE.md despachando a un id muerto. Una fila
+# que ademas nombre a un agente conservado se queda, y la prosa no se toca.
+# Respeta BOM y CRLF, igual que la poda de filas del router. Devuelve cuantas
+# lineas se fueron y en cuantos archivos.
+function Remove-AgentRefs([string]$ProjectPath, [string[]]$Dropped = @(), [string[]]$Kept = @()) {
+    $result = @{ Removed = 0; Files = 0 }
+    if ($Dropped.Count -eq 0) { return $result }
+
+    # Un regex por lista y no uno por linea: en una instalacion tipica son ~190
+    # superficies por 26 agentes podados, o sea ~500k Regex si se compilan
+    # dentro del bucle.
+    $alt = (($Dropped | ForEach-Object { [regex]::Escape($_) }) -join '|')
+    $droppedRe = [regex]::new('(^|[^A-Za-z0-9_-])(' + $alt + ')($|[^A-Za-z0-9_-])')
+    $keptRe = $null
+    if ($Kept.Count -gt 0) {
+        $keptAlt = (($Kept | ForEach-Object { [regex]::Escape($_) }) -join '|')
+        $keptRe = [regex]::new('(^|[^A-Za-z0-9_-])(' + $keptAlt + ')($|[^A-Za-z0-9_-])')
+    }
+    # Solo filas de tabla y vinetas: son entradas de dispatch.
+    $entryRe = [regex]::new('^[ \t]*(\||[-*][ \t]|[0-9]+\.[ \t])')
+
+    # -LiteralPath: una ruta de proyecto con '[' o ']' no debe leerse como wildcard.
+    $agentsDir = Join-Path $ProjectPath '.opencode\agents'
+    $cmdsDir = Join-Path $ProjectPath '.opencode\commands'
+    $skillsDir = Join-Path $ProjectPath '.agents\skills'
+    $surfaces = @()
+    $surfaces += @(Get-ChildItem -LiteralPath $agentsDir -Filter '*.md' -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    $surfaces += @(Get-ChildItem -LiteralPath $cmdsDir -Filter '*.md' -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    foreach ($skill in @(Get-ChildItem -LiteralPath $skillsDir -Directory -ErrorAction SilentlyContinue)) {
+        $skillMd = Join-Path $skill.FullName 'SKILL.md'
+        if (Test-Path -LiteralPath $skillMd) { $surfaces += $skillMd }
+    }
+    foreach ($rel in @('.opencode\AGENTS.md', '.opencode\manual\ROUTE.md')) {
+        $p = Join-Path $ProjectPath $rel
+        if (Test-Path -LiteralPath $p) { $surfaces += $p }
+    }
+
+    foreach ($f in $surfaces) {
+        # Un archivo borrado o bloqueado no debe tumbar la instalacion.
+        try { $bytes = [System.IO.File]::ReadAllBytes($f) } catch { continue }
+        $hadBom = ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+        $raw = [System.Text.Encoding]::UTF8.GetString($bytes)
+        if ($hadBom) { $raw = $raw.Substring(1) }
+        $eol = if ($raw.Contains("`r`n")) { "`r`n" } else { "`n" }
+        $out = New-Object System.Collections.Generic.List[string]
+        $localRemoved = 0
+        foreach ($line in [regex]::Split($raw, '\r?\n')) {
+            $onlyDropped = $droppedRe.IsMatch($line) -and -not ($keptRe -and $keptRe.IsMatch($line))
+            if ($onlyDropped -and $entryRe.IsMatch($line)) {
+                $localRemoved++
+                continue
+            }
+            $out.Add($line)
+        }
+        if ($localRemoved -gt 0) {
+            # UTF8Encoding($hadBom): el BOM solo se escribe si el original lo tenia.
+            [System.IO.File]::WriteAllText($f, ($out -join $eol), (New-Object System.Text.UTF8Encoding($hadBom)))
+            $result.Removed += $localRemoved
+            $result.Files++
+        }
+    }
+    return $result
+}
+
 # Pool de agentes SOLO ligados a un lenguaje (los demas son multi-stack
 # o de proceso y se copian siempre: prd-agent, planner, report-auditor,
 # security-reviewer, code-reviewer, tdd-guide, doc-updater, etc.)
@@ -483,57 +549,13 @@ if ($SkillsToDrop.Count -gt 0) {
 }
 
 # --- Poda de referencias a agentes descartados ---
-# Borrar el .md no basta: el router, los comandos, AGENTS.md, manual/ROUTE.md y
-# las propias fichas de agente siguen nombrando al reviewer que no se instalo y
-# el dispatch acaba en un id muerto. Se quitan SOLO filas de tabla y vinetas
-# (entradas de dispatch): una frase de prosa puede explicar un flujo y se deja
-# intacta. Respeta BOM y CRLF, igual que la poda de filas del router.
+# Borrar el .md no basta: el router, los comandos, AGENTS.md y manual/ROUTE.md
+# seguirian despachando al reviewer que no se instalo. Ver Remove-AgentRefs.
 if ($AgentsToDrop.Count -gt 0) {
-    $keptAgents = @(Get-ChildItem (Join-Path $ProjectPath ".opencode\agents\*.md") -ErrorAction SilentlyContinue | ForEach-Object { $_.BaseName })
-    $surfaces = @()
-    $surfaces += @(Get-ChildItem (Join-Path $ProjectPath ".opencode\agents\*.md") -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
-    $surfaces += @(Get-ChildItem (Join-Path $ProjectPath ".opencode\commands\*.md") -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
-    $surfaces += @(Get-ChildItem (Join-Path $ProjectPath ".agents\skills\*\SKILL.md") -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
-    foreach ($rel in @(".opencode\AGENTS.md", ".opencode\manual\ROUTE.md")) {
-        $surfacePath = Join-Path $ProjectPath $rel
-        if (Test-Path $surfacePath) { $surfaces += $surfacePath }
-    }
-
-    $removedRefs = 0
-    $filesTouched = 0
-    foreach ($f in $surfaces) {
-        $bytes = [System.IO.File]::ReadAllBytes($f)
-        $hadBom = ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
-        $raw = [System.Text.Encoding]::UTF8.GetString($bytes)
-        if ($hadBom) { $raw = $raw.Substring(1) }
-        $eol = if ($raw.Contains("`r`n")) { "`r`n" } else { "`n" }
-        $out = New-Object System.Collections.Generic.List[string]
-        $localRemoved = 0
-        foreach ($line in [regex]::Split($raw, '\r?\n')) {
-            $hit = $false
-            foreach ($d in $AgentsToDrop) {
-                if ($line -match ('(^|[^A-Za-z0-9_-])' + [regex]::Escape($d) + '($|[^A-Za-z0-9_-])')) { $hit = $true; break }
-            }
-            if (-not $hit) { $out.Add($line); continue }
-            $alive = $false
-            foreach ($k in $keptAgents) {
-                if ($line -match ('(^|[^A-Za-z0-9_-])' + [regex]::Escape($k) + '($|[^A-Za-z0-9_-])')) { $alive = $true; break }
-            }
-            if ($alive) { $out.Add($line); continue }
-            # Solo filas de tabla y vinetas: la prosa se deja intacta.
-            if ($line -notmatch '^[ \t]*\||^[ \t]*([-*]|[0-9]+\.)[ \t]') { $out.Add($line); continue }
-            $localRemoved++
-        }
-        if ($localRemoved -gt 0) {
-            $text = ($out -join $eol)
-            if ($hadBom) { $text = ([string][char]0xFEFF) + $text }
-            [System.IO.File]::WriteAllText($f, $text, (New-Object System.Text.UTF8Encoding($false)))
-            $removedRefs += $localRemoved
-            $filesTouched++
-        }
-    }
-    if ($removedRefs -gt 0) {
-        Write-Host "  [OK] Dispatch: $removedRefs referencias a agentes descartados podadas en $filesTouched archivos" -ForegroundColor Green
+    $keptAgents = @(Get-ChildItem -LiteralPath (Join-Path $ProjectPath ".opencode\agents") -Filter '*.md' -File -ErrorAction SilentlyContinue | ForEach-Object { $_.BaseName })
+    $prune = Remove-AgentRefs -ProjectPath $ProjectPath -Dropped $AgentsToDrop -Kept $keptAgents
+    if ($prune.Removed -gt 0) {
+        Write-Host "  [OK] Dispatch: $($prune.Removed) referencias a agentes descartados podadas en $($prune.Files) archivos" -ForegroundColor Green
     }
 }
 
