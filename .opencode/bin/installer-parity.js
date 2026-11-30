@@ -13,14 +13,15 @@
  *
  * QUE COMPARA
  *   Instala el mismo perfil en dos proyectos limpios, uno con cada instalador,
- *   y compara los arboles completos:
+ *   y compara los arboles completos (agents, commands, skills, docs, bin):
  *     - mismo conjunto de rutas (archivos y enlaces)
  *     - mismo contenido, byte a byte
  *     - enlaces (junction en Windows) con el mismo destino relativo
  *   Unica excepcion: opencode.json se compara como JSON, no como bytes. Cada
  *   runtime lo serializa distinto (2 espacios + LF en Node, 4 + CRLF en
- *   ConvertTo-Json) y el contenido es lo que importa. Si el JSON difiere, el
- *   test falla igual: no hay tolerancia semantica.
+ *   ConvertTo-Json) y el contenido es lo que importa. El JSON se parsea tal
+ *   cual sale del instalador: un BOM no tolera, porque counts.js y opencode lo
+ *   leen con JSON.parse y el BOM ya rompio una instalacion.
  *
  *   El .ps1 solo corre en Windows. En otro SO el test sale con SKIP y exit 0;
  *   el gate real es el job de Windows de la CI.
@@ -78,16 +79,19 @@ function newProject(dir, profile) {
   return dir;
 }
 
+// --skip-install / -SkipInstall en los dos: la fase npm sale a la red y el
+// pack no instala plugins npm, asi que no hay nada que comparar. Los docs SI
+// se instalan: forman parte del arbol que promete la README.
 function runNodeInstaller(project) {
   execFileSync(process.execPath, [
-    INIT_NODE, '--project-path', project, '--skip-install', '--skip-docs', '--force',
+    INIT_NODE, '--project-path', project, '--skip-install', '--force',
   ], { cwd: PACK, stdio: 'pipe', encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 }
 
 function runPs1Installer(project) {
   execFileSync('powershell.exe', [
     '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', INIT_PS1,
-    '-ProjectPath', project, '-SkipInstall', '-SkipDocs', '-Force',
+    '-ProjectPath', project, '-SkipInstall', '-Force',
   ], { cwd: PACK, stdio: 'pipe', encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 }
 
@@ -100,9 +104,9 @@ function linkTarget(root, linkAbs) {
   return process.platform === 'win32' ? r.toLowerCase() : r;
 }
 
-/** Arbol sin seguir enlaces: { files: Map<rel, size>, links: Map<rel, target> } */
+/** Arbol sin seguir enlaces: { files: Set<rel>, links: Map<rel, target> } */
 function walk(root) {
-  const files = new Map();
+  const files = new Set();
   const links = new Map();
 
   (function rec(dirRel) {
@@ -112,7 +116,7 @@ function walk(root) {
       const st = fs.lstatSync(path.join(root, r));
       if (st.isSymbolicLink()) links.set(r, linkTarget(root, path.join(root, r)));
       else if (st.isDirectory()) rec(r);
-      else if (st.isFile()) files.set(r, st.size);
+      else if (st.isFile()) files.add(r);
     }
   })('');
 
@@ -168,8 +172,8 @@ function compareProfile(profile) {
   const a = walk(dirNode);
   const b = walk(dirPs1);
 
-  const onlyNode = [...a.files.keys()].filter((k) => !b.files.has(k));
-  const onlyPs1 = [...b.files.keys()].filter((k) => !a.files.has(k));
+  const onlyNode = [...a.files].filter((k) => !b.files.has(k));
+  const onlyPs1 = [...b.files].filter((k) => !a.files.has(k));
   if (onlyNode.length === 0 && onlyPs1.length === 0) {
     ok('mismas rutas de archivo: ' + a.files.size);
   } else {
@@ -189,7 +193,7 @@ function compareProfile(profile) {
     ok('mismos enlaces: ' + a.links.size + ' (' + [...a.links.keys()].join(', ') + ')');
   }
 
-  const shared = [...a.files.keys()].filter((k) => b.files.has(k)).sort();
+  const shared = [...a.files].filter((k) => b.files.has(k)).sort();
   let byteBad = 0;
   let jsonOk = 0;
   const byteDiffs = [];
@@ -200,8 +204,8 @@ function compareProfile(profile) {
     if (k === 'opencode.json') {
       let ja = null;
       let jb = null;
-      try { ja = JSON.parse(bufA.toString('utf8').replace(/^\uFEFF/, '')); } catch { /* se reporta abajo */ }
-      try { jb = JSON.parse(bufB.toString('utf8').replace(/^\uFEFF/, '')); } catch { /* idem */ }
+      try { ja = JSON.parse(bufA.toString('utf8')); } catch { /* se reporta abajo */ }
+      try { jb = JSON.parse(bufB.toString('utf8')); } catch { /* idem */ }
       if (ja === null || jb === null) {
         byteDiffs.push(k + ': no parsea como JSON');
         continue;
@@ -218,13 +222,11 @@ function compareProfile(profile) {
     }
   }
 
-  if (byteBad === 0) ok('contenido identico byte a byte: ' + (shared.length - jsonOk) + ' archivos');
+  if (byteBad === 0) ok('contenido identico: ' + (shared.length - jsonOk) + ' archivos byte a byte + opencode.json como JSON');
   else bad(byteBad + ' archivos con contenido distinto: ' + byteDiffs.join(', '));
 
   if (jsonDiffs.length === 0) ok('opencode.json equivalente como JSON (formato distinto, mismo contenido)');
   else bad('opencode.json distinto: ' + jsonDiffs.slice(0, SHOWN).join(' | '));
-
-  console.log('  INFO  archivos comparados: ' + shared.length + ' (opencode.json como JSON)');
 }
 
 function run() {

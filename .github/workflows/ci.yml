@@ -78,13 +78,13 @@ jobs:
       - name: "smoke-test"
         run: node .opencode/bin/smoke-test.js
 
-      - name: "installer-test (49 checks)"
+      - name: "installer-test (PowerShell)"
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File .opencode/bin/installer-test.ps1
 
-      # The same 49 checks against the Node installer: both must stay green,
+      # The same checks against the Node installer: both must stay green,
       # because both are documented as valid ways to install the pack.
-      - name: "installer-test.js (49 checks)"
+      - name: "installer-test.js (Node)"
         run: node .opencode/bin/installer-test.js
 
       # README promises both installers leave the same tree. Until this step
@@ -107,7 +107,7 @@ jobs:
   # job existed that claim was only ever tested on Windows, which is exactly
   # the "said but never executed" pattern the rest of this repo guards
   # against. This job runs the whole Node battery plus the Node installer's
-  # own 49 checks on Ubuntu.
+  # own checks on Ubuntu.
   linux:
     name: "linux: battery + node installer"
     runs-on: ubuntu-latest
@@ -148,5 +148,5 @@ jobs:
         run: node .opencode/bin/eval-static.js
 
       # The point of this job: install the pack for real on Ubuntu.
-      - name: "installer-test.js (49 checks)"
+      - name: "installer-test.js (Node)"
         run: node .opencode/bin/installer-test.js

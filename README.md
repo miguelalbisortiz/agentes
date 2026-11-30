@@ -255,7 +255,7 @@ Si Windows bloquea el script por política de ejecución:
 powershell -ExecutionPolicy Bypass -File init-opencode.ps1 -ProjectPath "C:\mi-proyecto"
 ```
 
-> **Los dos producen exactamente el mismo árbol.** La CI lo comprueba instalando el mismo perfil con cada uno y comparando los árboles completos: 342 archivos en un proyecto Flutter y 351 en uno Node, 0 diferencias de contenido. Todo se compara byte a byte salvo `opencode.json`, que se compara como JSON porque cada runtime lo formatea distinto (2 espacios y LF en Node, 4 y CRLF en `ConvertTo-Json`); el contenido también tiene que coincidir.
+> **Los dos producen exactamente el mismo árbol.** La CI lo comprueba instalando el mismo perfil con cada uno (Flutter y Node, docs incluidos) y comparando los árboles completos: mismas rutas, mismos enlaces y 0 diferencias de contenido. Todo se compara byte a byte salvo `opencode.json`, que se compara como JSON porque cada runtime lo formatea distinto (2 espacios y LF en Node, 4 y CRLF en `ConvertTo-Json`); el contenido también tiene que coincidir y el archivo no puede llevar BOM.
 
 El instalador **no pregunta nada**: se lanza y corre solo hasta el final.
 
@@ -330,7 +330,7 @@ Se corre desde la raíz del pack:
 | Salud general del pack | `node .opencode/bin/smoke-test.js` | **32/32** |
 | El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
 | El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
-| Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **342/351 archivos · 0 diferencias** |
+| Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter y node, con docs) |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **9/9** |
 | Presupuesto de tokens | `node .opencode/bin/measure-tokens.js` | **33 %** · suelo 30 % PASS |
 

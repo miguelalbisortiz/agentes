@@ -430,7 +430,7 @@ $ProfilePlan = $null
 $profilerJs = Join-Path $PackPath ".opencode\bin\project-profile.js"
 if (Test-Path $profilerJs) {
     $planArgs = @($profilerJs, $ProjectPath, "--json")
-    if (-not $AllAgents -and $Stack) { $planArgs += @("--stack", $Stack) }
+    if ($Stack) { $planArgs += @("--stack", $Stack) }
     try {
         $rawPlan = & node @planArgs 2>$null
         if ($LASTEXITCODE -eq 0 -and $rawPlan) {
@@ -463,38 +463,26 @@ function Get-ProfileConfig {
     $catPath = Join-Path $PackDir ".opencode\mcp.optional.json"
     if (Test-Path $catPath) { try { $catalog = @((Get-Content $catPath -Raw | ConvertFrom-Json).optional_mcps) } catch {} }
     $servers = [ordered]@{}
-    if ($Plan -and $Plan.mcp) {
-        foreach ($m in @($Plan.mcp.enabled)) {
-            $name = $m.name
-            if ($packCfg.mcp.servers.PSObject.Properties[$name]) {
-                $servers[$name] = $packCfg.mcp.servers.$name
-            } else {
-                $opt = $catalog | Where-Object { $_.name -eq $name } | Select-Object -First 1
-                if ($opt) { $servers[$name] = [pscustomobject]@{ type = "local"; command = @($opt.command) } }
-            }
+    foreach ($m in @($Plan.mcp.enabled)) {
+        $name = $m.name
+        if ($packCfg.mcp.servers.PSObject.Properties[$name]) {
+            $servers[$name] = $packCfg.mcp.servers.$name
+        } else {
+            $opt = $catalog | Where-Object { $_.name -eq $name } | Select-Object -First 1
+            if ($opt) { $servers[$name] = [pscustomobject]@{ type = "local"; command = @($opt.command) } }
         }
-    } elseif ($packCfg.mcp.servers) {
-        foreach ($p in $packCfg.mcp.servers.PSObject.Properties) { $servers[$p.Name] = $p.Value }
     }
     $generated["mcp"] = [pscustomobject]@{ servers = [pscustomobject]$servers }
 
-    # LSP: los servidores integrados son `lsp: true`; el objeto solo aparece
-    # cuando el plan declara un servidor para el stack detectado.
-    $lspIds = @()
-    if ($Plan -and $Plan.lsp -and $Plan.lsp.servers) { $lspIds = @($Plan.lsp.servers.PSObject.Properties.Name) }
-    if ($lspIds.Count -gt 0) {
-        $lspObj = [ordered]@{}
-        foreach ($id in $lspIds) { $lspObj[$id] = $Plan.lsp.servers.$id }
-        $generated["lsp"] = [pscustomobject]$lspObj
-    } elseif ($Plan -and $Plan.lsp -and $Plan.lsp.enableBuiltins) {
+    # LSP: los servidores integrados son `lsp: true`; el objeto (ya con la forma
+    # final del plan) solo aparece cuando hay un servidor para el stack.
+    if (@($Plan.lsp.servers.PSObject.Properties.Name).Count -gt 0) {
+        $generated["lsp"] = $Plan.lsp.servers
+    } elseif ($Plan.lsp.enableBuiltins) {
         $generated["lsp"] = $true
-    } elseif ($packCfg.lsp -ne $null) {
-        $generated["lsp"] = $packCfg.lsp
     }
 
-    if ($Plan -and $Plan.plugins -and @($Plan.plugins.install).Count -gt 0) {
-        $generated["plugins"] = @($Plan.plugins.install)
-    }
+    if (@($Plan.plugins.install).Count -gt 0) { $generated["plugins"] = @($Plan.plugins.install) }
     return [pscustomobject]$generated
 }
 
@@ -581,7 +569,13 @@ Write-Host "[1/7] Archivos raiz..." -ForegroundColor Yellow
 Write-Host "----------------------------------------------------" -ForegroundColor DarkGray
 
 # Fusion conservadora: el proyecto manda, el pack solo aporta lo que falta.
-Merge-ProfileConfig -Generated (Get-ProfileConfig -PackDir $PackPath -Plan $ProfilePlan) -Destination (Join-Path $ProjectPath "opencode.json") -Description "opencode.json (MCP/LSP del perfil; el resto, opt-in)"
+if ($ProfilePlan) {
+    Merge-ProfileConfig -Generated (Get-ProfileConfig -PackDir $PackPath -Plan $ProfilePlan) -Destination (Join-Path $ProjectPath "opencode.json") -Description "opencode.json (MCP/LSP del perfil; el resto, opt-in)"
+} else {
+    # Pack sin project-profile.js: se conserva la fusion de siempre en vez de
+    # dejar al proyecto sin config.
+    Merge-JsonConservative -Source (Join-Path $PackPath "opencode.json") -Destination (Join-Path $ProjectPath "opencode.json") -Description "opencode.json (config del pack)"
+}
 Merge-JsonConservative -Source (Join-Path $PackPath "skills-lock.json") -Destination (Join-Path $ProjectPath "skills-lock.json") -Description "skills-lock.json"
 Merge-Gitignore -Source (Join-Path $PackPath ".gitignore") -Destination (Join-Path $ProjectPath ".gitignore")
 
