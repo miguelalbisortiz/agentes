@@ -332,7 +332,7 @@ Se corre desde la raíz del pack:
 | Salud general del pack | `node .opencode/bin/smoke-test.js` | **32/32** |
 | El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
 | El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
-| Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node y fusión V1/V2, con docs) + mismo exit con errores |
+| Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node, fusión V1/V2, reinstalación encima) + mismo exit con errores |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **9/9** |
 | Presupuesto de tokens | `node .opencode/bin/measure-tokens.js` | **33 %** · suelo 30 % PASS |
 

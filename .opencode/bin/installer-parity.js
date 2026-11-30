@@ -20,6 +20,14 @@
  *     - mismo conjunto de rutas (archivos y enlaces)
  *     - mismo contenido, byte a byte
  *     - enlaces (junction en Windows) con el mismo destino relativo
+ *
+ *   El perfil `update` corre los DOS instaladores DOS veces sobre el mismo
+ *   proyecto: la actualizacion (instalar encima de una instalacion previa) es
+ *   el camino que mas se usa y el que mas puede romperse, porque la mayoria
+ *   de las copias solo se ejecutan si el destino falta. Ahi la paridad se
+ *   compara sobre el arbol final y ademas se exige que la segunda pasada no
+ *   cambie nada (idempotencia), cosa que la paridad sola no detectaria: dos
+ *   instaladores podrian ensuciar el arbol de la misma manera.
  *   Unica excepcion: opencode.json se compara como JSON, no como bytes. Cada
  *   runtime lo serializa distinto (2 espacios + LF en Node, 4 + CRLF en
  *   ConvertTo-Json) y el contenido es lo que importa. El JSON se parsea tal
@@ -78,6 +86,9 @@ const PROFILES = [
   // instaladores.
   mergeProfile('merge', { servers: { propio: PROPIO } }),
   mergeProfile('merge-v1', { propio: PROPIO }),
+  // Reinstalacion: `install: 2` corre el instalador dos veces sobre el mismo
+  // proyecto y exige que la segunda pasada deje el arbol identico.
+  { name: 'update', marker: 'package.json', body: '{ "name": "demo" }\n', install: 2 },
 ];
 
 let fail = 0;
@@ -155,6 +166,38 @@ function walk(root) {
   return { files, links };
 }
 
+/** Foto en memoria de un arbol: contenido de cada archivo y destino de cada
+ *  enlace. Se compara contra el disco despues de la segunda instalacion; no
+ *  hace falta copiar el arbol entero a otro directorio. */
+function snapshot(root) {
+  const { files, links } = walk(root);
+  const bytes = new Map();
+  for (const f of files) bytes.set(f, fs.readFileSync(path.join(root, f)));
+  return { bytes, links: new Map(links) };
+}
+
+/** Diferencias entre una foto y el arbol actual, como lineas de reporte. */
+function snapshotDiff(snap, root) {
+  const now = walk(root);
+  const out = [];
+  const gone = [...snap.bytes.keys()].filter((k) => !now.files.has(k));
+  const added = [...now.files].filter((k) => !snap.bytes.has(k));
+  if (gone.length) out.push('desaparecieron ' + gone.length + ': ' + gone.slice(0, SHOWN).join(', '));
+  if (added.length) out.push('aparecieron ' + added.length + ': ' + added.slice(0, SHOWN).join(', '));
+
+  const linkDiff = [...snap.links.keys()].filter((k) => now.links.get(k) !== snap.links.get(k));
+  for (const k of now.links.keys()) if (!snap.links.has(k)) linkDiff.push(k);
+  if (linkDiff.length) out.push('enlaces distintos: ' + linkDiff.slice(0, SHOWN).join(', '));
+
+  const changed = [];
+  for (const [k, buf] of snap.bytes) {
+    if (!now.files.has(k)) continue;
+    if (!fs.readFileSync(path.join(root, k)).equals(buf)) changed.push(k);
+  }
+  if (changed.length) out.push(changed.length + ' con contenido distinto: ' + changed.slice(0, SHOWN).join(', '));
+  return out;
+}
+
 /** Diferencias entre dos valores JSON; la ruta se acumula para el reporte. */
 function jsonDiff(a, b, at, out) {
   if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
@@ -188,17 +231,31 @@ function compareProfile(profile) {
   const dirNode = newProject(path.join(WORK, profile.name + '-node'), profile);
   const dirPs1 = newProject(path.join(WORK, profile.name + '-ps1'), profile);
 
-  try {
-    runNodeInstaller(dirNode);
-  } catch (e) {
-    bad('init-opencode.js fallo (exit ' + e.status + ')');
-    return;
+  const passes = profile.install || 1;
+  const afterFirst = {};
+  for (const [name, install, dir, key] of [
+    ['init-opencode.js', runNodeInstaller, dirNode, 'node'],
+    ['init-opencode.ps1', runPs1Installer, dirPs1, 'ps1'],
+  ]) {
+    for (let pass = 1; pass <= passes; pass++) {
+      try {
+        install(dir);
+      } catch (e) {
+        bad(name + ' fallo (exit ' + e.status + ') en la pasada ' + pass);
+        return;
+      }
+      if (pass === 1 && passes > 1) afterFirst[key] = snapshot(dir);
+    }
   }
-  try {
-    runPs1Installer(dirPs1);
-  } catch (e) {
-    bad('init-opencode.ps1 fallo (exit ' + e.status + ')');
-    return;
+
+  // Idempotencia: reinstalar encima no puede dejar basura ni reescribir
+  // archivos con otro contenido. Se mide por instalador, antes de comparar.
+  if (passes > 1) {
+    for (const [label, dir] of [['Node', dirNode], ['.ps1', dirPs1]]) {
+      const d = snapshotDiff(afterFirst[label === 'Node' ? 'node' : 'ps1'], dir);
+      if (d.length) bad('reinstalar cambio el arbol (' + label + '): ' + d.join(' | '));
+      else ok('reinstalar no cambia nada (' + label + '): mismas rutas, enlaces y contenido');
+    }
   }
 
   const a = walk(dirNode);
