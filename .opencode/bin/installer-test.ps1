@@ -76,6 +76,41 @@ function Get-Orphans([string]$Path) {
     return $bad
 }
 
+function Get-DanglingAgentEntries([string]$Path, $Dropped = @()) {
+    # Entradas de dispatch (fila de tabla o vineta) que siguen nombrando a un
+    # agente que el perfil NO instalo. Es la regresion del 2026-11-10: borrar el
+    # .md dejaba al router y a /pr-review apuntando a reviewers inexistentes.
+    $kept = @(Get-ChildItem (Join-Path $Path '.opencode\agents\*.md') -ErrorAction SilentlyContinue |
+              ForEach-Object { $_.BaseName })
+    $files = @(
+        (Join-Path $Path '.agents\skills\router\SKILL.md'),
+        (Join-Path $Path '.opencode\commands\route.md'),
+        (Join-Path $Path '.opencode\commands\pr-review.md'),
+        (Join-Path $Path '.opencode\agents\build-error-resolver.md'),
+        (Join-Path $Path '.opencode\AGENTS.md')
+    ) | Where-Object { Test-Path $_ }
+    $bad = @()
+    foreach ($f in $files) {
+        foreach ($line in [System.IO.File]::ReadAllLines($f)) {
+            if ($line -notmatch '^[ \t]*(\||[-*][ \t]|[0-9]+\.[ \t])') { continue }
+            $hit = $false
+            foreach ($d in $Dropped) {
+                if ($line -match ('(^|[^A-Za-z0-9_-])' + [regex]::Escape($d) + '($|[^A-Za-z0-9_-])')) { $hit = $true; break }
+            }
+            if (-not $hit) { continue }
+            $alive = $false
+            foreach ($k in $kept) {
+                if ($line -match ('(^|[^A-Za-z0-9_-])' + [regex]::Escape($k) + '($|[^A-Za-z0-9_-])')) { $alive = $true; break }
+            }
+            if ($alive) { continue }
+            $trim = $line.Trim()
+            if ($trim.Length -gt 60) { $trim = $trim.Substring(0, 60) }
+            $bad += "$(Split-Path $f -Leaf): $trim"
+        }
+    }
+    return $bad
+}
+
 function Test-Smoke([string]$Path) {
     Push-Location $Path
     try { return (node .opencode\bin\smoke-test.js 2>&1 | Select-String 'SMOKE TEST PASSED').Count -gt 0 }
@@ -126,6 +161,11 @@ try {
     $r = [System.IO.File]::ReadAllText((Join-Path $t1 '.agents\skills\router\SKILL.md'))
     if ($r -notmatch '`drizzle-patterns`') { Ok 'fila del router podada con el skill' } else { Bad 'el router sigue apuntando a un skill borrado' }
     if ($r -match '`supabase-patterns`') { Ok 'fila del router multi-stack intacta' } else { Bad 'se podo una fila que debia conservarse' }
+    $dropped = @(Get-ChildItem (Join-Path $pack '.opencode\agents\*.md') -ErrorAction SilentlyContinue |
+                 ForEach-Object { $_.BaseName } |
+                 Where-Object { -not (Test-Path (Join-Path $t1 ".opencode\agents\$_.md")) })
+    $dead = @(Get-DanglingAgentEntries $t1 $dropped)
+    if ($dead.Count -eq 0) { Ok "0 entradas de dispatch a agentes no instalados ($($dropped.Count) podados)" } else { Bad ("referencias muertas: " + (($dead | Select-Object -First 4) -join ' | ')) }
     $nest = @(Get-Nesting $t1)
     if ($nest.Count -eq 0) { Ok 'sin anidados residuales (.opencode/.opencode)' } else { Bad ("anidados: " + ($nest -join ', ')) }
     $rd = Get-Content (Join-Path $t1 '.opencode\README.md') -Raw

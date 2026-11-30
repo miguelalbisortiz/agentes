@@ -404,10 +404,17 @@ if ($AgentsToDrop.Count -gt 0) {
 # Lo lee smoke-test.js para exigir el umbral de agents correcto:
 # filtrado por stack (~50) vs pack maestro (~85).
 $stackMarkerFile = Join-Path $ProjectPath ".opencode\.stack"
+# Lista de agentes podados: la lee smoke-test.js para comprobar, DENTRO de cada
+# instalacion, que ninguna superficie de dispatch sigue nombrandolos.
+$prunedMarkerFile = Join-Path $ProjectPath ".opencode\.pruned-agents"
 if ($AgentsToDrop.Count -gt 0) {
     Set-Content -Path $stackMarkerFile -Value $DetectedStack -NoNewline -Encoding ascii
-} elseif (Test-Path $stackMarkerFile) {
-    Remove-Item $stackMarkerFile -Force -ErrorAction SilentlyContinue
+    $prunedList = ((($AgentsToDrop | Sort-Object) -join "`n") + "`n")
+    [System.IO.File]::WriteAllText($prunedMarkerFile, $prunedList, (New-Object System.Text.UTF8Encoding($false)))
+} else {
+    foreach ($mk in @($stackMarkerFile, $prunedMarkerFile)) {
+        if (Test-Path $mk) { Remove-Item $mk -Force -ErrorAction SilentlyContinue }
+    }
 }
 
 # --- Poda de comandos huerfanos ---
@@ -472,6 +479,61 @@ if ($SkillsToDrop.Count -gt 0) {
             [System.IO.File]::WriteAllText($routerSkill, $raw, (New-Object System.Text.UTF8Encoding($hadBom)))
         }
         Write-Host "  [OK] Skills: $droppedSkills descartados por stack (JS/TS): $($SkillsToDrop -join ', ')" -ForegroundColor Green
+    }
+}
+
+# --- Poda de referencias a agentes descartados ---
+# Borrar el .md no basta: el router, los comandos, AGENTS.md, manual/ROUTE.md y
+# las propias fichas de agente siguen nombrando al reviewer que no se instalo y
+# el dispatch acaba en un id muerto. Se quitan SOLO filas de tabla y vinetas
+# (entradas de dispatch): una frase de prosa puede explicar un flujo y se deja
+# intacta. Respeta BOM y CRLF, igual que la poda de filas del router.
+if ($AgentsToDrop.Count -gt 0) {
+    $keptAgents = @(Get-ChildItem (Join-Path $ProjectPath ".opencode\agents\*.md") -ErrorAction SilentlyContinue | ForEach-Object { $_.BaseName })
+    $surfaces = @()
+    $surfaces += @(Get-ChildItem (Join-Path $ProjectPath ".opencode\agents\*.md") -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    $surfaces += @(Get-ChildItem (Join-Path $ProjectPath ".opencode\commands\*.md") -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    $surfaces += @(Get-ChildItem (Join-Path $ProjectPath ".agents\skills\*\SKILL.md") -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    foreach ($rel in @(".opencode\AGENTS.md", ".opencode\manual\ROUTE.md")) {
+        $surfacePath = Join-Path $ProjectPath $rel
+        if (Test-Path $surfacePath) { $surfaces += $surfacePath }
+    }
+
+    $removedRefs = 0
+    $filesTouched = 0
+    foreach ($f in $surfaces) {
+        $bytes = [System.IO.File]::ReadAllBytes($f)
+        $hadBom = ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+        $raw = [System.Text.Encoding]::UTF8.GetString($bytes)
+        if ($hadBom) { $raw = $raw.Substring(1) }
+        $eol = if ($raw.Contains("`r`n")) { "`r`n" } else { "`n" }
+        $out = New-Object System.Collections.Generic.List[string]
+        $localRemoved = 0
+        foreach ($line in [regex]::Split($raw, '\r?\n')) {
+            $hit = $false
+            foreach ($d in $AgentsToDrop) {
+                if ($line -match ('(^|[^A-Za-z0-9_-])' + [regex]::Escape($d) + '($|[^A-Za-z0-9_-])')) { $hit = $true; break }
+            }
+            if (-not $hit) { $out.Add($line); continue }
+            $alive = $false
+            foreach ($k in $keptAgents) {
+                if ($line -match ('(^|[^A-Za-z0-9_-])' + [regex]::Escape($k) + '($|[^A-Za-z0-9_-])')) { $alive = $true; break }
+            }
+            if ($alive) { $out.Add($line); continue }
+            # Solo filas de tabla y vinetas: la prosa se deja intacta.
+            if ($line -notmatch '^[ \t]*\||^[ \t]*([-*]|[0-9]+\.)[ \t]') { $out.Add($line); continue }
+            $localRemoved++
+        }
+        if ($localRemoved -gt 0) {
+            $text = ($out -join $eol)
+            if ($hadBom) { $text = ([string][char]0xFEFF) + $text }
+            [System.IO.File]::WriteAllText($f, $text, (New-Object System.Text.UTF8Encoding($false)))
+            $removedRefs += $localRemoved
+            $filesTouched++
+        }
+    }
+    if ($removedRefs -gt 0) {
+        Write-Host "  [OK] Dispatch: $removedRefs referencias a agentes descartados podadas en $filesTouched archivos" -ForegroundColor Green
     }
 }
 
