@@ -13,7 +13,9 @@
  *
  * QUE COMPARA
  *   Instala el mismo perfil en dos proyectos limpios, uno con cada instalador,
- *   y compara los arboles completos (agents, commands, skills, docs, bin):
+ *   y compara los arboles completos (agents, commands, skills, docs, bin).
+ *   El perfil `merge` arranca con un opencode.json propio para comparar la
+ *   fusion conservadora, no solo la instalacion limpia:
  *     - mismo conjunto de rutas (archivos y enlaces)
  *     - mismo contenido, byte a byte
  *     - enlaces (junction en Windows) con el mismo destino relativo
@@ -49,6 +51,20 @@ const PROFILES = [
   // package.json tiene que ser JSON valido: Node 24 aborta el script del
   // instalador si el package.json padre no parsea (ERR_INVALID_PACKAGE_CONFIG).
   { name: 'node', marker: 'package.json', body: '{ "name": "demo" }\n' },
+  // Proyecto que YA tenia opencode.json: aqui se compara la fusion, no la
+  // instalacion limpia. El pack tiene que conservar theme y el MCP propio, y
+  // sumar los del perfil (context7 + LSP del stack) sin pisar nada.
+  {
+    name: 'merge',
+    marker: 'pubspec.yaml',
+    body: 'name: demo\n',
+    files: {
+      'opencode.json': JSON.stringify({
+        theme: 'mi-tema',
+        mcp: { servers: { propio: { type: 'local', command: ['npx', '-y', 'mi-mcp@1.0.0'] } } },
+      }, null, 2) + '\n',
+    },
+  },
 ];
 
 let fail = 0;
@@ -76,6 +92,9 @@ function newProject(dir, profile) {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, profile.marker), profile.body);
+  for (const [rel, body] of Object.entries(profile.files || {})) {
+    fs.writeFileSync(path.join(dir, rel), body);
+  }
   return dir;
 }
 
@@ -227,6 +246,23 @@ function compareProfile(profile) {
 
   if (jsonDiffs.length === 0) ok('opencode.json equivalente como JSON (formato distinto, mismo contenido)');
   else bad('opencode.json distinto: ' + jsonDiffs.slice(0, SHOWN).join(' | '));
+
+  // Equivalencia sola no basta: si los dos instaladores borraran la config del
+  // proyecto, tambien serian "iguales". En el perfil merge se exige ademas que
+  // sobreviva lo que el proyecto ya tenia.
+  if (profile.files && profile.files['opencode.json']) {
+    const before = JSON.parse(profile.files['opencode.json']);
+    const lost = [];
+    for (const [dir, who] of [[dirNode, 'Node'], [dirPs1, '.ps1']]) {
+      const after = JSON.parse(fs.readFileSync(path.join(dir, 'opencode.json'), 'utf8'));
+      for (const k of Object.keys(before)) if (!(k in after)) lost.push(who + ': ' + k);
+      for (const n of Object.keys((before.mcp && before.mcp.servers) || {})) {
+        if (!(after.mcp && after.mcp.servers && n in after.mcp.servers)) lost.push(who + ': mcp.' + n);
+      }
+    }
+    if (lost.length) bad('se perdio config del proyecto: ' + lost.join(', '));
+    else ok('conserva la config del proyecto (theme + MCP propio) en los dos');
+  }
 }
 
 function run() {
