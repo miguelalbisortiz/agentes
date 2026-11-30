@@ -52,8 +52,8 @@ const PROFILES = [
   // instalador si el package.json padre no parsea (ERR_INVALID_PACKAGE_CONFIG).
   { name: 'node', marker: 'package.json', body: '{ "name": "demo" }\n' },
   // Proyecto que YA tenia opencode.json: aqui se compara la fusion, no la
-  // instalacion limpia. El pack tiene que conservar theme y el MCP propio, y
-  // sumar los del perfil (context7 + LSP del stack) sin pisar nada.
+  // instalacion limpia. El pack tiene que conservar lo del proyecto y sumar lo
+  // del perfil (context7 + LSP del stack) sin pisar nada.
   {
     name: 'merge',
     marker: 'pubspec.yaml',
@@ -61,7 +61,7 @@ const PROFILES = [
     files: {
       'opencode.json': JSON.stringify({
         theme: 'mi-tema',
-        mcp: { servers: { propio: { type: 'local', command: ['npx', '-y', 'mi-mcp@1.0.0'] } } },
+        mcp: { servers: { propio: { type: 'local', command: ['mi-mcp'] } } },
       }, null, 2) + '\n',
     },
   },
@@ -215,6 +215,7 @@ function compareProfile(profile) {
   const shared = [...a.files].filter((k) => b.files.has(k)).sort();
   let byteBad = 0;
   let jsonOk = 0;
+  let cfgs = [];
   const byteDiffs = [];
   const jsonDiffs = [];
   for (const k of shared) {
@@ -229,6 +230,7 @@ function compareProfile(profile) {
         byteDiffs.push(k + ': no parsea como JSON');
         continue;
       }
+      cfgs = [ja, jb];
       const d = [];
       jsonDiff(ja, jb, 'opencode.json', d);
       if (d.length) jsonDiffs.push(...d);
@@ -249,15 +251,15 @@ function compareProfile(profile) {
 
   // Equivalencia sola no basta: si los dos instaladores borraran la config del
   // proyecto, tambien serian "iguales". En el perfil merge se exige ademas que
-  // sobreviva lo que el proyecto ya tenia.
-  if (profile.files && profile.files['opencode.json']) {
-    const before = JSON.parse(profile.files['opencode.json']);
+  // sobreviva lo que el proyecto ya tenia (mismo parseo, sin releer el archivo).
+  const fixture = (profile.files || {})['opencode.json'];
+  if (fixture) {
+    const before = JSON.parse(fixture);
     const lost = [];
-    for (const [dir, who] of [[dirNode, 'Node'], [dirPs1, '.ps1']]) {
-      const after = JSON.parse(fs.readFileSync(path.join(dir, 'opencode.json'), 'utf8'));
-      for (const k of Object.keys(before)) if (!(k in after)) lost.push(who + ': ' + k);
+    for (const [who, after] of [['Node', cfgs[0]], ['.ps1', cfgs[1]]]) {
+      for (const k of Object.keys(before)) if (!after || !(k in after)) lost.push(who + ': ' + k);
       for (const n of Object.keys((before.mcp && before.mcp.servers) || {})) {
-        if (!(after.mcp && after.mcp.servers && n in after.mcp.servers)) lost.push(who + ': mcp.' + n);
+        if (!after?.mcp?.servers?.[n]) lost.push(who + ': mcp.' + n);
       }
     }
     if (lost.length) bad('se perdio config del proyecto: ' + lost.join(', '));
