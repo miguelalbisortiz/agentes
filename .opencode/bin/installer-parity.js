@@ -14,8 +14,9 @@
  * QUE COMPARA
  *   Instala el mismo perfil en dos proyectos limpios, uno con cada instalador,
  *   y compara los arboles completos (agents, commands, skills, docs, bin).
- *   El perfil `merge` arranca con un opencode.json propio para comparar la
- *   fusion conservadora, no solo la instalacion limpia:
+ *   Los perfiles `merge` y `merge-v1` arrancan con un opencode.json propio
+ *   (forma V2 y forma V1 legada) para comparar la fusion conservadora, no solo
+ *   la instalacion limpia:
  *     - mismo conjunto de rutas (archivos y enlaces)
  *     - mismo contenido, byte a byte
  *     - enlaces (junction en Windows) con el mismo destino relativo
@@ -46,25 +47,32 @@ const INIT_NODE = path.join(PACK, 'init-opencode.js');
 const INIT_PS1 = path.join(PACK, 'init-opencode.ps1');
 const WORK = path.join(os.tmpdir(), 'opencode', 'installer-parity');
 
+const PROPIO = { type: 'local', command: ['mi-mcp'] };
+
+/** Proyecto Flutter que ya trae su opencode.json: aqui se compara la fusion,
+ *  no la instalacion limpia. El pack tiene que conservar lo del proyecto y
+ *  sumar lo del perfil (context7 + LSP del stack) sin pisar nada. */
+function mergeProfile(name, mcpSection) {
+  return {
+    name,
+    marker: 'pubspec.yaml',
+    body: 'name: demo\n',
+    files: {
+      'opencode.json': JSON.stringify({ theme: 'mi-tema', mcp: mcpSection }, null, 2) + '\n',
+    },
+  };
+}
+
 const PROFILES = [
   { name: 'flutter', marker: 'pubspec.yaml', body: 'name: demo\n' },
   // package.json tiene que ser JSON valido: Node 24 aborta el script del
   // instalador si el package.json padre no parsea (ERR_INVALID_PACKAGE_CONFIG).
   { name: 'node', marker: 'package.json', body: '{ "name": "demo" }\n' },
-  // Proyecto que YA tenia opencode.json: aqui se compara la fusion, no la
-  // instalacion limpia. El pack tiene que conservar lo del proyecto y sumar lo
-  // del perfil (context7 + LSP del stack) sin pisar nada.
-  {
-    name: 'merge',
-    marker: 'pubspec.yaml',
-    body: 'name: demo\n',
-    files: {
-      'opencode.json': JSON.stringify({
-        theme: 'mi-tema',
-        mcp: { servers: { propio: { type: 'local', command: ['mi-mcp'] } } },
-      }, null, 2) + '\n',
-    },
-  },
+  // Forma V2 (la que genera el pack) y forma V1 legada, donde los MCP cuelgan
+  // de `mcp` sin `mcp.servers`. Son dos ramas distintas de la fusion en los dos
+  // instaladores.
+  mergeProfile('merge', { servers: { propio: PROPIO } }),
+  mergeProfile('merge-v1', { propio: PROPIO }),
 ];
 
 let fail = 0;
@@ -258,8 +266,13 @@ function compareProfile(profile) {
     const lost = [];
     for (const [who, after] of [['Node', cfgs[0]], ['.ps1', cfgs[1]]]) {
       for (const k of Object.keys(before)) if (!after || !(k in after)) lost.push(who + ': ' + k);
-      for (const n of Object.keys((before.mcp && before.mcp.servers) || {})) {
-        if (!after?.mcp?.servers?.[n]) lost.push(who + ': mcp.' + n);
+      // MCP propios: forma V2 (mcp.servers.X) y forma V1 (mcp.X).
+      const ownMcp = [
+        ...Object.keys(before.mcp || {}).filter((k) => k !== 'servers'),
+        ...Object.keys(before.mcp?.servers || {}),
+      ];
+      for (const n of ownMcp) {
+        if (!after?.mcp?.[n] && !after?.mcp?.servers?.[n]) lost.push(who + ': mcp.' + n);
       }
     }
     if (lost.length) bad('se perdio config del proyecto: ' + lost.join(', '));
