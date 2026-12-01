@@ -1,5 +1,5 @@
 ---
-description: "Create implementation plan from PRD: hereda los Acceptance Criteria literalmente, mapea cada AC a su fase, evalúa riesgos/dependencias, y actualiza el PRD origen (columna Plan). WAIT for confirmation before code."
+description: "Create implementation plan from PRD: hereda los Acceptance Criteria literalmente, mapea cada AC a su fase, evalúa riesgos/dependencias, y actualiza el PRD origen (columna Plan). WAIT for confirmation before code. El siguiente gate es /tasks, no implementar."
 agent: planner
 ---
 
@@ -149,7 +149,7 @@ En el archivo del PRD, en `## Delivery Milestones`:
 
 ```
 Plan creado: docs/plans/{...}.plan.md · PRD actualizado: docs/prds/{...}.prd.md
-Siguiente: implementar → /verify → /audit-report
+Siguiente: /tasks (gate obligatorio: plan APPROVED → tareas) → implementar → /verify → /definition-of-done
 ```
 
 ---

@@ -1,5 +1,5 @@
 ---
-description: "Workflow completo para feature nueva. Encadena: /orchestrate → implement → /verify → report → audit. Para features con PRD."
+description: "Workflow completo para feature nueva. Encadena: /orchestrate (PRD → /spec-lint → /plan) → /tasks → implement → /verify → report → audit. Para features con PRD."
 agent: build
 ---
 
@@ -10,8 +10,11 @@ Workflow completo para implementar una feature: $ARGUMENTS
 ## Cadena automatica
 
 ```
-orchestrate → implement → verify → report → audit
+orchestrate (PRD → spec-lint → plan) → tasks → implement → verify → report → audit
 ```
+
+`/tasks` no es opcional: es el gate que produce `docs/tasks/{stem}.tasks.md`, y sin él
+`/trace` y `/definition-of-done` no tienen tareas que cruzar.
 
 ## Tu Task
 
@@ -20,9 +23,11 @@ orchestrate → implement → verify → report → audit
 Invocar `/orchestrate "$ARGUMENTS"`. Esto:
 
 1. Genera PRD via `prd-agent` (con intent map y confirmation).
-2. Genera plan via `planner`.
-3. Despues de aprobacion del user, implementa (puede invocar `tdd-guide`, `code-reviewer`, etc).
-4. Genera report al cerrar (Phase 4 obligatoria).
+2. Valida el PRD con `/spec-lint` (gate antes de planificar).
+3. Genera plan via `planner`.
+4. Desglosa el plan en tareas con `/tasks` (gate: plan `APPROVED`).
+5. Despues de aprobacion del user, implementa (puede invocar `tdd-guide`, `code-reviewer`, etc).
+6. Genera report al cerrar (Phase 4 obligatoria).
 
 El orquestador maneja los sub-pasos internamente. Tu solo lo invocas y esperas.
 
@@ -54,6 +59,7 @@ Feature completada.
 Resumen:
 - PRD:      docs/prds/{name}.prd.md
 - Plan:     docs/plans/{name}.plan.md
+- Tasks:    docs/tasks/{name}.tasks.md
 - Report:   docs/reports/{name}.report.md
 - Auditoria: [PASS / PASS-WITH-NITS / FAIL]
 
