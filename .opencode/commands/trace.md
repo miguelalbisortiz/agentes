@@ -152,6 +152,10 @@ Sugerido: `/tasks` para 1-2, `/verify` para 3.
 
 ---
 
+## Siguiente
+
+Siguiente: `/definition-of-done` — el veredicto de cierre cruza este trace con `/verify` y `/audit-report`.
+
 ## Cuándo correr
 
 - Antes de modificar un archivo (¿qué toco?)

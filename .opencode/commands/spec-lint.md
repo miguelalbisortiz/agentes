@@ -157,6 +157,8 @@ quedó pendiente. No se pregunta al usuario si escribirla.
 
 Preguntar UNA sola vez si quiere que aplique los fixes. Si dice que no, respetar.
 
+Siguiente: `/plan` (solo con PASS o PASS-WITH-NITS; con FAIL se corrigen los hallazgos primero).
+
 ---
 
 ## Cuándo correr

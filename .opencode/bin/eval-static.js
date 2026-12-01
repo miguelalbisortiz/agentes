@@ -33,6 +33,7 @@
  *   orphan   strict reachability scan: 0 agents/skills/commands may be
  *            reachable only through a catalog
  *   metric   run a sibling CLI with `args` + --json and assert on `field`
+ *   chain    each SDD command's "Siguiente" line names the next hop
  *
  * Usage:
  *   node .opencode/bin/eval-static.js              # run all cases
@@ -280,6 +281,26 @@ function kMetric(c) {
   return { ok: false, detail: 'case sin equals/gte/lte' }
 }
 
+/** La cadena SDD se rompio dos veces sin que nada la mirara: /plan cerraba
+ *  con "implementar -> /verify" (salteaba /tasks) y /prd mandaba directo a
+ *  /plan (salteaba /spec-lint). Esta regla exige que cada gate nombre en su
+ *  linea "Siguiente" el eslabon documentado en el dataset.
+ *  Anclado a una linea que EMPIEZA con "Siguiente:": la primera version
+ *  aceptaba cualquier linea con la palabra y la descripcion de /plan ("El
+ *  siguiente gate es /tasks") la satisfacia, asi que borrar el handoff real
+ *  no ponia el check en rojo. Lo detecto el meta-test. */
+function kChain(c) {
+  const steps = c.steps || [];
+  const bad = [];
+  for (const step of steps) {
+    let text = '';
+    try { text = fs.readFileSync(path.join(ROOT, step.command), 'utf8'); } catch { bad.push(step.command + ': no existe'); continue; }
+    const line = text.split(/\r?\n/).find((l) => /^\s*(?:[-*]|\d+\.)?\s*(?:\*\*)?Siguiente:/i.test(l) && l.includes(step.next));
+    if (!line) bad.push(step.command + ' no apunta a ' + step.next);
+  }
+  return { ok: bad.length === 0, detail: bad.length ? bad.join(' | ') : steps.length + ' eslabones' };
+}
+
 const KINDS = {
   files: kFiles,
   present: kPresent,
@@ -289,6 +310,7 @@ const KINDS = {
   heading: kHeading,
   orphan: kOrphan,
   metric: kMetric,
+  chain: kChain,
 }
 
 // ---------------------------------------------------------------------------

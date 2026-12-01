@@ -3,7 +3,9 @@
     "id": "E1",
     "kind": "absent",
     "title": "AGENTS.md no autoriza commits automaticos",
-    "files": [".opencode/AGENTS.md"],
+    "files": [
+      ".opencode/AGENTS.md"
+    ],
     "pattern": "auto-?checkpoint|auto-?commit|every 10 minutes|WIP: pre-",
     "flags": "i",
     "why": "regresion de ee5897c: el auto-checkpoint contradecia las conductas 3 y 5"
@@ -12,7 +14,9 @@
     "id": "E2",
     "kind": "count",
     "title": "Las 9 conductas obligatorias siguen completas",
-    "files": [".opencode/AGENTS.md"],
+    "files": [
+      ".opencode/AGENTS.md"
+    ],
     "pattern": "^[1-9]\\. \\*\\*",
     "flags": "m",
     "equals": 9,
@@ -22,7 +26,9 @@
     "id": "E3",
     "kind": "present",
     "title": "Baseline de Prompt Defense presente en AGENTS.md",
-    "files": [".opencode/AGENTS.md"],
+    "files": [
+      ".opencode/AGENTS.md"
+    ],
     "pattern": "Prompt Defense Baseline \\(GLOBAL",
     "min": 1,
     "why": "los agents apuntan aqui; si se borra la seccion el puntero queda roto"
@@ -57,7 +63,9 @@
     "kind": "metric",
     "title": "El ahorro no cae del 30% ni en el pack ni en el perfil instalado",
     "tool": "measure-tokens",
-    "args": ["--installed"],
+    "args": [
+      "--installed"
+    ],
     "field": "minSavingsPct",
     "gte": 30,
     "why": "suelo de regresion sobre el PEOR escenario: pack 33% (2 MCPs) y perfil 47% (1 MCP); la meta 40% sigue abierta en PENDIENTES"
@@ -78,9 +86,51 @@
     "id": "E9",
     "kind": "present",
     "title": "Conducta 3 (git consent) intacta",
-    "files": [".opencode/AGENTS.md"],
+    "files": [
+      ".opencode/AGENTS.md"
+    ],
     "pattern": "\\*\\*Git consent\\*\\*",
     "min": 1,
     "why": "es la conducta que prohibio el auto-checkpoint"
+  },
+  {
+    "id": "E10",
+    "kind": "chain",
+    "title": "Cada gate del SDD declara el siguiente eslabon de la cadena",
+    "steps": [
+      {
+        "command": ".opencode/commands/prd.md",
+        "next": "/spec-lint"
+      },
+      {
+        "command": ".opencode/commands/spec-lint.md",
+        "next": "/plan"
+      },
+      {
+        "command": ".opencode/commands/plan.md",
+        "next": "/tasks"
+      },
+      {
+        "command": ".opencode/commands/tasks.md",
+        "next": "/verify"
+      },
+      {
+        "command": ".opencode/commands/verify.md",
+        "next": "/audit-report"
+      },
+      {
+        "command": ".opencode/commands/audit-report.md",
+        "next": "/trace"
+      },
+      {
+        "command": ".opencode/commands/trace.md",
+        "next": "/definition-of-done"
+      },
+      {
+        "command": ".opencode/commands/change-request.md",
+        "next": "/spec-lint"
+      }
+    ],
+    "why": "la cadena se rompio dos veces sin que nadie la mirara: /plan saltaba /tasks y /prd saltaba /spec-lint"
   }
 ]

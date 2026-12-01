@@ -178,6 +178,13 @@ const CASES = [
     ),
   },
   {
+    id: 'eval-static-e10',
+    what: 'un gate que no declara el siguiente eslabon (E10)',
+    checker: 'eval-static.js',
+    expect: /FAIL\s+E10/,
+    mutate: (dir) => replaceOnce(path.join(dir, '.opencode', 'commands', 'plan.md'), /^Siguiente:.*\r?\n/m, ''),
+  },
+  {
     id: 'live-lint-id',
     what: 'dos casos de Nivel 2 con el mismo id',
     checker: 'eval-live-lint.js',

@@ -70,6 +70,11 @@ Si el usuario aprueba, la seccion se persiste en `docs/reports/{name}.report.md`
 Si el usuario quiere la auditoria en archivo separado, usar:
 `/audit-report {name} --separate` → escribe `docs/audits/{YYYY-MM-DD_HHMM}-{name}.audit.md`.
 
+## Siguiente
+
+Siguiente: `/trace` (matriz AC ↔ tareas ↔ tests) → `/definition-of-done` (veredicto único de cierre).
+Un `FAIL` de auditoría no cierra: vuelve a `/plan` o abre `/change-request` si lo que está mal es el spec.
+
 ## Cuándo correr
 
 - Despues de cerrar un plan que produjo cambios.

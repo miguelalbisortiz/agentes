@@ -107,7 +107,7 @@ jobs:
         run: node .opencode/bin/eval-live-lint.js
 
       # --- 2. behavioural invariants (hard gate) ------------------------
-      - name: "eval-static (E1-E9)"
+      - name: "eval-static (E1-E10)"
         run: node .opencode/bin/eval-static.js
 
       # --- 3. informational ---------------------------------------------
@@ -159,7 +159,7 @@ jobs:
       - name: "eval-live-lint (dataset de Nivel 2, sin API)"
         run: node .opencode/bin/eval-live-lint.js
 
-      - name: "eval-static (E1-E9)"
+      - name: "eval-static (E1-E10)"
         run: node .opencode/bin/eval-static.js
 
       - name: "battery-meta-test (control negativo)"

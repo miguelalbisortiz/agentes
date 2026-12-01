@@ -268,7 +268,7 @@ Al pasar verify:
    - Agentes usados: `build` (verify)
    - Skills usadas: `verification-loop`
    - Archivos modificados: `git diff --name-only HEAD~1`
-2. Preguntar UNA vez: "Report generado. ¿Audito contra el PRD origen con `/audit-report {name}`? (s/n)".
-3. Si `s` → invocar `/audit-report`. Si `n` → respetar.
+2. Siguiente: `/audit-report {name}` → `/trace` → `/definition-of-done`. El audit no es opcional: D4 de `/definition-of-done` bloquea el cierre sin veredicto de auditoría, así que preguntarlo solo agrega un round trip.
+3. Si el usuario pide saltarlo, se registra como decisión suya en el report; el cierre queda NO-CLOSE.
 
 > Incluir la tabla de criterios en el report es lo que permite que `/audit-report` audite **contra los criterios reales**, no solo contra checks técnicos.

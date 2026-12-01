@@ -36,7 +36,7 @@ Ejecuta los pasos 1-3 de arriba. **NO** empezar planificación ni implementació
 
 - prd-agent may ask up to 3 ambiguity questions at a time
 - prd-agent writes the PRD to `docs/prds/{YYYY-MM-DD_HHMM}-{name}.prd.md` (date+time stamp)
-- After PRD confirmed, next step is `/plan docs/prds/{YYYY-MM-DD_HHMM}-{name}.prd.md`
+- Siguiente: `/spec-lint` (gate de calidad del spec) → `/plan docs/prds/{YYYY-MM-DD_HHMM}-{name}.prd.md`
 - If `docs/PROJECT.md` is missing, prd-agent auto-generates it from existing project files (README, package.json, etc.)
 
 ## Anti-pattern

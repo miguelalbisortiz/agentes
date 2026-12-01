@@ -138,7 +138,7 @@ Trabajo descartado: {sí/no, cuánto}
 
 ```
 CR-NN aplicado · PRD: {path} (Status: REVISED) · Plan: {path} · {N} ACs afectados
-Siguiente: /verify → /audit-report
+Siguiente: /spec-lint (el spec cambió) → /plan si el plan quedó DRAFT → /tasks → /verify → /audit-report
 ```
 
 ---

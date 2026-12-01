@@ -130,6 +130,8 @@ El archivo es **vivo**, no un entregable de una vez. Actualizar siempre:
 
 ## Tras terminar
 
+Siguiente: implementar las tareas → `/verify` (multi-stack + cruce de AC del PRD).
+
 Cuando `status: DONE` → ofrecer una sola vez:
 
 > "Tasks completas. ¿Corro `/verify` (multi-stack + cruce de AC del PRD)? (s/n)"
