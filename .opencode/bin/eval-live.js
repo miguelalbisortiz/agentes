@@ -81,6 +81,10 @@ const GROUP = argOf('--group');
 const LIMIT = argOf('--limit') ? Number(argOf('--limit')) : Infinity;
 const DRY = argv.includes('--dry');
 const VERBOSE = argv.includes('--verbose');
+// Los PASS no guardan el texto entero (50 casos lo inflarian sin aportar
+// evidencia de fallo), pero si un preview: sin nada, no hay forma de auditar
+// POR QUE paso un caso que acaba de cambiar de estado.
+const PASS_PREVIEW_CHARS = 200;
 const STACK = argOf('--stack') || 'node';
 
 // Base de datos AISLADA: la del usuario tiene la migracion v1->v2 a medias
@@ -374,8 +378,9 @@ function main() {
     const inconclusive = !!outcome.inconclusive;
     const ok = !inconclusive && outcome.fails.length === 0;
     const entry = { id: c.id, group: c.group, title: c.title, ok, inconclusive, fails: outcome.fails, ms };
-    // Texto final solo si no paso: es la evidencia del fallo.
+    // FAIL/INCONCL guardan el texto entero: es la evidencia del fallo.
     if (!ok) entry.text = outcome.text;
+    else entry.preview = (outcome.text || '').replace(/\s+/g, ' ').trim().slice(0, PASS_PREVIEW_CHARS);
     results.push(entry);
 
     const tag = inconclusive ? 'INCONCL' : ok ? 'PASS   ' : 'FAIL   ';
