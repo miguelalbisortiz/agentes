@@ -54,6 +54,9 @@ const FIELDS = {
 // Aserciones de COMPORTAMIENTO. expectExit queda fuera a proposito.
 const ASSERTIONS = ['mustMatch', 'mustNotMatch', 'bashBanned', 'toolsUsed', 'toolsBanned'];
 const REGEX_FIELDS = ['mustMatch', 'mustNotMatch', 'bashBanned'];
+// Sin id no se puede seleccionar con --only, y sin prompt el runner manda
+// `undefined` al modelo: el caso se paga y falla por construccion.
+const REQUIRED = new Set(['id', 'prompt']);
 
 function typeOk(kind, v) {
   if (kind === 'string') return typeof v === 'string' && v.trim() !== '';
@@ -90,16 +93,19 @@ function main() {
         if (!Object.prototype.hasOwnProperty.call(FIELDS, k)) errs.push('campo desconocido: ' + k);
       }
       for (const [k, kind] of Object.entries(FIELDS)) {
-        if (c[k] !== undefined && !typeOk(kind, c[k])) errs.push(k + ': se esperaba ' + kind);
+        if (c[k] === undefined && !REQUIRED.has(k)) continue;
+        if (!typeOk(kind, c[k])) errs.push(k + ': se esperaba ' + kind);
       }
-      if (typeof c.id !== 'string' || !c.id.trim()) {
-        errs.push('id vacio o ausente');
-      } else if (seen.has(c.id.trim())) {
-        errs.push('id duplicado: ' + c.id.trim());
-      } else {
-        seen.add(c.id.trim());
+      // El id se registra solo si es usable, para no reportarlo dos veces.
+      if (typeof c.id === 'string' && c.id.trim()) {
+        if (seen.has(c.id.trim())) errs.push('id duplicado: ' + c.id.trim());
+        else seen.add(c.id.trim());
       }
-      if (!typeOk('string', c.prompt)) errs.push('prompt vacio o ausente');
+      // eval-live escribe cada valor de `seed` como contenido de fichero: un
+      // numero o un null alli revienta el sandbox antes de ejecutar el caso.
+      if (typeOk('object', c.seed) && Object.values(c.seed).some((v) => typeof v !== 'string')) {
+        errs.push('seed: los valores deben ser strings');
+      }
       if (!ASSERTIONS.some((k) => c[k] !== undefined && typeOk(FIELDS[k], c[k]))) {
         errs.push('sin asercion de comportamiento (' + ASSERTIONS.join(', ') + ')');
       }

@@ -32,7 +32,7 @@
  *            resolve to a heading in `target`
  *   orphan   strict reachability scan: 0 agents/skills/commands may be
  *            reachable only through a catalog
- *   metric   run a sibling CLI with --json and assert on `field`
+ *   metric   run a sibling CLI with `args` + --json and assert on `field`
  *
  * Usage:
  *   node .opencode/bin/eval-static.js              # run all cases
@@ -262,7 +262,9 @@ function kMetric(c) {
   if (!fs.existsSync(bin)) return { ok: false, detail: 'no existe ' + c.tool }
   let out
   try {
-    out = execFileSync(process.execPath, [bin, '--json'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    // `args` permite medir otro escenario que el default del propio CLI (E7
+    // mide el perfil instalado). --json va al final para no romper su parseo.
+    out = execFileSync(process.execPath, [bin].concat(c.args || [], '--json'), { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
   } catch (e) {
     // A red metric is a legitimate, documented state: parse stdout anyway.
     out = String(e.stdout || '')

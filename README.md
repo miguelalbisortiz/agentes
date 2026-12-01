@@ -333,10 +333,10 @@ Se corre desde la raíz del pack:
 | El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
 | El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
 | Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node, fusión V1/V2, reinstalación encima) + mismo exit con errores |
-| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **9/9** · cada verificador sale 0 sin el defecto y 1 con él |
+| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **10/10** · cada verificador sale 0 sin el defecto y 1 con él |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **9/9** |
 | Dataset de Nivel 2 consistente (sin API) | `node .opencode/bin/eval-live-lint.js` | **exit 0** · ids únicos, una aserción por caso, esquema cerrado |
-| Presupuesto de tokens | `node .opencode/bin/measure-tokens.js` | **33 %** · suelo 30 % PASS |
+| Presupuesto de tokens | `node .opencode/bin/measure-tokens.js --installed` | **33 %** pack · **47 %** perfil · suelo 30 % sobre el peor |
 
 ### Gate en CI
 
@@ -344,7 +344,7 @@ Se corre desde la raíz del pack:
 
 `measure-tokens` corre ahí **solo informativo** (`continue-on-error`). Sale en **verde** cuando se cumple el suelo del 30 % y en rojo si cae por debajo. **La meta del 40 % se reporta como `OPEN`, no como fallo**: un objetivo aspiracional que hace enrojar un comando que todo el mundo ejecuta en local, mientras la CI lo deja pasar, es una métrica sobre la que nadie actúa. El suelo real lo fija el caso `E7`.
 
-> **Cómo se sostiene el suelo (2026-11-10).** Con los plugins V1 fuera del pack, el ahorro máximo posible sin tocar `AGENTS.md` era del 24 %: los 350 tokens de plugins eran la mitad de la palanca. Al corregir el conteo de MCP — se leía `mcp.servers` como si fuera un servidor único y ahora cuenta los 2 reales — el boot subió a ~2221 y E7 se puso en rojo. No se maquilló el número: se comprimió `AGENTS.md` de 5682 a 4701 B (~310 tokens menos) y el ahorro volvió a **33 %**. La cuenta que fija el techo: cada MCP son ~400 tokens y el perfil decide cuántos hay, así que el suelo del 30 % exige que `AGENTS.md` quepa en ~5 KB cuando el proyecto arranca con dos MCPs.
+> **Cómo se sostiene el suelo (2026-11-10).** Con los plugins V1 fuera del pack, el ahorro máximo posible sin tocar `AGENTS.md` era del 24 %: los 350 tokens de plugins eran la mitad de la palanca. Al corregir el conteo de MCP — se leía `mcp.servers` como si fuera un servidor único y ahora cuenta los 2 reales — el boot subió a ~2221 y E7 se puso en rojo. No se maquilló el número: se comprimió `AGENTS.md` de 5682 a 4701 B (~310 tokens menos) y el ahorro volvió a **33 %**. La cuenta que fija el techo: cada MCP son ~400 tokens y el perfil decide cuántos hay, así que el suelo del 30 % exige que `AGENTS.md` quepa en ~5 KB cuando el proyecto arranca con dos MCPs. El perfil instalado arranca con uno solo (context7), así que mide **47 %**; desde `E7` el gate se aplica a `min(pack, perfil)`, de modo que medir el perfil **no** baja el listón: el 33 % del pack sigue siendo el que manda, y un perfil que engorde tampoco pasa.
 
 ### Las 9 invariantes
 
@@ -358,7 +358,7 @@ Los casos viven en [`evals/cases/static.json`](evals/cases/static.json) — son 
 | E4 | todo agent referencia esa baseline |
 | E5 | 0 huérfanos en agents, skills y commands |
 | E6 | cada puntero de sección resuelve a un encabezado |
-| E7 | `measure-tokens` no cae por debajo del 30 % |
+| E7 | el ahorro no cae del 30 % ni en el pack ni en el perfil instalado |
 | E8 | los 4 gates del ciclo SDD existen |
 | E9 | la conducta de consentimiento git sigue intacta |
 

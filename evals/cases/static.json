@@ -55,11 +55,12 @@
   {
     "id": "E7",
     "kind": "metric",
-    "title": "measure-tokens no cae por debajo del suelo del 30%",
+    "title": "El ahorro no cae del 30% ni en el pack ni en el perfil instalado",
     "tool": "measure-tokens",
-    "field": "savingsPct",
+    "args": ["--installed"],
+    "field": "minSavingsPct",
     "gte": 30,
-    "why": "suelo de regresion: hoy 35%; la meta 40% sigue abierta en PENDIENTES"
+    "why": "suelo de regresion sobre el PEOR escenario: pack 33% (2 MCPs) y perfil 47% (1 MCP); la meta 40% sigue abierta en PENDIENTES"
   },
   {
     "id": "E8",

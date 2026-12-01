@@ -29,12 +29,25 @@
  *   node .opencode/bin/measure-tokens.js --scenario=greeting
  *   node .opencode/bin/measure-tokens.js --threshold=80
  *   node .opencode/bin/measure-tokens.js --json
+ *   node .opencode/bin/measure-tokens.js --installed   # pack + perfil instalado
+ *
+ * E7 (eval-static) lee `minSavingsPct` con --installed: el suelo se aplica al
+ * PEOR de los dos escenarios, no al pack solo. Medir el pack maestro tampoco
+ * alcanza: el perfil que instala un proyecto decide cuantos MCPs y skills
+ * arrancan, y puede subir sin que el pack cambie. Hoy el pack (2 MCPs) es el
+ * caso caro (33%) y el perfil (1 MCP) el liviano (47%): si E7 midiera solo el
+ * perfil, el liston habria bajado de 33% a 47%.
  */
 
 const fs = require("fs")
+const os = require("os")
 const path = require("path")
+const { spawnSync } = require("child_process")
 
-const ROOT = process.cwd()
+// PACK_ROOT: donde vive el pack (para instalarlo). ROOT: donde se mide; con
+// --installed pasa a ser el perfil temporal, que es lo que arranca un usuario.
+const PACK_ROOT = process.cwd()
+let ROOT = PACK_ROOT
 const BYTES_PER_TOKEN = 4 // ~4 bytes/token heuristic (mixed EN/ES prose)
 
 // ---- baseline (PRE-change, documented in PRD) ----
@@ -224,6 +237,42 @@ function buildReport(cur) {
   }
 }
 
+/** Instala el pack en un temporal y mide ESE perfil. Instala de verdad (con
+ *  --skip-install --skip-docs, igual que las pruebas del instalador) porque el
+ *  perfil es el artefacto: su opencode.json decide MCPs y skills, y el pack
+ *  maestro no dice nada de eso. Nunca lanza por una limpieza fallida. */
+function measureInstalledProfile() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "oc-measure-profile-"))
+  try {
+    const init = path.join(PACK_ROOT, "init-opencode.js")
+    const r = spawnSync(process.execPath, [init, "--project-path", dir, "--skip-install", "--skip-docs", "--force"], {
+      cwd: PACK_ROOT, encoding: "utf8", timeout: 180000, maxBuffer: 32 * 1024 * 1024,
+    })
+    const out = String(r.stdout || "") + String(r.stderr || "")
+    if (r.status !== 0) throw new Error("init-opencode exit " + r.status + ": " + out.slice(0, 300))
+    // Guardia: sin AGENTS.md instalado no estamos midiendo el pack.
+    if (!fs.existsSync(path.join(dir, ".opencode", "AGENTS.md"))) {
+      throw new Error("el perfil instalado no tiene .opencode/AGENTS.md")
+    }
+
+    const prev = ROOT
+    ROOT = dir
+    let rep
+    try { rep = buildReport(loadCurrent()) } finally { ROOT = prev }
+
+    return {
+      stack: "node (auto-detectado, --skip-install --skip-docs)",
+      agentsBytes: rep.current.agentsBytes,
+      mcpNames: rep.current.mcpNames,
+      mcpCount: rep.current.mcpCount,
+      bootTokens: rep.current.bootTokens,
+      savingsPct: rep.savingsPct,
+    }
+  } finally {
+    try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 150 }) } catch { /* best effort */ }
+  }
+}
+
 // ---- greeting scenario (NFR-008) ----
 // First request with empty/"hola": boot (AGENTS.md + MCPs + plugins) + 0 user
 // tokens + minimal model response. Baseline-only system prompt of the runtime
@@ -251,13 +300,24 @@ function main() {
   const scenario = args.find((a) => a.startsWith("--scenario="))?.split("=")[1] || "default"
   const threshold = parseInt(args.find((a) => a.startsWith("--threshold="))?.split("=")[1] || "50", 10)
   const asJson = args.includes("--json")
+  const installed = args.includes("--installed")
 
   const cur = loadCurrent()
   const rep = buildReport(cur)
 
+  if (installed) {
+    const profile = measureInstalledProfile()
+    rep.profile = profile
+    // El suelo se aplica al PEOR caso: medir solo el perfil dejaria pasar un
+    // pack caro, y medir solo el pack dejaria pasar un perfil que engorda.
+    rep.minSavingsPct = Math.min(rep.savingsPct, profile.savingsPct)
+    rep.minFloorMet = rep.minSavingsPct >= FLOOR_PCT
+  }
+  const floorMet = installed ? rep.minFloorMet : rep.floorMet
+
   if (asJson) {
     console.log(JSON.stringify({ ...rep, scenario }, null, 2))
-    process.exit(rep.floorMet ? 0 : 1)
+    process.exit(floorMet ? 0 : 1)
   }
 
   console.log("openpack token measurement")
@@ -293,6 +353,20 @@ function main() {
     console.log(`  Faltan ~${falta} tokens (~${falta * BYTES_PER_TOKEN} bytes) del boot actual de ${rep.current.bootTokens}.`)
     console.log(`  Mayor palanca: el numero de MCPs activos (~400 tokens c/u). Hoy: ${rep.mcpCount} (${rep.mcpNames.join(", ") || "ninguno"}).`)
   }
+  if (installed) {
+    const p = rep.profile
+    console.log("")
+    console.log("INSTALLED PROFILE (lo que arranca un proyecto real)")
+    console.log(`  stack          : ${p.stack}`)
+    console.log(`  AGENTS.md      : ${p.agentsBytes} bytes (~${estimateTokens(p.agentsBytes)} tokens)`)
+    console.log(`  MCPs active    : ${p.mcpCount} ${p.mcpNames.length ? "(" + p.mcpNames.join(", ") + ")" : "(none)"}`)
+    console.log(`  estimated boot : ~${p.bootTokens} tokens`)
+    console.log(`  savings        : ${p.savingsPct}%`)
+    console.log("")
+    console.log(`FLOOR >= ${FLOOR_PCT}% en el PEOR caso: ${rep.minSavingsPct}% -> ${rep.minFloorMet ? "PASS" : "FAIL"}`)
+    console.log(`  pack ${rep.savingsPct}% · perfil ${p.savingsPct}% — el suelo se aplica al mas bajo, no al que conviene`)
+  }
+
   console.log("")
   console.log("SPEND bootTokens DOES NOT COUNT (informational)")
   console.log("  fuente: opencode.ai/v2/docs/skills — cada paso del modelo lista id + name")
@@ -324,7 +398,7 @@ function main() {
     process.exit(g.pass ? 0 : 1)
   }
 
-  process.exit(rep.floorMet ? 0 : 1)
+  process.exit(floorMet ? 0 : 1)
 }
 
 main()

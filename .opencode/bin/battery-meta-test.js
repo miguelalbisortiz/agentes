@@ -156,6 +156,13 @@ const CASES = [
     mutate: (dir) => fs.rmSync(path.join(dir, '.opencode', 'commands', 'trace.md')),
   },
   {
+    id: 'eval-static-e7',
+    what: 'un AGENTS.md que infla el boot (E7)',
+    checker: 'eval-static.js',
+    expect: /FAIL\s+E7/,
+    mutate: (dir) => fs.appendFileSync(path.join(dir, '.opencode', 'AGENTS.md'), '\n' + 'relleno '.repeat(1200) + '\n'),
+  },
+  {
     id: 'live-lint-id',
     what: 'dos casos de Nivel 2 con el mismo id',
     checker: 'eval-live-lint.js',
