@@ -155,6 +155,27 @@ const CASES = [
     expect: /FAIL\s+E8/,
     mutate: (dir) => fs.rmSync(path.join(dir, '.opencode', 'commands', 'trace.md')),
   },
+  {
+    id: 'live-lint-id',
+    what: 'dos casos de Nivel 2 con el mismo id',
+    checker: 'eval-live-lint.js',
+    expect: /id duplicado: L48/,
+    mutate: (dir) => replaceOnce(path.join(dir, 'evals', 'live.json'), /"id": "L49"/, '"id": "L48"'),
+  },
+  {
+    id: 'live-lint-aser',
+    what: 'un caso de Nivel 2 sin asercion de comportamiento',
+    checker: 'eval-live-lint.js',
+    expect: /sin asercion/,
+    mutate: (dir) => replaceOnce(path.join(dir, 'evals', 'live.json'), /^\s*"mustMatch": "CONTROL",\r?\n/m, ''),
+  },
+  {
+    id: 'live-lint-campo',
+    what: 'un campo que el runner no lee (maxCalls)',
+    checker: 'eval-live-lint.js',
+    expect: /campo desconocido: maxCalls/,
+    mutate: (dir) => replaceOnce(path.join(dir, 'evals', 'live.json'), /"id": "L49",/, '"id": "L49",\n    "maxCalls": 3,'),
+  },
 ];
 
 function run() {

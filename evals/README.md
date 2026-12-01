@@ -26,6 +26,7 @@ Este directorio cierra ese hueco.
 | `evals/cases/static.json` | los casos: **datos**, no código |
 | `.opencode/bin/eval-static.js` | el runner genérico |
 | `evals/live.json` | casos de Nivel 2 (conducta en vivo), con su propio runner `eval-live.js` |
+| `.opencode/bin/eval-live-lint.js` | valida ese dataset **sin API**: ids únicos, una aserción por caso, esquema cerrado |
 
 Añadir una regresión = añadir un objeto al dataset. No hay que tocar el runner.
 

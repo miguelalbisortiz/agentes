@@ -22,7 +22,7 @@ Sobre el ecosistema de desarrollo de software con IA, este pack no aplica una pr
 - **90** agents (.opencode/agents)
 - **74** commands (.opencode/commands)
 - **59** skills (.agents/skills)
-- **23** native CLIs (.opencode/bin)
+- **24** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **2** active MCPs + **14** optional MCP(s)
 <!-- COUNTS-END -->
@@ -333,8 +333,9 @@ Se corre desde la raíz del pack:
 | El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
 | El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
 | Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node, fusión V1/V2, reinstalación encima) + mismo exit con errores |
-| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **6/6** · cada verificador sale 0 sin el defecto y 1 con él |
+| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **9/9** · cada verificador sale 0 sin el defecto y 1 con él |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **9/9** |
+| Dataset de Nivel 2 consistente (sin API) | `node .opencode/bin/eval-live-lint.js` | **exit 0** · ids únicos, una aserción por caso, esquema cerrado |
 | Presupuesto de tokens | `node .opencode/bin/measure-tokens.js` | **33 %** · suelo 30 % PASS |
 
 ### Gate en CI

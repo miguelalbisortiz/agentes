@@ -396,4 +396,11 @@ function main() {
   process.exit(fail > 0 ? 1 : (inc > 0 ? 2 : 0));
 }
 
-main();
+// compile() se exporta para eval-live-lint.js: el lint tiene que aceptar
+// exactamente la misma sintaxis que se usa al ejecutar (`(?i)` incluido), o
+// descubre la regex invalida despues de pagar la llamada.
+module.exports = { compile };
+
+if (require.main === module) {
+  main();
+}

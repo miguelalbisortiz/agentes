@@ -100,6 +100,12 @@ jobs:
       - name: "battery-meta-test (control negativo)"
         run: node .opencode/bin/battery-meta-test.js
 
+      # El dataset de Nivel 2 se validaba pagando: eval-live compila y evalua
+      # DESPUES de la llamada, asi que una regex rota o un caso sin asercion
+      # solo se notaba con la API ya gastada. Esto lo valida en frio.
+      - name: "eval-live-lint (dataset de Nivel 2, sin API)"
+        run: node .opencode/bin/eval-live-lint.js
+
       # --- 2. behavioural invariants (hard gate) ------------------------
       - name: "eval-static (E1-E9)"
         run: node .opencode/bin/eval-static.js
@@ -149,6 +155,9 @@ jobs:
 
       - name: "smoke-test"
         run: node .opencode/bin/smoke-test.js
+
+      - name: "eval-live-lint (dataset de Nivel 2, sin API)"
+        run: node .opencode/bin/eval-live-lint.js
 
       - name: "eval-static (E1-E9)"
         run: node .opencode/bin/eval-static.js
