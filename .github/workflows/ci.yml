@@ -94,6 +94,12 @@ jobs:
       - name: "installer-parity (Node vs PowerShell)"
         run: node .opencode/bin/installer-parity.js
 
+      # Un verificador puede quedarse verde sin mirar nada (counts.js devolvio
+      # exit 0 con la lista de archivos vacia). Este paso inyecta un defecto
+      # por verificador en una copia temporal y exige exit 1 que lo nombre.
+      - name: "battery-meta-test (control negativo)"
+        run: node .opencode/bin/battery-meta-test.js
+
       # --- 2. behavioural invariants (hard gate) ------------------------
       - name: "eval-static (E1-E9)"
         run: node .opencode/bin/eval-static.js
@@ -146,6 +152,9 @@ jobs:
 
       - name: "eval-static (E1-E9)"
         run: node .opencode/bin/eval-static.js
+
+      - name: "battery-meta-test (control negativo)"
+        run: node .opencode/bin/battery-meta-test.js
 
       # project-profile only emits an LSP entry when the binary is on PATH;
       # where no language server is installed that branch never runs, which is
