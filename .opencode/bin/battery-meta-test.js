@@ -185,6 +185,20 @@ const CASES = [
     mutate: (dir) => replaceOnce(path.join(dir, '.opencode', 'commands', 'plan.md'), /^Siguiente:.*\r?\n/m, ''),
   },
   {
+    id: 'eval-static-e10-orchestrate',
+    what: 'un orquestador que no declara a que gate entrega el codigo (E10)',
+    checker: 'eval-static.js',
+    expect: /FAIL\s+E10/,
+    mutate: (dir) => replaceOnce(path.join(dir, '.opencode', 'commands', 'orchestrate.md'), /^Siguiente:.*\r?\n/m, ''),
+  },
+  {
+    id: 'eval-static-e10-flow',
+    what: 'un flow que cierra en /audit-report y salta /trace y /definition-of-done (E10)',
+    checker: 'eval-static.js',
+    expect: /FAIL\s+E10/,
+    mutate: (dir) => replaceOnce(path.join(dir, '.opencode', 'commands', 'flow-feature.md'), /^Siguiente:.*\r?\n/m, ''),
+  },
+  {
     id: 'live-lint-id',
     what: 'dos casos de Nivel 2 con el mismo id',
     checker: 'eval-live-lint.js',

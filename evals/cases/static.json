@@ -129,8 +129,16 @@
       {
         "command": ".opencode/commands/change-request.md",
         "next": "/spec-lint"
+      },
+      {
+        "command": ".opencode/commands/orchestrate.md",
+        "next": "/verify"
+      },
+      {
+        "command": ".opencode/commands/flow-feature.md",
+        "next": "/trace"
       }
     ],
-    "why": "la cadena se rompio dos veces sin que nadie la mirara: /plan saltaba /tasks y /prd saltaba /spec-lint"
+    "why": "la cadena se rompio tres veces sin que nadie la mirara: /plan saltaba /tasks, /prd saltaba /spec-lint y /flow-feature saltaba /trace y /definition-of-done"
   }
 ]

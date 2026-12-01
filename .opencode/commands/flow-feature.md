@@ -1,5 +1,5 @@
 ---
-description: "Workflow completo para feature nueva. Encadena: /orchestrate (PRD → /spec-lint → /plan) → /tasks → implement → /verify → report → audit. Para features con PRD."
+description: "Workflow completo para feature nueva. Encadena: /orchestrate (PRD → /spec-lint → /plan) → /tasks → implement → /verify → report → audit → /trace → /definition-of-done. Para features con PRD."
 agent: build
 ---
 
@@ -10,7 +10,7 @@ Workflow completo para implementar una feature: $ARGUMENTS
 ## Cadena automatica
 
 ```
-orchestrate (PRD → spec-lint → plan) → tasks → implement → verify → report → audit
+orchestrate (PRD → spec-lint → plan) → tasks → implement → verify → report → audit → trace → definition-of-done
 ```
 
 `/tasks` no es opcional: es el gate que produce `docs/tasks/{stem}.tasks.md`, y sin él
@@ -49,7 +49,14 @@ Si no hay report todavia (caso raro), generarlo manualmente con el template.
 Invocar `/audit-report {name}`.
 
 Si **FAIL**: documentar las fallas y volver al orchestrate para plan de correccion.
-Si **PASS** o **PASS-WITH-NITS**: reportar exito.
+Si **PASS** o **PASS-WITH-NITS**: continuar al Paso 5.
+
+### Paso 5 — Trace y Definition of Done
+
+Correr `/trace` (matriz criterios PRD ↔ tareas ↔ tests) y después `/definition-of-done`, que cruza `/verify` + `/audit-report` + `/trace` en un veredicto PASS/NO-CLOSE.
+
+Si **NO-CLOSE**: no se commitea. Documentar qué evidencia falta y volver al eslabón que la produce (`/verify`, `/audit-report` o `/trace`).
+Si **PASS**: el ciclo está cerrado y recién ahí se propone el commit.
 
 ## Salida final
 
@@ -67,7 +74,10 @@ Criterios PRD: X/Y pass
 Agentes usados: prd-agent, planner, tdd-guide, code-reviewer, ...
 Archivos: N modificados
 
-Siguiente paso: commit (espera instruccion explicita del user)
+Siguiente: `/trace` → `/definition-of-done` (sin su PASS no hay commit; vuelve al eslabón que falte)
+------------
+
+Después del PASS de `/definition-of-done`: commit (espera instrucción explícita del user).
 ```
 
 ## Cuando usar

@@ -215,6 +215,8 @@ COMPLETADO | EN PROGRESO | BLOQUEADO
 | 2 | code from the specialists | `/verify` → `docs/reports/{name}.report.md` |
 | 4 | `docs/reports/{name}.report.md` | `/trace` + `/definition-of-done` close the loop |
 
+Siguiente: `/verify` (Gate 3: el codigo de los especialistas no se cierra sin veredicto) → `/audit-report` → `/trace` → `/definition-of-done`.
+
 If the flow is interrupted anywhere, resume from the command that demands the artifact that is missing:
 
 - no approved plan → `/plan`
