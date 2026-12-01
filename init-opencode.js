@@ -985,7 +985,11 @@ function main() {
       'docs/prds',
       'docs/reports',
       'docs/sessions',
+      'docs/specs',
       'docs/state',
+      // /tasks escribe acá y /trace + /definition-of-done lo leen: sin la carpeta
+      // el gate D3 queda SIN DATOS en una instalación nueva.
+      'docs/tasks',
     ];
 
     for (const folder of docFolders) {

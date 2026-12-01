@@ -797,7 +797,9 @@ if (-not $SkipDocs) {
         "docs\prds",
         "docs\reports",
         "docs\sessions",
-        "docs\state"
+        "docs\specs",
+        "docs\state",
+        "docs\tasks"
     )
     
     foreach ($folder in $docFolders) {

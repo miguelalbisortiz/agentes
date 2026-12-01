@@ -108,6 +108,21 @@ Issues to Fix:
 2. ...
 ```
 
+## Artifact Convention (pack conduct 6)
+
+Every verification flow leaves evidence on disk, so a later audit can check the claim
+instead of trusting the chat. Writing it is not optional and the user is not asked:
+
+| Flow | Artifact |
+|---|---|
+| `/orchestrate`, `/verify`, `/plan`, `/tdd`, `/flow-*` | `docs/reports/{YYYY-MM-DD_HHMM}-{name}.report.md` |
+| `/audit-report` | `docs/audits/{YYYY-MM-DD_HHMM}-{name}.audit.md` |
+| `/definition-of-done` | `docs/audits/{YYYY-MM-DD_HHMM}-{name}.dod.md` |
+| `/spec-lint` | `docs/specs/{same-name-as-prd}.lint.md` |
+
+The report is the evidence a reviewer reads; without it the verification only exists in a
+transcript nobody can audit.
+
 ## Continuous Mode
 
 For long sessions, run verification every 15 minutes or after major changes:

@@ -10,8 +10,10 @@ Single landing for all project-generated documentation. Anything `.opencode/` pr
 | `../.opencode/AGENTS_INDEX.md` | Auto-generated index of all agents (lives in the pack) | Picking the right subagent |
 | `prds/` | Product Requirements Docs (output of `/prd` or `/flow-feature`) | Before planning or implementing |
 | `plans/` | Implementation plans (output of `/plan`) | Before coding |
+| `specs/` | Spec-lint verdicts (output of `/spec-lint`) and design specs | After `/prd`, before `/plan` |
+| `tasks/` | Task breakdowns (output of `/tasks`); `/trace` and `/definition-of-done` read them | Before implementing |
 | `reports/` | Execution reports (output of `/orchestrate`, `/verify`, etc.) | After a flow finishes |
-| `audits/` | Audit verdicts (output of `/audit-report`) | Cross-checking report vs PRD |
+| `audits/` | Closing verdicts (`/audit-report`, `/definition-of-done`) | Cross-checking report vs PRD |
 | `sessions/` | Session-end snapshots (auto + manual via `/session-end`) | Resuming work |
 | `state/` | Recovery state for resumable flows (machine-local) | Mid-flow crash recovery |
 | `instincts/` | Learned project patterns (auto via `/learn`) | Pattern review |

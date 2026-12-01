@@ -87,6 +87,34 @@ Un feature está **listo** solo si los 6 pasan. Cero excepciones:
 
 ---
 
+## PASO 2.1 — Escribir el veredicto (OBLIGATORIO)
+
+El cierre tiene que quedar en disco, no solo en el chat. Guardar en
+`docs/audits/{YYYY-MM-DD_HHMM}-{name}.dod.md`:
+
+```markdown
+---
+verdict: READY | READY-WITH-BLOCKERS | NOT-READY
+prd: docs/prds/{...}.prd.md
+tasks: docs/tasks/{...}.tasks.md
+created: YYYY-MM-DD_HHMM
+---
+
+# Definition of Done — {feature}
+
+| # | Criterio | Estado | Evidencia |
+|---|---|---|---|
+| D1 | Spec cumplido | ✅ / ❌ / ⚠ SIN DATOS | ... |
+
+## Bloqueos
+1. ...
+```
+
+Se escribe siempre, incluido `NOT-READY`: es la evidencia de que el cierre se evaluó y de
+qué faltaba. No se pregunta al usuario si escribirla.
+
+---
+
 ## PASO 3 — Acción
 
 - **✅** → ofrecer commit/PR (el usuario da el verbo; **nunca** commitear por tu cuenta).

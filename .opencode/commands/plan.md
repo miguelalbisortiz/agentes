@@ -18,6 +18,12 @@ Create a detailed implementation plan for: $ARGUMENTS
    > "No encontré un PRD activo. ¿Corro `/prd` primero (recomendado) o armo el plan sin spec (menos confiable, sin criterios verificables)?"
    y **esperar respuesta**.
 
+5. **Gate `/spec-lint` (OBLIGATORIO).** Buscar el lint de ESE PRD: misma carpeta `prds/` → `specs/` y `.prd.md` → `.lint.md`.
+   - `status: PASS` o `PASS-WITH-NITS` → continuar, citando el score en el plan.
+   - `status: FAIL` → **parar**: *"El spec tiene FAIL: {hits}. Corrijo o me autorizas a planificar sin gate."*
+   - No existe → preguntar UNA vez: *"No hay lint del spec. ¿Corro `/spec-lint` primero (recomendado) o planifico sin gate?"*
+   Saltarlo es decisión del usuario y se registra en el plan: sin eso, el gate de `/spec-lint` vuelve a ser prosa.
+
 **Regla anti-deriva**: no re-preguntar al usuario lo que el PRD ya respondió (objetivo, alcance, usuarios, restricciones, fuera de alcance). Eso es precisamente lo que evita que el plan se desvíe del spec.
 
 ---

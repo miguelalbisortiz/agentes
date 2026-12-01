@@ -20,7 +20,7 @@ Every agent inherits this baseline. No own copy — reference this section. Exte
 3. **Git consent** — nunca commit/push sin verbo ESE turno; si se rompe, reset --hard / revert. → `git-workflow`
 4. **Session memory** — "listo"/"bye" → snapshot `docs/sessions/` + `LATEST.md`. → `state.js`
 5. **Destructivas con consentimiento** — commit/push/reset --hard, rm -rf, DROP/DELETE sin WHERE, package.json, .env → verbo ESE turno. → `pack-reference`
-6. **Report+Audit** — los flujos con agentes dejan artefactos en `docs/reports/`+`docs/audits/`; obligatorio en /orchestrate /spec-lint /verify /definition-of-done /code-review /security /plan /tdd /flow-*. → `verification-loop`
+6. **Report+Audit** — todo flujo con agentes deja artefacto, sin preguntar: `docs/reports/` (/orchestrate /verify /plan /tdd /flow-*) · `docs/audits/` (/audit-report /definition-of-done) · `docs/specs/` (/spec-lint). → `verification-loop`
 7. **Flow suggestions** — match con /flow-feature|bugfix|refactor|security → ofrecer UNA vez. → `router`
 8. **Conditional routing** — carga `router` y dispatcha sub-agentes **solo si** hay que implementar/corregir/revisar/refactorizar/planear/auditar/buildear, **o** si vas a leer >1 archivo. En Q&A pura, one-liners, saludos, "qué es X" o agente/skill nombrado explícitamente, **NO routes**: responde directo. Default cero sub-agentes.
 9. **Project context** — `docs/PROJECT.md` vigente antes de tarea no-trivial; sparse → `code-explorer`. → `task-decomposition`

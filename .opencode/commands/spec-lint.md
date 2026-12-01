@@ -121,9 +121,37 @@ Verificar que los criterios usen estructura **EARS** (ver skill `intent-driven-d
 
 ---
 
+### PASO 2.1 — Escribir el veredicto (OBLIGATORIO)
+
+Un gate que solo existe en el chat no lo puede comprobar nadie: `/plan` lee el archivo.
+Guardar el resultado en `docs/specs/{mismo-nombre-que-el-PRD}.lint.md` — el PRD
+`docs/prds/2026-12-01_1410-auth.prd.md` → `docs/specs/2026-12-01_1410-auth.lint.md`:
+
+```markdown
+---
+prd: docs/prds/{YYYY-MM-DD_HHMM}-{name}.prd.md
+status: PASS | PASS-WITH-NITS | FAIL
+score: {N}
+created: YYYY-MM-DD_HHMM
+---
+
+# Spec Lint — {nombre}
+
+| # | Regla | Severidad | Línea | Problema | Fix sugerido |
+|---|---|---|---|---|---|
+| 1 | ... | WARN | 42 | ... | ... |
+
+- FAIL: {N} · WARN: {N} · Criterios: {N} (con EARS: {N})
+```
+
+Se escribe siempre, incluso con `FAIL`: es la evidencia de que el gate se corrió y de qué
+quedó pendiente. No se pregunta al usuario si escribirla.
+
+---
+
 ## PASO 3 — Gate
 
-- Si **FAIL** → decir explícitamente: *"Spec con FAIL: no pasa a `/plan`. Corrijo los puntos marcados si me autorizas."*
+- Si **FAIL** → decir explícitamente: *"Spec con FAIL: no pasa a `/plan`. Corrijo los puntos marcados si me autorizas."* (el veredicto ya quedó en `docs/specs/…lint.md`).
 - Si **PASS-WITH-NITS** → ofrecer aplicar los fixes.
 - Si **PASS** → *"Spec limpio. Siguiente: `/plan`."*
 
