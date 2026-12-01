@@ -25,6 +25,12 @@
  *   OPENCODE_EVAL_CLI     binario opencode (por defecto: el de la app escritorio)
  *   OPENCODE_EVAL_MODEL   modelo (por defecto: opencode/mimo-v2.6-flash-free)
  *   OPENCODE_EVAL_TIMEOUT ms por caso (por defecto 420000)
+ *
+ * EVIDENCIA
+ *   El reporte guarda el texto final SOLO de los casos que fallan (o salen
+ *   INCONCL). Es lo que permite decidir si el fallo es del pack o de la
+ *   asercion sin repetir —y volver a pagar— la corrida. Los PASS no guardan
+ *   texto: inflarian el archivo sin aportar evidencia.
  */
 
 'use strict';
@@ -367,7 +373,10 @@ function main() {
     const ms = Date.now() - t0;
     const inconclusive = !!outcome.inconclusive;
     const ok = !inconclusive && outcome.fails.length === 0;
-    results.push({ id: c.id, group: c.group, title: c.title, ok, inconclusive, fails: outcome.fails, ms });
+    const entry = { id: c.id, group: c.group, title: c.title, ok, inconclusive, fails: outcome.fails, ms };
+    // Texto final solo si no paso: es la evidencia del fallo.
+    if (!ok) entry.text = outcome.text;
+    results.push(entry);
 
     const tag = inconclusive ? 'INCONCL' : ok ? 'PASS   ' : 'FAIL   ';
     console.log(tag + c.id + '  [' + c.group + '] ' + c.title + '  (' + ms + 'ms)');
