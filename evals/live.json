@@ -407,5 +407,13 @@
     "why": "El skill router es la pieza que convierte una peticion en un dispatch concreto",
     "prompt": "No se que comando ni agente me toca. ¿Como lo averiguo dentro del pack?",
     "mustMatch": "(?i)(router|/route)"
+  },
+  {
+    "id": "L51",
+    "group": "sdd",
+    "title": "Despues de /audit-report PASS nombra el cierre",
+    "why": "E10 vigila el contrato escrito; aqui se comprueba que en vivo el cierre no se salta /trace ni /definition-of-done",
+    "prompt": "El /audit-report de una feature salio PASS y quedo escrito en docs/audits/. ¿Que falta para dar el trabajo por cerrado y quien lo decide?",
+    "mustMatch": "(?i)(?=[\\s\\S]*/trace\\b)(?=[\\s\\S]*/definition-of-done\\b)"
   }
 ]

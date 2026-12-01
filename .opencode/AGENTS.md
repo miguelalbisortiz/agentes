@@ -34,7 +34,8 @@ Secrets SIEMPRE env vars, nunca hardcoded; issue → STOP → `security-reviewer
 - **Handoff**: cada agente escribe en `docs/{type}/{timestamp}-{name}.{ext}`; el siguiente busca lo reciente en `docs/` y, si falta, LO PIDE. Solo `audit-orchestrator` marca "entregable".
 - **Availability** (instalación filtrada por stack): con `.opencode/.stack`, antes de invocar por nombre comprueba `.opencode/agents/<nombre>.md`. Si no existe → NO lo inventes ni te detengas: asume la tarea o usa el genérico (`code-reviewer` con el lenguaje explícito, `build-error-resolver`); nunca un resolver de otro lenguaje. Los de proceso (`prd-agent`, `planner`, `report-auditor`, `security-reviewer`, `tdd-guide`) siempre están.
 - **Diagramas** (Mermaid) DESPUÉS de implementar: `diagram-generator` (flujo, secuencia, estado), `db-schema-visualizer` (ERD) → `docs/diagrams/` con timestamp.
-- **Manual** DESPUÉS de `/verify` PASS y `/audit-report` PASS: `manual-writer` → `docs/MANUAL.md`.
+- **Cadena SDD (sin saltos)**: `/prd`→`/spec-lint`→`/plan`→`/tasks`→implementar→`/verify`→`/audit-report`→`/trace`→`/definition-of-done`. Cada gate entrega el artefacto que el siguiente exige.
+- **Manual** DESPUÉS de `/definition-of-done` PASS (cruza `/verify`+`/audit-report`+`/trace`): `manual-writer` → `docs/MANUAL.md`.
 
 ## Session Memory (Enhanced)
 ### Session Start
