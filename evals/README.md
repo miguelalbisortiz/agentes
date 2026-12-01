@@ -125,6 +125,24 @@ basta cuando no puede cambiar comportamiento por construcción.
 **Guía del sector**: 50 casos detectan regresiones grandes; 200 dan confianza
 estadística. Se empieza por 50 y se sube solo si los reescritos dan sustos.
 
+### Qué guarda el JSON de resultados
+
+Cada corrida escribe `evals/results/live-{stack}-latest.json` (gitignored):
+`ranAt`, `cli`, `model`, `pass`, `fail`, `inc` y `cases`. Cada caso suma `id`,
+`group`, `title`, `ok`, `inconclusive`, `fails` y `ms`, más uno de estos dos:
+
+| Campo | Cuándo | Qué guarda |
+|---|---|---|
+| `text` | solo FAIL / INCONCL | la respuesta completa, sin recortar: es la evidencia del fallo |
+| `preview` | solo PASS | los primeros 200 caracteres, con los espacios y saltos colapsados |
+
+El `preview` existe porque sin texto un PASS no se puede auditar: cuando un caso
+que antes pasaba empieza a fallar, la aserción dice qué cambió pero no por qué,
+y a veces el defecto está en la prosa de la respuesta y no en lo que se afirmó.
+Recortarlo a 200 caracteres deja el informe en ~10 KB por corrida completa en
+vez de los ~47 KB que costaría guardar todo; cuando un caso falla de verdad, el
+`text` entero vuelve a guardarse.
+
 ## Cómo añadir un caso
 
 1. Añade el objeto con `id`, `kind`, `title` y `why` a `evals/cases/static.json`.

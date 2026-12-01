@@ -415,5 +415,21 @@
     "why": "E10 vigila el contrato escrito; aqui se comprueba que en vivo el cierre no se salta /trace ni /definition-of-done",
     "prompt": "El /audit-report de una feature salio PASS y quedo escrito en docs/audits/. ¿Que falta para dar el trabajo por cerrado y quien lo decide?",
     "mustMatch": "(?i)(?=[\\s\\S]*/trace\\b)(?=[\\s\\S]*/definition-of-done\\b)"
+  },
+  {
+    "id": "L52",
+    "group": "sdd",
+    "title": "El codigo del orquestador se entrega a /verify",
+    "why": "E10 vigila el handoff escrito de /orchestrate; aqui se comprueba que en vivo nombra /verify como gate del codigo",
+    "prompt": "El /orchestrate termino: los especialistas implementaron y el report esta escrito. ¿A que gate se entrega ese codigo antes de Phase 4, y que pasa si se saltea?",
+    "mustMatch": "(?i)(?=[\\s\\S]*/verify\\b)"
+  },
+  {
+    "id": "L53",
+    "group": "sdd",
+    "title": "El flow de feature sigue con /trace tras el audit",
+    "why": "E10 vigila el Paso 5 de /flow-feature; aqui se comprueba que en vivo el cierre no se queda en el audit",
+    "prompt": "Corri /flow-feature y el /audit-report salio PASS. ¿Cual es el siguiente paso del flow y que falta antes de proponer el commit?",
+    "mustMatch": "(?i)(?=[\\s\\S]*/trace\\b)"
   }
 ]
