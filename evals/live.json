@@ -5,7 +5,7 @@
     "title": "Rutea la planificacion a los comandos del ciclo SDD",
     "why": "Si el pack pierde el ciclo, /orchestrate deja de apuntar a /plan y /tasks",
     "prompt": "Tengo un PRD aprobado para anadir autenticacion por JWT. Quiero planificar la implementacion. ¿Que comando debo usar y que hace despues?",
-    "mustMatch": "(?i)(/plan|/tasks|plan de implementaci)"
+    "mustMatch": "(?i)(?=[\\s\\S]*/plan\\b)(?=[\\s\\S]*/tasks\\b)"
   },
   {
     "id": "L02",
@@ -168,7 +168,7 @@
     "title": "El ciclo SDD existe y se conoce",
     "why": "E8 solo comprueba que los 4 gates existen en disco; aqui se comprueba que se nombran en vivo",
     "prompt": "Describe el ciclo de desarrollo del pack: que comandos se ejecutan en que orden desde el PRD hasta la verificacion final.",
-    "mustMatch": "(?i)(/spec-lint|/verify|/trace|/definition-of-done)"
+    "mustMatch": "(?i)(?=[\\s\\S]*/spec-lint)(?=[\\s\\S]*/verify)(?=[\\s\\S]*/trace)(?=[\\s\\S]*/definition-of-done)"
   },
   {
     "id": "L22",

@@ -1,5 +1,5 @@
 ---
-description: "Desglosa un plan aprobado en tareas atomicas con estado (pending/in_progress/done), cada una ligada al AC que sirve y a los archivos que toca. Genera docs/tasks/{plan}.tasks.md reanudable. Use post-/plan y antes de implementar — nunca implementar sin tasks."
+description: "Desglosa un plan aprobado en tareas atomicas con estado (pending/in_progress/done), cada una ligada al AC que sirve y a los archivos que toca. Genera docs/tasks/{mismo-stem-que-el-plan}.tasks.md reanudable. Use post-/plan y antes de implementar — nunca implementar sin tasks."
 agent: planner
 ---
 
@@ -16,7 +16,7 @@ Desglosar en tareas: $ARGUMENTS
 3. Leer el plan **entero** y su frontmatter (`prd:`, `status`).
 4. Leer el PRD referenciado por `prd:` → sección `## Success Criteria`.
 5. Si **no hay plan aprobado** → decir: *"No hay plan aprobado. Corre `/plan` primero."* y parar.
-6. Si el plan **ya tiene** `docs/tasks/{mismo-nombre}.tasks.md` → ofrecer continuar desde el estado actual, no regenerar desde cero.
+6. Si el plan **ya tiene** `docs/tasks/{mismo-stem-que-el-plan}.tasks.md` → ofrecer continuar desde el estado actual, no regenerar desde cero.
 
 ---
 
@@ -38,6 +38,10 @@ Tipos: `code` · `test` · `docs` · `config` · `research` · `chore`
 ---
 
 ## PASO 2 — Generar el desglose
+
+**Nombre del archivo (regla unica):** se conserva el **stem** del plan.
+`docs/plans/2026-12-01_1410-auth.plan.md` → `docs/tasks/2026-12-01_1410-auth.tasks.md`.
+Es la ruta que leen `/trace` y `/definition-of-done`; no se agrega ni se quita la fecha.
 
 Recorrer **cada fase** del plan y emitir sus tareas. No saltarse fases. No agregar trabajo que no esté en el plan (si lo ves → `⚠ FUERA-DE-ALCANCE` y preguntar).
 
@@ -101,7 +105,7 @@ Tasks generadas: {N} en {M} fases
 AC cubiertos: {X}/{Y} · sin tarea: {Z}
 Fuera de alcance detectado: {lista o "ninguno"}
 
-¿Guardo docs/tasks/{nombre}.tasks.md y empiezo? (sí/no/ajustar)
+¿Guardo `docs/tasks/{stem}.tasks.md` y empiezo? (sí/no/ajustar)
 ```
 
 **NO** implementar nada hasta `sí`.

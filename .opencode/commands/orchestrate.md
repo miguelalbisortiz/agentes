@@ -99,7 +99,7 @@ Use when: Multiple perspectives needed
 - Output: `docs/plans/{YYYY-MM-DD_HHMM}-{name}.plan.md` with frontmatter `status: APPROVED`
 - Depends on: Phase 0 (PRD exists **and passed `/spec-lint`**)
 
-**Gate 2 — `/tasks` (obligatorio antes de Phase 2).** `/tasks` only accepts a plan sitting at `docs/plans/*.plan.md` with `status: APPROVED`, and it writes `docs/tasks/{name}.tasks.md`. Run it. Without it Phase 2 executes an unordered plan, and later `/trace` and `/definition-of-done` have no tasks to check.
+**Gate 2 — `/tasks` (obligatorio antes de Phase 2).** `/tasks` only accepts a plan sitting at `docs/plans/*.plan.md` with `status: APPROVED`, and it writes `docs/tasks/{mismo-stem-que-el-plan}.tasks.md`. Run it. Without it Phase 2 executes an unordered plan, and later `/trace` and `/definition-of-done` have no tasks to check.
 
 ### Phase 2: [Specialists] (parallel when independent)
 - Agent A: [specialist-1]
@@ -213,7 +213,7 @@ COMPLETADO | EN PROGRESO | BLOQUEADO
 | Phase | Artifact delivered | Cycle command that validates or consumes it |
 |-------|--------------------|---------------------------------------------|
 | 0 | `docs/prds/{name}.prd.md` | `/spec-lint` — gate before planning |
-| 1 | `docs/plans/{name}.plan.md` with `status: APPROVED` | `/tasks` → `docs/tasks/{name}.tasks.md` |
+| 1 | `docs/plans/{name}.plan.md` with `status: APPROVED` | `/tasks` → `docs/tasks/{mismo-stem-que-el-plan}.tasks.md` |
 | 2 | code from the specialists | `/verify` → `docs/reports/{name}.report.md` |
 | 4 | `docs/reports/{name}.report.md` | `/trace` + `/definition-of-done` close the loop |
 

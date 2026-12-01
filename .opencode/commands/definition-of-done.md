@@ -20,7 +20,7 @@ Buscar y leer lo que ya exista:
 | Fuente | Qué saca de ahí |
 |---|---|
 | `docs/prds/{...}.prd.md` | Los criterios reales (`SC-*`/`AC-*`) + milestones |
-| `docs/tasks/{...}.tasks.md` | Estado de tareas (`[x]`/`[~]`/`[!]`) y `status` |
+| `docs/tasks/{mismo-stem-que-el-plan}.tasks.md` | Estado de tareas (`[x]`/`[~]`/`[!]`) y `status` |
 | `docs/reports/{...}.report.md` | Último `/verify`: PASS/FAIL + tabla de criterios |
 | Sección `## Auditoria` del report | Veredicto de `/audit-report` |
 | `/trace --gap` (si se puede correr) | ACs sin plan/tasks/tests |
@@ -96,7 +96,7 @@ El cierre tiene que quedar en disco, no solo en el chat. Guardar en
 ---
 verdict: READY | READY-WITH-BLOCKERS | NOT-READY
 prd: docs/prds/{...}.prd.md
-tasks: docs/tasks/{...}.tasks.md
+tasks: docs/tasks/{mismo-stem-que-el-plan}.tasks.md
 created: YYYY-MM-DD_HHMM
 ---
 

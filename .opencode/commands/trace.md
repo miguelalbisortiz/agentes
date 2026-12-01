@@ -33,7 +33,7 @@ Leer, si existen:
 
 1. PRD activo → `## Success Criteria` (los `SC-*`/`AC-*`)
 2. Plan asociado → `docs/plans/*.plan.md` con `prd:` apuntando a ese PRD
-3. Tasks → `docs/tasks/{plan}.tasks.md`
+3. Tasks → `docs/tasks/{mismo-stem-que-el-plan}.tasks.md`
 4. Tests → buscar en el stack detectado:
    - Flutter: `test/**/*_test.dart`
    - Node: `**/*.test.ts`, `**/*.spec.ts`
