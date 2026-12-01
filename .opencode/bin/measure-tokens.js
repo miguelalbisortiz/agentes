@@ -44,10 +44,10 @@ const os = require("os")
 const path = require("path")
 const { spawnSync } = require("child_process")
 
-// PACK_ROOT: donde vive el pack (para instalarlo). ROOT: donde se mide; con
-// --installed pasa a ser el perfil temporal, que es lo que arranca un usuario.
+// Donde vive el pack. La medicion no usa una raiz global: cada medida recibe
+// su `root`, porque --installed mide el perfil temporal y un global mutable
+// obligaba a guardarlo y restaurarlo alrededor de cada llamada.
 const PACK_ROOT = process.cwd()
-let ROOT = PACK_ROOT
 const BYTES_PER_TOKEN = 4 // ~4 bytes/token heuristic (mixed EN/ES prose)
 
 // ---- baseline (PRE-change, documented in PRD) ----
@@ -93,13 +93,13 @@ function frontmatterBytes(src) {
   return dm ? Buffer.byteLength(dm[1].trim(), "utf8") : 0
 }
 
-function measureCatalog() {
+function measureCatalog(root) {
   let skillDescBytes = 0
   let skillCount = 0
   let agentDescBytes = 0
   let agentCount = 0
 
-  const skillsDir = path.join(ROOT, ".agents", "skills")
+  const skillsDir = path.join(root, ".agents", "skills")
   try {
     for (const e of fs.readdirSync(skillsDir, { withFileTypes: true })) {
       if (!e.isDirectory()) continue
@@ -110,7 +110,7 @@ function measureCatalog() {
     }
   } catch { /* skills dir absent in a trimmed install */ }
 
-  const agentsDir = path.join(ROOT, ".opencode", "agents")
+  const agentsDir = path.join(root, ".opencode", "agents")
   try {
     for (const e of fs.readdirSync(agentsDir)) {
       if (!e.endsWith(".md")) continue
@@ -129,11 +129,11 @@ function measureCatalog() {
   }
 }
 
-function measureRouter() {
+function measureRouter(root) {
   const candidates = [
-    path.join(ROOT, ".agents", "skills", "router", "SKILL.md"),
-    path.join(ROOT, ".opencode", "commands", "route.md"),
-    path.join(ROOT, "manual", "ROUTE.md"),
+    path.join(root, ".agents", "skills", "router", "SKILL.md"),
+    path.join(root, ".opencode", "commands", "route.md"),
+    path.join(root, "manual", "ROUTE.md"),
   ]
   const parts = []
   let bytes = 0
@@ -141,14 +141,14 @@ function measureRouter() {
     const b = fileBytes(f)
     if (!b) continue
     bytes += b
-    parts.push({ file: path.relative(ROOT, f).replace(/\\/g, "/"), bytes: b })
+    parts.push({ file: path.relative(root, f).replace(/\\/g, "/"), bytes: b })
   }
   return { bytes, tokens: estimateTokens(bytes), files: parts }
 }
 
-function loadCurrent() {
-  const agents = path.join(ROOT, ".opencode", "AGENTS.md")
-  const opencode = readJson(path.join(ROOT, "opencode.json"))
+function loadCurrent(root) {
+  const agents = path.join(root, ".opencode", "AGENTS.md")
+  const opencode = readJson(path.join(root, "opencode.json"))
 
   // V2: los servidores viven en mcp.servers (en V1 el mapa era plano)
   const mcpMap = opencode && opencode.mcp ? (opencode.mcp.servers || opencode.mcp) : {}
@@ -171,7 +171,7 @@ function loadCurrent() {
   }
 }
 
-function buildReport(cur) {
+function buildReport(cur, root) {
   const agentsTokens = estimateTokens(cur.agentsBytes)
   const mcpTokens = cur.mcpCount * 400 // ~400 tokens/tool descriptor
   // Sin plugins npm el unico plugin es hookify.ts (local): hooks, no tools,
@@ -185,8 +185,8 @@ function buildReport(cur) {
   const baseBootTokens = baseAgentsTokens + baseMcpTokens + basePluginTokens
 
   const savings = Math.round(((baseBootTokens - bootTokens) / baseBootTokens) * 100)
-  const catalog = measureCatalog()
-  const router = measureRouter()
+  const catalog = measureCatalog(root)
+  const router = measureRouter(root)
 
   return {
     current: {
@@ -255,10 +255,7 @@ function measureInstalledProfile() {
       throw new Error("el perfil instalado no tiene .opencode/AGENTS.md")
     }
 
-    const prev = ROOT
-    ROOT = dir
-    let rep
-    try { rep = buildReport(loadCurrent()) } finally { ROOT = prev }
+    const rep = buildReport(loadCurrent(dir), dir)
 
     return {
       stack: "node (auto-detectado, --skip-install --skip-docs)",
@@ -302,8 +299,8 @@ function main() {
   const asJson = args.includes("--json")
   const installed = args.includes("--installed")
 
-  const cur = loadCurrent()
-  const rep = buildReport(cur)
+  const cur = loadCurrent(PACK_ROOT)
+  const rep = buildReport(cur, PACK_ROOT)
 
   if (installed) {
     const profile = measureInstalledProfile()
@@ -311,9 +308,9 @@ function main() {
     // El suelo se aplica al PEOR caso: medir solo el perfil dejaria pasar un
     // pack caro, y medir solo el pack dejaria pasar un perfil que engorda.
     rep.minSavingsPct = Math.min(rep.savingsPct, profile.savingsPct)
-    rep.minFloorMet = rep.minSavingsPct >= FLOOR_PCT
   }
-  const floorMet = installed ? rep.minFloorMet : rep.floorMet
+  // Sin booleano duplicado en el JSON: `floorPct` ya viaja al lado.
+  const floorMet = installed ? rep.minSavingsPct >= FLOOR_PCT : rep.floorMet
 
   if (asJson) {
     console.log(JSON.stringify({ ...rep, scenario }, null, 2))
@@ -363,7 +360,7 @@ function main() {
     console.log(`  estimated boot : ~${p.bootTokens} tokens`)
     console.log(`  savings        : ${p.savingsPct}%`)
     console.log("")
-    console.log(`FLOOR >= ${FLOOR_PCT}% en el PEOR caso: ${rep.minSavingsPct}% -> ${rep.minFloorMet ? "PASS" : "FAIL"}`)
+    console.log(`FLOOR >= ${FLOOR_PCT}% en el PEOR caso: ${rep.minSavingsPct}% -> ${floorMet ? "PASS" : "FAIL"}`)
     console.log(`  pack ${rep.savingsPct}% · perfil ${p.savingsPct}% — el suelo se aplica al mas bajo, no al que conviene`)
   }
 

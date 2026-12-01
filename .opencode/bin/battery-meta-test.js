@@ -163,6 +163,21 @@ const CASES = [
     mutate: (dir) => fs.appendFileSync(path.join(dir, '.opencode', 'AGENTS.md'), '\n' + 'relleno '.repeat(1200) + '\n'),
   },
   {
+    id: 'eval-static-e7-profile',
+    what: 'un perfil instalado mas pesado, con el pack intacto (E7)',
+    checker: 'eval-static.js',
+    expect: /FAIL\s+E7/,
+    // Solo el PERFIL: 3 MCP de mas en el config generado por el instalador. El
+    // opencode.json del pack no se toca, asi que el pack sigue en 33% y el que
+    // se cae es el perfil. Sin este caso, E7 podria volver a mirar solo el pack
+    // y nadie lo notaria.
+    mutate: (dir) => replaceOnce(
+      path.join(dir, 'init-opencode.js'),
+      /^(\s*)const out = \{\};$/m,
+      "$1const out = {};\n$1for (let i = 0; i < 3; i++) out['fake-' + i] = { type: 'local', command: ['node', '-e', ''] };",
+    ),
+  },
+  {
     id: 'live-lint-id',
     what: 'dos casos de Nivel 2 con el mismo id',
     checker: 'eval-live-lint.js',
