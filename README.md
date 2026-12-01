@@ -371,7 +371,7 @@ Los casos viven en [`evals/cases/static.json`](evals/cases/static.json) — son 
 AGENTS.md   4701 bytes (~1175 tokens)
 MCP         2 (context7, anydoc) ≈ 800 tokens
 plugins     ninguno (hookify es local y no añade tools)
-boot        ~1975 tokens   vs baseline ~2948
+boot        ~1980 tokens   vs baseline ~2948
 SAVINGS     33%            suelo 30% PASS · meta 40% OPEN (faltan ~206 tokens)
 ```
 
