@@ -344,9 +344,9 @@ Se corre desde la raíz del pack:
 
 `measure-tokens` corre ahí **solo informativo** (`continue-on-error`). Sale en **verde** cuando se cumple el suelo del 30 % y en rojo si cae por debajo. **La meta del 40 % se reporta como `OPEN`, no como fallo**: un objetivo aspiracional que hace enrojar un comando que todo el mundo ejecuta en local, mientras la CI lo deja pasar, es una métrica sobre la que nadie actúa. El suelo real lo fija el caso `E7`.
 
-> **Cómo se sostiene el suelo (2026-11-10).** Con los plugins V1 fuera del pack, el ahorro máximo posible sin tocar `AGENTS.md` era del 24 %: los 350 tokens de plugins eran la mitad de la palanca. Al corregir el conteo de MCP — se leía `mcp.servers` como si fuera un servidor único y ahora cuenta los 2 reales — el boot subió a ~2221 y E7 se puso en rojo. No se maquilló el número: se comprimió `AGENTS.md` de 5682 a 4701 B (~310 tokens menos) y el ahorro volvió a **33 %**. La cuenta que fija el techo: cada MCP son ~400 tokens y el perfil decide cuántos hay, así que el suelo del 30 % exige que `AGENTS.md` quepa en ~5 KB cuando el proyecto arranca con dos MCPs. El perfil instalado arranca con uno solo (context7), así que mide **47 %**; desde `E7` el gate se aplica a `min(pack, perfil)`, de modo que medir el perfil **no** baja el listón: el 33 % del pack sigue siendo el que manda, y un perfil que engorde tampoco pasa.
+> **Cómo se sostiene el suelo (2026-11-10).** Con los plugins V1 fuera del pack, el ahorro máximo posible sin tocar `AGENTS.md` era del 24 %: los 350 tokens de plugins eran la mitad de la palanca. Al corregir el conteo de MCP — se leía `mcp.servers` como si fuera un servidor único y ahora cuenta los 2 reales — el boot subió a ~2221 y E7 se puso en rojo. No se maquilló el número: se comprimió `AGENTS.md` de 5682 a 4701 B (~310 tokens menos) y el ahorro volvió a **33 %**. La cuenta que fija el techo: cada MCP son ~400 tokens y el perfil decide cuántos hay, así que el suelo del 30 % exige que `AGENTS.md` quepa en ~5 KB cuando el proyecto arranca con dos MCPs. El perfil instalado arranca con uno solo (context7), así que mide **47 %**; desde `E7` el gate se aplica a `min(pack, perfil)`, de modo que medir el perfil **no** baja el listón: el 33 % del pack sigue siendo el que manda, y un perfil que engorde tampoco pasa. Hoy (2026-12-02), tras la cadena SDD y E11, mide **32 % pack / 45 % perfil**.
 
-### Las 10 invariantes
+### Las 11 invariantes
 
 Los casos viven en [`evals/cases/static.json`](evals/cases/static.json) — son **datos**, no código: añadir una regresión no exige tocar el runner. El diseño completo está en [`evals/README.md`](evals/README.md).
 
@@ -362,6 +362,7 @@ Los casos viven en [`evals/cases/static.json`](evals/cases/static.json) — son 
 | E8 | los 4 gates del ciclo SDD existen |
 | E9 | la conducta de consentimiento git sigue intacta |
 | E10 | cada gate del SDD declara el siguiente eslabón de la cadena |
+| E11 | todo comando de build figura como `/nombre` en el router |
 
 ### Presupuesto de tokens
 
