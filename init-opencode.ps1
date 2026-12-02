@@ -476,7 +476,10 @@ function Get-ProfileConfig {
 
     # LSP: los servidores integrados son `lsp: true`; el objeto (ya con la forma
     # final del plan) solo aparece cuando hay un servidor para el stack.
-    if (@($Plan.lsp.servers.PSObject.Properties.Name).Count -gt 0) {
+    # `@($null).Count` vale 1 en PowerShell: con `servers` vacio la condicion
+    # antigua era true y escribia `lsp: {}` donde el instalador Node pone
+    # `lsp: true`. Se cuenta la coleccion de propiedades, no la lista de nombres.
+    if ($Plan.lsp.servers -and @($Plan.lsp.servers.PSObject.Properties).Count -gt 0) {
         $generated["lsp"] = $Plan.lsp.servers
     } elseif ($Plan.lsp.enableBuiltins) {
         $generated["lsp"] = $true
