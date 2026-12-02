@@ -49,6 +49,41 @@ const JUNCTIONS = [
 ];
 const IGNORED = new Set(['.git', 'node_modules', '.freebuff', ...JUNCTIONS.map(([link]) => link)]);
 
+// CLI falso para el control del aborto de entorno. eval-live invoca el binario
+// como `node run ...`; el preload se activa solo en ese caso (argv[1] = 'run')
+// y responde como el proveedor. Se escribe una vez, fuera de la copia del pack.
+const FAKE_CLI = {
+  limit: path.join(os.tmpdir(), 'opencode', 'battery-meta-fake-limit.js'),
+  hang: path.join(os.tmpdir(), 'opencode', 'battery-meta-fake-hang.js'),
+};
+
+function writeFakeClis() {
+  fs.mkdirSync(path.dirname(FAKE_CLI.limit), { recursive: true });
+  fs.writeFileSync(FAKE_CLI.limit, [
+    "const path = require('path');",
+    "if (process.argv[1] && path.basename(process.argv[1]) === 'run') {",
+    "  console.log(JSON.stringify({ type: 'error', error: { type: 'provider.free-limit', message: 'Free usage limit reached.', status: 429 } }));",
+    '  process.exit(1);',
+    '}',
+  ].join('\n') + '\n');
+  fs.writeFileSync(FAKE_CLI.hang, [
+    "const path = require('path');",
+    "if (process.argv[1] && path.basename(process.argv[1]) === 'run') {",
+    '  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20000);',
+    '}',
+  ].join('\n') + '\n');
+}
+
+/** Env del caso: el "opencode" es este mismo node, con un preload que finge al
+ *  proveedor. NODE_OPTIONS se hereda a los hijos, por eso el preload solo actua
+ *  cuando argv[1] es exactamente 'run'. */
+function fakeEnv(file, extra) {
+  return Object.assign({
+    OPENCODE_EVAL_CLI: process.execPath,
+    NODE_OPTIONS: '--require ' + file.replace(/\\/g, '/'),
+  }, extra || {});
+}
+
 let fail = 0;
 
 function head(msg) {
@@ -95,12 +130,13 @@ function copyPack(dest) {
   }
 }
 
-function runChecker(dir, c, args) {
+function runChecker(dir, c, args, envExtra) {
   let status = 0;
   let out = '';
   try {
     out = execFileSync(process.execPath, [path.join(dir, '.opencode', 'bin', c.checker)].concat(args || c.args || []), {
       cwd: dir,
+      env: { ...process.env, ...(envExtra || {}) },
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       maxBuffer: 16 * 1024 * 1024,
@@ -245,10 +281,47 @@ const CASES = [
     controlArgs: ['--dry', '--stack', 'node'],
     args: ['--only', 'L99', '--dry'],
     expect: /no hay nada que ejecutar/,
+    okMessage: 'seleccion vacia: con guard 1, sin guard 0',
     mutate: (dir) => replaceOnce(
       path.join(dir, '.opencode', 'bin', 'eval-live.js'),
       /\/\/ Una seleccion vacia no es una corrida aprobada\.[\s\S]*?process\.exit\(1\);\r?\n  \}\r?\n/,
       '',
+    ),
+  },
+  {
+    id: 'eval-live-env-429',
+    what: 'un eval-live que cuenta un 429 como FAIL del pack',
+    checker: 'eval-live.js',
+    inverted: true,
+    controlArgs: ['--dry', '--stack', 'node'],
+    args: ['--only', 'L49'],
+    env: fakeEnv(FAKE_CLI.limit),
+    expectStatus: 3,
+    mutatedStatus: 1,
+    expect: /fallo de entorno \(limit\)/,
+    okMessage: '429 -> entorno (3); sin el guard -> FAIL del pack (1)',
+    mutate: (dir) => replaceOnce(
+      path.join(dir, '.opencode', 'bin', 'eval-live.js'),
+      /const envFail = limit[\s\S]*?: null;/,
+      'const envFail = null;',
+    ),
+  },
+  {
+    id: 'eval-live-env-timeout',
+    what: 'un eval-live que cuenta un timeout como FAIL del pack',
+    checker: 'eval-live.js',
+    inverted: true,
+    controlArgs: ['--dry', '--stack', 'node'],
+    args: ['--only', 'L49'],
+    env: fakeEnv(FAKE_CLI.hang, { OPENCODE_EVAL_TIMEOUT: '1500' }),
+    expectStatus: 3,
+    mutatedStatus: 1,
+    expect: /fallo de entorno \(timeout\)/,
+    okMessage: 'timeout -> entorno (3); sin el guard -> FAIL del pack (1)',
+    mutate: (dir) => replaceOnce(
+      path.join(dir, '.opencode', 'bin', 'eval-live.js'),
+      /const envFail = limit[\s\S]*?: null;/,
+      'const envFail = null;',
     ),
   },
   {
@@ -266,6 +339,7 @@ function run() {
 
   fs.rmSync(WORK, { recursive: true, force: true });
   fs.mkdirSync(WORK, { recursive: true });
+  writeFakeClis();
 
   for (const c of CASES) {
     head(c.id + ' - ' + c.what);
@@ -273,7 +347,9 @@ function run() {
     try {
       copyPack(dir);
 
-      const control = runChecker(dir, c, c.controlArgs);
+      // El control sano nunca lleva el env del caso: un CLI falso ahi solo
+      // ensuciaria la premisa (exit 0 sin el defecto).
+      const control = runChecker(dir, c, c.controlArgs, {});
       if (control.status !== 0) {
         bad('el control sale ' + control.status + ' sin mutacion: ' + reason(control.out));
         continue;
@@ -289,28 +365,33 @@ function run() {
       // guard, sale 0 y no lo nombra. Sin la segunda mitad, un 1 espurio
       // (excepcion, archivo movido) pasaria como "el guard funciona".
       if (c.inverted) {
-        const guarded = runChecker(dir, c);
-        if (guarded.status !== 1) {
-          bad('con la seleccion vacia sale ' + guarded.status + ' (se esperaba 1): ' + reason(guarded.out));
+        // El defecto no es "sale 1": es que el chequeo NO distinga el caso que
+        // promete distinguir. Por eso se exige el estado intacto (p. ej. 3, un
+        // fallo de entorno) y el estado con el guard borrado (p. ej. 1).
+        const wantIntact = c.expectStatus !== undefined ? c.expectStatus : 1;
+        const wantMutated = c.mutatedStatus !== undefined ? c.mutatedStatus : 0;
+        const guarded = runChecker(dir, c, undefined, c.env);
+        if (guarded.status !== wantIntact) {
+          bad('intacto sale ' + guarded.status + ' (se esperaba ' + wantIntact + '): ' + reason(guarded.out));
           continue;
         }
         if (!c.expect.test(guarded.out)) {
-          bad('sale 1 pero no nombra el motivo (' + c.expect.source + '): ' + reason(guarded.out));
+          bad('sale ' + wantIntact + ' pero no nombra el motivo (' + c.expect.source + '): ' + reason(guarded.out));
           continue;
         }
 
         c.mutate(dir);
 
-        const unguarded = runChecker(dir, c);
-        if (unguarded.status !== 0) {
-          bad('sin el guard sale ' + unguarded.status + ' (se esperaba 0): ' + reason(unguarded.out));
+        const unguarded = runChecker(dir, c, undefined, c.env);
+        if (unguarded.status !== wantMutated) {
+          bad('mutado sale ' + unguarded.status + ' (se esperaba ' + wantMutated + '): ' + reason(unguarded.out));
           continue;
         }
         if (c.expect.test(unguarded.out)) {
-          bad('sin el guard sigue nombrando el motivo (' + c.expect.source + '): ' + reason(unguarded.out));
+          bad('mutado sigue nombrando el motivo (' + c.expect.source + '): ' + reason(unguarded.out));
           continue;
         }
-        ok('seleccion vacia: con guard 1, sin guard 0');
+        ok((c.okMessage || 'intacto ' + wantIntact + ' -> mutado ' + wantMutated));
         continue;
       }
 

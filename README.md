@@ -333,7 +333,7 @@ Se corre desde la raíz del pack:
 | El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
 | El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
 | Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node, fusión V1/V2, reinstalación encima) + mismo exit con errores |
-| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **17/17** · cada verificador detecta su defecto; el guard de `eval-live` se prueba al revés (sin él, selección vacía sale 0) |
+| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **19/19** · cada verificador detecta su defecto; los guards de `eval-live` (selección vacía, 429, timeout) se prueban al revés con un CLI falso |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **11/11** |
 | Dataset de Nivel 2 consistente (sin API) | `node .opencode/bin/eval-live-lint.js` | **exit 0** · ids únicos, una aserción por caso, esquema cerrado |
 | Presupuesto de tokens | `node .opencode/bin/measure-tokens.js --installed` | **32 %** pack · **45 %** perfil · suelo 30 % sobre el peor |
