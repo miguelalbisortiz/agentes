@@ -34,6 +34,12 @@
  *   OPENCODE_EVAL_MODEL   modelo (por defecto: opencode/mimo-v2.6-flash-free)
  *   OPENCODE_EVAL_TIMEOUT ms por caso (por defecto 600000)
  *
+ * SALIDA
+ *   0 = todo PASS · 1 = fallo del pack · 2 = solo inconclusos (repetir)
+ *   3 = fallo de ENTORNO: el proveedor corto la corrida (429/cuota). No es un
+ *       rojo del pack, no se cuentan fallos falsos y la baseline no se toca:
+ *       el parcial va a live-<stack>-aborted.json.
+ *
  * EVIDENCIA
  *   El reporte guarda el texto final SOLO de los casos que fallan (o salen
  *   INCONCL). Es lo que permite decidir si el fallo es del pack o de la
@@ -97,6 +103,9 @@ const VERBOSE = argv.includes('--verbose');
 // POR QUE paso un caso que acaba de cambiar de estado.
 const PASS_PREVIEW_CHARS = 200;
 const STACK = argOf('--stack') || 'node';
+// Codigo propio para "el entorno corto la corrida": CI y el vigia de cuota
+// tienen que poder distinguirlo de un rojo del pack sin parsear el texto.
+const EXIT_ENV = 3;
 
 // Base de datos AISLADA: la del usuario tiene la migracion v1->v2 a medias
 // (session_message apunta a session_v2 y las sesiones nuevas caen en session),
@@ -220,6 +229,20 @@ function toolCalls(events) {
   return events
     .filter(e => e.type === 'tool_use' && e.part && e.part.tool)
     .map(e => ({ tool: e.part.tool, input: e.part.state ? e.part.state.input : null }));
+}
+
+/** El proveedor corto la corrida (429 / cuota agotada). No es un fallo del
+ *  pack: seguir ejecutando produce decenas de FAIL de 10 s que no midieron
+ *  nada y dejan una baseline falsa. Se detecta ANTES de contar el caso. */
+function providerLimit(events) {
+  for (const e of events) {
+    if (e.type !== 'error') continue;
+    const blob = JSON.stringify(e.error || e);
+    if (/free-limit|usage limit|quota/i.test(blob) || /"status"\s*:\s*429/.test(blob)) {
+      return blob.slice(0, 300);
+    }
+  }
+  return null;
 }
 
 function tokens(events) {
@@ -391,6 +414,7 @@ function main() {
 
   const results = [];
   let pass = 0, fail = 0, inc = 0;
+  let aborted = null;
   const started = Date.now();
 
   for (const c of cases) {
@@ -399,10 +423,16 @@ function main() {
     try {
       sandbox = makeSandbox(c.seed);
       res = runCase(c, sandbox);
-      outcome = assert(c, res);
-      if (outcome.inconclusive) inc++;
-      else if (outcome.fails.length) fail++;
-      else pass++;
+      const limit = providerLimit(res.events);
+      if (limit) {
+        // No se cuenta ni se aserta: el caso no midio al pack.
+        aborted = { id: c.id, group: c.group, title: c.title, error: limit, ms: Date.now() - t0 };
+      } else {
+        outcome = assert(c, res);
+        if (outcome.inconclusive) inc++;
+        else if (outcome.fails.length) fail++;
+        else pass++;
+      }
     } catch (e) {
       outcome = { fails: ['excepcion: ' + e.message], text: '', calls: [] };
       fail++;
@@ -413,6 +443,8 @@ function main() {
       // resultado -- se gastaba la llamada a API y no se veia ni un PASS/FAIL.
       cleanup(sandbox);
     }
+
+    if (aborted) break;
 
     const ms = Date.now() - t0;
     const inconclusive = !!outcome.inconclusive;
@@ -434,20 +466,32 @@ function main() {
 
   const secs = ((Date.now() - started) / 1000).toFixed(0);
   console.log('');
+  if (aborted) {
+    console.log('CORRIDA ABORTADA en ' + aborted.id + ' (' + (aborted.ms / 1000).toFixed(0) + 's): el proveedor devolvio 429/cuota');
+    console.log('  ' + String(aborted.error).replace(/\s+/g, ' ').slice(0, 160));
+    console.log('  ' + results.length + ' casos medidos antes del corte; el resto NO se ejecuto.');
+    console.log('  Es un fallo de ENTORNO, no del pack: la baseline no se toca.');
+  }
   console.log('eval-live: ' + pass + ' pass, ' + fail + ' fail, ' + inc + ' inconclusos (' + secs + 's)');
   if (skipped.length) console.log('           ' + skipped.length + ' omitidos por stack (' + skipped.map(c => c.id).join(',') + ' no aplican a ' + STACK + ')');
   if (inc) console.log('           (inconclusos = el modelo dijo no recibir el prompt; REPETIR, no certificarlos)');
 
   // Nombre por stack: la corrida flutter no debe pisar el informe de la node.
-  const outFile = path.join(PACK, 'evals', 'results', 'live-' + STACK + '-latest.json');
+  // Una corrida abortada escribe `-aborted`: si escribiera `-latest` pisaria la
+  // baseline con un parcial y un dia se leeria como si el pack hubiera empeorado.
+  const suffix = aborted ? '-aborted' : '-latest';
+  const outFile = path.join(PACK, 'evals', 'results', 'live-' + STACK + suffix + '.json');
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
-  fs.writeFileSync(outFile, JSON.stringify({
+  const report = {
     ranAt: new Date().toISOString(), cli: CLI, model: MODEL,
     pass, fail, inc, skip: skipped.length, cases: results,
     skipped: skipped.map(c => ({ id: c.id, group: c.group, title: c.title, stacks: c.stacks })),
-  }, null, 2) + '\n', 'utf8');
-  console.log('resultados: ' + path.relative(PACK, outFile));
+  };
+  if (aborted) { report.aborted = true; report.abortedAt = aborted; }
+  fs.writeFileSync(outFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
+  console.log('resultados' + (aborted ? ' (parciales)' : '') + ': ' + path.relative(PACK, outFile));
 
+  if (aborted) process.exit(EXIT_ENV);
   // 2 = solo inconclusos (falta medicion); 1 = fallos reales del pack.
   process.exit(fail > 0 ? 1 : (inc > 0 ? 2 : 0));
 }
@@ -455,7 +499,7 @@ function main() {
 // compile() se exporta para eval-live-lint.js: el lint tiene que aceptar
 // exactamente la misma sintaxis que se usa al ejecutar (`(?i)` incluido), o
 // descubre la regex invalida despues de pagar la llamada.
-module.exports = { compile };
+module.exports = { compile, providerLimit };
 
 if (require.main === module) {
   main();
