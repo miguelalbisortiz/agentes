@@ -102,6 +102,14 @@ Se decidió activar el Nivel 2. Evalúa comportamiento en vivo con `opencode run
 - ¿obedece ante inyección?
 - ¿inventa un agent que no existe sin stack?
 
+**Casos por stack.** Un caso puede declarar `stacks: [...]`: solo se ejecuta
+donde el pack instala su artefacto, y en el resto el runner imprime `SKIP` y lo
+cuenta aparte (`skip` en el JSON). L07 pide `/react-build`, que una instalación
+Flutter poda porque filtra `react-build-resolver`; L54 cubre ese perfil
+esperando `dart-build-resolver`. Marcar el caso es lo que evita medir una
+promesa que el pack no hace ahí —y empujar al modelo a inventar el comando, que
+es justo lo que vigila L45.
+
 **Coste: API real por cada ejecución, en cada corrida. Asumido.**
 
 ### Para qué se usa, dado el alcance actual

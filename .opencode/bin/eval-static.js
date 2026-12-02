@@ -34,6 +34,8 @@
  *            reachable only through a catalog
  *   metric   run a sibling CLI with `args` + --json and assert on `field`
  *   chain    each SDD command's "Siguiente" line names the next hop
+ *   routed   every command in `dir` matching `glob` is named as /name in one
+ *            of the `in` surfaces
  *
  * Usage:
  *   node .opencode/bin/eval-static.js              # run all cases
@@ -301,6 +303,26 @@ function kChain(c) {
   return { ok: bad.length === 0, detail: bad.length ? bad.join(' | ') : steps.length + ' eslabones' };
 }
 
+/** Un comando de build que el router no nombra es invisible: el primary solo
+ *  descubre comandos por esa tabla. `/react-build` existia en disco y el router
+ *  solo mapeaba el error de build al agente `react-build-resolver`, asi que en
+ *  vivo el modelo contestaba con recetas de npm (L07 fallo dos veces). */
+function kRouted(c) {
+  const dir = path.join(ROOT, c.dir || '')
+  let names = []
+  try { names = fs.readdirSync(dir) } catch { return { ok: false, detail: 'no existe ' + (c.dir || '') } }
+  const globRe = newRegex('^' + (c.glob || '*').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$')
+  if (globRe.invalid) return { ok: false, detail: 'glob invalido: ' + globRe.invalid }
+  const targets = names.filter(n => globRe.test(n)).map(n => n.replace(/\.md$/, ''))
+  if (!targets.length) return { ok: false, detail: '0 comandos en ' + (c.dir || '') + ' con ' + (c.glob || '*') }
+  const surfaces = (c.in || []).map(f => read(path.join(ROOT, f)) || '')
+  if (!surfaces.some(t => t.length)) return { ok: false, detail: 'sin superficie donde buscar (' + (c.in || []).join(', ') + ')' }
+  // Se exige la forma '/nombre': mencionar `react-build-resolver` no cuenta.
+  const missing = targets.filter(t => !surfaces.some(s => s.includes('/' + t)))
+  if (missing.length) return { ok: false, detail: missing.length + '/' + targets.length + ' fuera del router: /' + missing.join(', /') }
+  return { ok: true, detail: targets.length + '/' + targets.length + ' en el router' }
+}
+
 const KINDS = {
   files: kFiles,
   present: kPresent,
@@ -311,6 +333,7 @@ const KINDS = {
   orphan: kOrphan,
   metric: kMetric,
   chain: kChain,
+  routed: kRouted,
 }
 
 // ---------------------------------------------------------------------------

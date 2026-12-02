@@ -219,6 +219,24 @@ const CASES = [
     expect: /campo desconocido: maxCalls/,
     mutate: (dir) => replaceOnce(path.join(dir, 'evals', 'live.json'), /"id": "L49",/, '"id": "L49",\n    "maxCalls": 3,'),
   },
+  {
+    id: 'eval-static-e11',
+    what: 'un comando de build que el router no expone (E11)',
+    checker: 'eval-static.js',
+    expect: /FAIL\s+E11/,
+    mutate: (dir) => replaceOnce(
+      path.join(dir, '.agents', 'skills', 'router', 'SKILL.md'),
+      /command `\/react-build` → `react-build-resolver`; también `\/go-build` y `\/rust-build`; el resto,/,
+      'command `/build-fix`; el resto,',
+    ),
+  },
+  {
+    id: 'live-lint-stack',
+    what: 'un stacks con un valor que el runner no conoce',
+    checker: 'eval-live-lint.js',
+    expect: /stack desconocido: nodex/,
+    mutate: (dir) => replaceOnce(path.join(dir, 'evals', 'live.json'), /"stacks":\s*\[\s*"node"\s*\]/, '"stacks": ["nodex"]'),
+  },
 ];
 
 function run() {

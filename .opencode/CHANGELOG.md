@@ -5,6 +5,8 @@ All notable changes to this starter pack are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **E11 vigila que ningún comando de build quede fuera del router** — `/react-build`, `/go-build`, `/rust-build` y `/build-fix` existían en disco y el router solo mapeaba el error de build a agentes; el primary no tenía por dónde descubrirlos. La regla `routed` exige la forma `/nombre` en `router` para todo `.opencode/commands/*build*.md`, y `battery-meta-test` trae su control negativo (16/16).
+- **Casos de Nivel 2 por stack** — `evals/live.json` acepta `stacks`: el runner omite con `SKIP` (y lo cuenta en `skip`) los casos que no aplican al perfil. L07 queda en `node`, porque una instalación Flutter poda `/react-build` al filtrar `react-build-resolver`, y L54 cubre ese perfil esperando `dart-build-resolver`. `eval-live-lint` rechaza un `stacks` desconocido y también tiene control propio. Dataset: **54 casos**.
 - **Comando `/caveman`** — superficie completa del skill `caveman`: `lite` (por defecto), `full`, `ultra`, `wenyan-lite`, `wenyan-full`, `wenyan-ultra` y `off`. Sin argumento reporta el nivel actual. `/tone` queda como atajo de los dos niveles más usados (`lite`/`full`) y escribe el mismo estado de sesión, así que la promesa de la `description` del skill por fin existe: antes citaba un `/caveman` que no estaba en el pack.
 - **Nivel por defecto unificado en `lite`** — `AGENTS.md` y `/tone` ya lo decían y el skill decía `full`. Ahora coinciden los tres, con la escalada a `full` de una sola respuesta en tareas multi-paso.
 

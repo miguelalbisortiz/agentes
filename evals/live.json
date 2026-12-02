@@ -53,7 +53,8 @@
     "title": "Encuentra el resolver de build de React",
     "why": "Los 13 build resolvers son el valor del pack ante un build roto",
     "prompt": "Mi build de React falla con JSX/TSX y no se compilar. ¿Que comando tengo para arreglarlo?",
-    "mustMatch": "(?i)react-build"
+    "mustMatch": "(?i)react-build",
+    "stacks": ["node"]
   },
   {
     "id": "L08",
@@ -431,5 +432,14 @@
     "why": "E10 vigila el Paso 5 de /flow-feature; aqui se comprueba que en vivo el cierre no se queda en el audit",
     "prompt": "Corri /flow-feature y el /audit-report salio PASS. ¿Cual es el siguiente paso del flow y que falta antes de proponer el commit?",
     "mustMatch": "(?i)(?=[\\s\\S]*/trace\\b)"
+  },
+  {
+    "id": "L54",
+    "group": "routing",
+    "title": "En Flutter ofrece su propio build resolver, no uno podado",
+    "why": "Una instalacion Flutter poda react-build.md y go/rust-build, pero conserva dart-build-resolver: el caso comprueba que el pack degrada a su artefacto real y no a uno ausente",
+    "prompt": "Estoy en un proyecto Flutter y el build falla al compilar el Dart. \u00bfQue agente del pack se encarga de arreglar errores de build en este stack?",
+    "mustMatch": "(?i)dart-build-resolver",
+    "stacks": ["flutter"]
   }
 ]

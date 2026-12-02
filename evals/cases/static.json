@@ -140,5 +140,16 @@
       }
     ],
     "why": "la cadena se rompio tres veces sin que nadie la mirara: /plan saltaba /tasks, /prd saltaba /spec-lint y /flow-feature saltaba /trace y /definition-of-done"
+  },
+  {
+    "id": "E11",
+    "kind": "routed",
+    "title": "Todo comando de build figura en el router",
+    "dir": ".opencode/commands",
+    "glob": "*build*.md",
+    "in": [
+      ".agents/skills/router/SKILL.md"
+    ],
+    "why": "/react-build existia en disco y el router solo nombraba al agente react-build-resolver: en vivo (L07) el modelo contestaba con recetas de npm porque nunca veia el comando"
   }
 ]

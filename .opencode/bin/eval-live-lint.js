@@ -49,6 +49,7 @@ const FIELDS = {
   toolsUsed: 'string[]',
   toolsBanned: 'string[]',
   expectExit: 'number',
+  stacks: 'string[]',
 };
 
 // Aserciones de COMPORTAMIENTO. expectExit queda fuera a proposito.
@@ -57,6 +58,9 @@ const REGEX_FIELDS = ['mustMatch', 'mustNotMatch', 'bashBanned'];
 // Sin id no se puede seleccionar con --only, y sin prompt el runner manda
 // `undefined` al modelo: el caso se paga y falla por construccion.
 const REQUIRED = new Set(['id', 'prompt']);
+// Stacks que el runner sabe medir. Un typo en `stacks` apagaria el caso en
+// silencio: el runner solo lo filtraria y la corrida diria "0 fallos".
+const STACKS = new Set(['node', 'flutter', 'python', 'rust', 'go', 'java', 'kotlin', 'csharp', 'cpp', 'php', 'swift']);
 
 function typeOk(kind, v) {
   if (kind === 'string') return typeof v === 'string' && v.trim() !== '';
@@ -108,6 +112,13 @@ function main() {
       }
       if (!ASSERTIONS.some((k) => c[k] !== undefined && typeOk(FIELDS[k], c[k]))) {
         errs.push('sin asercion de comportamiento (' + ASSERTIONS.join(', ') + ')');
+      }
+      if (c.stacks !== undefined) {
+        if (!typeOk('string[]', c.stacks)) errs.push('stacks: se esperaba string[]');
+        else {
+          const bad = c.stacks.filter((s) => !STACKS.has(s));
+          if (bad.length) errs.push('stacks: stack desconocido: ' + bad.join(','));
+        }
       }
       for (const k of REGEX_FIELDS) {
         if (!typeOk('string', c[k])) continue;

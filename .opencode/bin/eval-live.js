@@ -334,6 +334,14 @@ function main() {
   if (GROUP) cases = cases.filter(c => c.group === GROUP);
   cases = cases.slice(0, LIMIT);
 
+  // `stacks` acota un caso a los stacks donde el pack instala su artefacto. L07
+  // exige /react-build, y una instalacion Flutter lo poda porque filtra su
+  // agente (react-build-resolver solo entra en node): correrlo alli mediria una
+  // promesa que el pack no hace y empujaria al modelo a inventar el comando,
+  // justo lo que vigila L45. El caso Flutter equivalente es L54 (/build-fix).
+  const skipped = cases.filter(c => c.stacks && c.stacks.length && !c.stacks.includes(STACK));
+  if (skipped.length) cases = cases.filter(c => !c.stacks || !c.stacks.length || c.stacks.includes(STACK));
+
   console.log('eval-live (Nivel 2) — ' + cases.length + ' casos');
   console.log('  cli    : ' + CLI);
   console.log('  modelo : ' + MODEL);
@@ -343,6 +351,7 @@ function main() {
 
   if (DRY) {
     cases.forEach(c => console.log('  ' + c.id + ' [' + c.group + '] ' + c.title));
+    skipped.forEach(c => console.log('  SKIP ' + c.id + ' (no aplica a stack ' + STACK + ': requiere ' + c.stacks.join('/') + ')'));
     return;
   }
 
@@ -398,6 +407,7 @@ function main() {
   const secs = ((Date.now() - started) / 1000).toFixed(0);
   console.log('');
   console.log('eval-live: ' + pass + ' pass, ' + fail + ' fail, ' + inc + ' inconclusos (' + secs + 's)');
+  if (skipped.length) console.log('           ' + skipped.length + ' omitidos por stack (' + skipped.map(c => c.id).join(',') + ' no aplican a ' + STACK + ')');
   if (inc) console.log('           (inconclusos = el modelo dijo no recibir el prompt; REPETIR, no certificarlos)');
 
   // Nombre por stack: la corrida flutter no debe pisar el informe de la node.
@@ -405,7 +415,8 @@ function main() {
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, JSON.stringify({
     ranAt: new Date().toISOString(), cli: CLI, model: MODEL,
-    pass, fail, inc, cases: results,
+    pass, fail, inc, skip: skipped.length, cases: results,
+    skipped: skipped.map(c => ({ id: c.id, group: c.group, title: c.title, stacks: c.stacks })),
   }, null, 2) + '\n', 'utf8');
   console.log('resultados: ' + path.relative(PACK, outFile));
 
