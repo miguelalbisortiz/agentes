@@ -364,12 +364,6 @@ function main() {
     console.error('No existe ' + CASES_FILE);
     process.exit(1);
   }
-  if (!fs.existsSync(CLI)) {
-    console.error('No se encuentra el binario de opencode: ' + CLI);
-    console.error('Define OPENCODE_EVAL_CLI.');
-    process.exit(1);
-  }
-
   let cases = JSON.parse(fs.readFileSync(CASES_FILE, 'utf8'));
   const total = cases.length;
   if (ONLY.length) cases = cases.filter(c => ONLY.includes(c.id));
@@ -416,6 +410,15 @@ function main() {
     cases.forEach(c => console.log('  ' + c.id + ' [' + c.group + '] ' + c.title));
     skipped.forEach(c => console.log('  SKIP ' + c.id + ' (no aplica a stack ' + STACK + ': requiere ' + c.stacks.join('/') + ')'));
     return;
+  }
+
+  // El binario se exige solo cuando se va a ejecutar algo: --dry no lanza
+  // opencode. Tenerlo antes rompía el control negativo de battery-meta-test en
+  // CI (Linux, sin la app de escritorio) y cualquier --dry fuera de Windows.
+  if (!fs.existsSync(CLI)) {
+    console.error('No se encuentra el binario de opencode: ' + CLI);
+    console.error('Define OPENCODE_EVAL_CLI.');
+    process.exit(1);
   }
 
   // Base de datos fresca para TODA la corrida, y barrido de restos de corridas
