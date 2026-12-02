@@ -109,8 +109,8 @@ For implementation work, ALWAYS layer with `planner` → `tdd-guide` → reviewe
 | "realtime" / "chat" / "websockets" | `realtime-builder` | WebSockets, SSE, live updates |
 | "generate tests" / "write tests" | `testing-auto` | Auto-generate unit/integration/E2E |
 | "migrate framework" / "modernize" | `legacy-modernizer` | Framework/language migration |
-| "fix this build error" | `build-error-resolver` | Falls back to language-specific |
-| Language-specific build error | `{lang}-build-resolver` | angular, cpp, csharp, dart, django, go, java, kotlin, python, pytorch, react, rust, swift |
+| "fix this build error" | `build-error-resolver` (command `/build-fix`) | Falls back to language-specific |
+| Language-specific build error | command `/react-build` → `react-build-resolver`; también `/go-build` y `/rust-build`; el resto, `{lang}-build-resolver` | angular, cpp, csharp, dart, django, go, java, kotlin, python, pytorch, react, rust, swift |
 | "implement feature via autonomous loop" | `gan-generator` | Pairs with `gan-evaluator` |
 
 ## Review & Quality

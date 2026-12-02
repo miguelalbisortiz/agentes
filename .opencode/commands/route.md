@@ -115,7 +115,7 @@ Then ask the user to clarify or pick.
 | Flutter/Dart | `flutter-reviewer` |
 | PHP | `php-reviewer` |
 | React | `react-reviewer` |
-| Build error (any) | `build-error-resolver` + stack-specific |
+| Build error (any) | `build-error-resolver` + stack-specific; comandos `/build-fix` (genérico), `/react-build`, `/go-build`, `/rust-build` |
 | Auth/security sensitive | `security-reviewer` |
 | Database | `database-reviewer` |
 | API design | `api-design` (skill, not agent) |

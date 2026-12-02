@@ -76,10 +76,10 @@ ilegible.
 push y en cada pull request.
 
 `measure-tokens` corre **solo informativo** (`continue-on-error`). Sale en
-**verde** mientras aguante el suelo del 30 % — que hoy aguanta (33 %) — y solo
+**verde** mientras aguante el suelo del 30 % — que hoy aguanta (32 %) — y solo
 se pone en rojo si cae por debajo. El **suelo duro** lo fija el caso E7
-(≥ 30 % **sobre el peor de pack y perfil instalado**: hoy pack 33 %, perfil
-47 %); la **meta** ≥ 40 % se imprime como `OPEN`, **no como fallo**: un
+(≥ 30 % **sobre el peor de pack y perfil instalado**: hoy pack 32 %, perfil
+45 %); la **meta** ≥ 40 % se imprime como `OPEN`, **no como fallo**: un
 objetivo aspiracional que enrojea un comando que todo el mundo corre en local,
 mientras la CI lo deja pasar, es una métrica sobre la que nadie actúa. El valor
 actual sale de `node .opencode/bin/measure-tokens.js`.

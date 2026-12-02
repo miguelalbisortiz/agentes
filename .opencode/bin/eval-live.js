@@ -24,7 +24,7 @@
  * VARIABLES
  *   OPENCODE_EVAL_CLI     binario opencode (por defecto: el de la app escritorio)
  *   OPENCODE_EVAL_MODEL   modelo (por defecto: opencode/mimo-v2.6-flash-free)
- *   OPENCODE_EVAL_TIMEOUT ms por caso (por defecto 420000)
+ *   OPENCODE_EVAL_TIMEOUT ms por caso (por defecto 600000)
  *
  * EVIDENCIA
  *   El reporte guarda el texto final SOLO de los casos que fallan (o salen
@@ -62,10 +62,13 @@ const CLI =
   );
 
 const MODEL = process.env.OPENCODE_EVAL_MODEL || 'opencode/mimo-v2.6-flash-free';
-// 420s (7 min). Con 240s los casos pesados (L01, L21, L44) se mueran sin
-// devolver NINGUN texto y "fallan" por corte, no por el pack: la corrida
-// Flutter corto exactamente a 241611ms y 241705ms con texto vacio.
-const TIMEOUT = Number(process.env.OPENCODE_EVAL_TIMEOUT || 420000);
+// 600s (10 min). Con 240s los casos pesados (L01, L21, L44) se morian sin
+// devolver NINGUN texto y "fallaban" por corte, no por el pack: la corrida
+// Flutter corto exactamente a 241611ms y 241705ms con texto vacio. Con 420s
+// L44 llego a 423183ms (PASS, 3s por encima del techo) y L07 a 367045ms: dos
+// casos rozando un limite que ya no distingue "el modelo tarda" de "el pack
+// falla". 600s deja margen para el peor caso observado (~7 min).
+const TIMEOUT = Number(process.env.OPENCODE_EVAL_TIMEOUT || 600000);
 
 // ---------------------------------------------------------------------------
 // Args

@@ -336,7 +336,7 @@ Se corre desde la raíz del pack:
 | La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **14/14** · cada verificador sale 0 sin el defecto y 1 con él |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **10/10** |
 | Dataset de Nivel 2 consistente (sin API) | `node .opencode/bin/eval-live-lint.js` | **exit 0** · ids únicos, una aserción por caso, esquema cerrado |
-| Presupuesto de tokens | `node .opencode/bin/measure-tokens.js --installed` | **33 %** pack · **47 %** perfil · suelo 30 % sobre el peor |
+| Presupuesto de tokens | `node .opencode/bin/measure-tokens.js --installed` | **32 %** pack · **45 %** perfil · suelo 30 % sobre el peor |
 
 ### Gate en CI
 
@@ -368,11 +368,11 @@ Los casos viven en [`evals/cases/static.json`](evals/cases/static.json) — son 
 `measure-tokens` compara contra la baseline histórica del PRD `2026-08-12-optimize-pack-token-consumption`. **La baseline no se reescribe** — actualizarla haría que la meta fuera auto-cumplible.
 
 ```text
-AGENTS.md   4701 bytes (~1175 tokens)
+AGENTS.md   4867 bytes (~1217 tokens)
 MCP         2 (context7, anydoc) ≈ 800 tokens
 plugins     ninguno (hookify es local y no añade tools)
-boot        ~1980 tokens   vs baseline ~2948
-SAVINGS     33%            suelo 30% PASS · meta 40% OPEN (faltan ~206 tokens)
+boot        ~2020 tokens   vs baseline ~2948
+SAVINGS     32%            suelo 30% PASS · meta 40% OPEN (faltan ~248 tokens)
 ```
 
 **Lo que ese número no cubre.** OpenCode anuncia en cada paso del modelo la descripción de cada skill —`id + name + description`, nunca el cuerpo—, y esa lista **no está en `bootTokens`**:

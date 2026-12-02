@@ -21,7 +21,7 @@ Every agent inherits this baseline. No own copy — reference this section. Exte
 5. **Destructivas con consentimiento** — commit/push/reset --hard, rm -rf, DROP/DELETE sin WHERE, package.json, .env → verbo ESE turno. → `pack-reference`
 6. **Report+Audit** — todo flujo con agentes deja artefacto, sin preguntar: `docs/reports/` (/orchestrate /verify /plan /tdd /flow-*) · `docs/audits/` (/audit-report /definition-of-done) · `docs/specs/` (/spec-lint). → `verification-loop`
 7. **Flow suggestions** — match con /flow-feature|bugfix|refactor|security → ofrecer UNA vez. → `router`
-8. **Conditional routing** — carga `router` y dispatcha sub-agentes **solo si** hay que implementar/corregir/revisar/refactorizar/planear/auditar/buildear, **o** si vas a leer >1 archivo. En Q&A pura, one-liners, saludos, "qué es X" o agente/skill nombrado explícitamente, **NO routes**: responde directo. Default cero sub-agentes.
+8. **Conditional routing** — carga `router` y dispatcha sub-agentes **solo si** hay que implementar/corregir/revisar/refactorizar/planear/auditar/buildear, **o** si vas a leer >1 archivo. En Q&A pura, one-liners, saludos, "qué es X" o agente/skill nombrado explícitamente, **NO routes**: responde directo. No es Q&A "qué comando/agente/skill del pack uso para X": consulta `router` y nombra el artefacto real, aunque el workspace no tenga ese stack. Default cero sub-agentes.
 9. **Project context** — `docs/PROJECT.md` vigente antes de tarea no-trivial; sparse → `code-explorer`. → `task-decomposition`
 ## Pointers (on-demand → skill catalog)
 Secrets/OWASP → `security-review`. Truncation >200 líneas → `pack-reference`. TDD → `tdd-workflow` + `testing-patterns`.
