@@ -138,12 +138,17 @@ function runPs1Installer(project) {
   ], { cwd: PACK, stdio: 'pipe', encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 }
 
-/** Destino de un enlace, relativo al proyecto y sin el prefijo \\?\ de NTFS. */
+/** Destino de un enlace, relativo al proyecto y sin el prefijo \\?\ de NTFS.
+ *  En Windows se comparan rutas canonicas: el runner de CI usa el nombre corto
+ *  (C:\\Users\\RUNNER~1\\...) mientras PowerShell guarda el largo
+ *  (C:\\Users\\runneradmin\\...), y una resta sintactica daba ../../ hasta la
+ *  raiz en vez del destino real. */
 function linkTarget(root, linkAbs) {
   let t = fs.readlinkSync(linkAbs);
   if (process.platform === 'win32' && t.startsWith('\\\\?\\')) t = t.slice(4);
   const abs = path.resolve(path.dirname(linkAbs), t);
-  const r = rel(path.relative(root, abs));
+  const canon = (p) => { try { return fs.realpathSync.native(p); } catch { return p; } };
+  const r = rel(path.relative(canon(root), canon(abs)));
   return process.platform === 'win32' ? r.toLowerCase() : r;
 }
 
@@ -310,7 +315,15 @@ function compareProfile(profile) {
   else bad(byteBad + ' archivos con contenido distinto: ' + byteDiffs.join(', '));
 
   if (jsonDiffs.length === 0) ok('opencode.json equivalente como JSON (formato distinto, mismo contenido)');
-  else bad('opencode.json distinto: ' + jsonDiffs.slice(0, SHOWN).join(' | '));
+  else {
+    bad('opencode.json distinto: ' + jsonDiffs.slice(0, SHOWN).join(' | '));
+    // Sin las dos versiones el mensaje no dice POR QUE difieren (una clave de
+    // mas, un valor distinto) y en CI no hay forma de abrir los temporales.
+    if (cfgs.length === 2) {
+      console.log('    node: ' + JSON.stringify(cfgs[0]).slice(0, 500));
+      console.log('    ps1 : ' + JSON.stringify(cfgs[1]).slice(0, 500));
+    }
+  }
 
   // Equivalencia sola no basta: si los dos instaladores borraran la config del
   // proyecto, tambien serian "iguales". En el perfil merge se exige ademas que
