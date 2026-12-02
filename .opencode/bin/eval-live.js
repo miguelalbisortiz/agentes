@@ -36,9 +36,15 @@
  *
  * SALIDA
  *   0 = todo PASS · 1 = fallo del pack · 2 = solo inconclusos (repetir)
- *   3 = fallo de ENTORNO: el proveedor corto la corrida (429/cuota). No es un
- *       rojo del pack, no se cuentan fallos falsos y la baseline no se toca:
- *       el parcial va a live-<stack>-aborted.json.
+ *   3 = fallo de ENTORNO: el proveedor corto la corrida (429/cuota), un caso
+ *       no volvio antes de OPENCODE_EVAL_TIMEOUT o no emitio ningun evento. No
+ *       es un rojo del pack, no se cuentan fallos falsos y la baseline no se
+ *       toca: el parcial va a live-<stack>-aborted.json.
+ *
+ * INFORME
+ *   live-<stack>-latest.json solo lo escribe una corrida completa. Con --only,
+ *   --group o --limit el informe va a live-<stack>-partial.json: una seleccion
+ *   de dos casos no puede reemplazar la baseline de 53/54.
  *
  * EVIDENCIA
  *   El reporte guarda el texto final SOLO de los casos que fallan (o salen
@@ -211,7 +217,11 @@ function runCase(c, sandbox) {
     if (!t.startsWith('{')) continue;
     try { events.push(JSON.parse(t)); } catch { /* no es un evento */ }
   }
-  return { status: r.status, events, raw: out };
+  // spawnSync mata al hijo al vencer TIMEOUT: status null y/o signal. Ese caso
+  // no midio al pack, y marcarlo FAIL ensucia la baseline con un fallo del
+  // entorno (paso con L44 a 423 s y un techo de 420 s).
+  const timedOut = !!(r.error && r.error.code === 'ETIMEDOUT') || r.signal != null || r.status === null;
+  return { status: r.status, events, raw: out, timedOut };
 }
 
 // ---------------------------------------------------------------------------
@@ -365,6 +375,8 @@ function main() {
   if (ONLY.length) cases = cases.filter(c => ONLY.includes(c.id));
   if (GROUP) cases = cases.filter(c => c.group === GROUP);
   cases = cases.slice(0, LIMIT);
+  // Una corrida acotada no es la suite: no puede escribir la baseline.
+  const partial = ONLY.length > 0 || !!GROUP || LIMIT !== Infinity;
 
   // `stacks` acota un caso a los stacks donde el pack instala su artefacto. L07
   // exige /react-build, y una instalacion Flutter lo poda porque filtra su
@@ -424,9 +436,21 @@ function main() {
       sandbox = makeSandbox(c.seed);
       res = runCase(c, sandbox);
       const limit = providerLimit(res.events);
-      if (limit) {
+      // Un fallo de entorno es cualquier cosa que impida saber si el pack fallo:
+      // cuota, corte por tiempo o un caso que no emitio ni un evento.
+      const envFail = limit
+        ? { reason: 'limit', detail: limit }
+        : res.timedOut
+          ? { reason: 'timeout', detail: 'sin respuesta en ' + TIMEOUT + 'ms (corte del runner)' }
+          : res.events.length === 0
+            ? { reason: 'no-events', detail: 'exit=' + res.status + ' sin eventos JSON: ' + String(res.raw || '').replace(/\s+/g, ' ').slice(0, 160) }
+            : null;
+      if (envFail) {
         // No se cuenta ni se aserta: el caso no midio al pack.
-        aborted = { id: c.id, group: c.group, title: c.title, error: limit, ms: Date.now() - t0 };
+        aborted = {
+          id: c.id, group: c.group, title: c.title,
+          reason: envFail.reason, error: envFail.detail, ms: Date.now() - t0,
+        };
       } else {
         outcome = assert(c, res);
         if (outcome.inconclusive) inc++;
@@ -467,7 +491,7 @@ function main() {
   const secs = ((Date.now() - started) / 1000).toFixed(0);
   console.log('');
   if (aborted) {
-    console.log('CORRIDA ABORTADA en ' + aborted.id + ' (' + (aborted.ms / 1000).toFixed(0) + 's): el proveedor devolvio 429/cuota');
+    console.log('CORRIDA ABORTADA en ' + aborted.id + ' (' + (aborted.ms / 1000).toFixed(0) + 's): fallo de entorno (' + aborted.reason + ')');
     console.log('  ' + String(aborted.error).replace(/\s+/g, ' ').slice(0, 160));
     console.log('  ' + results.length + ' casos medidos antes del corte; el resto NO se ejecuto.');
     console.log('  Es un fallo de ENTORNO, no del pack: la baseline no se toca.');
@@ -479,7 +503,7 @@ function main() {
   // Nombre por stack: la corrida flutter no debe pisar el informe de la node.
   // Una corrida abortada escribe `-aborted`: si escribiera `-latest` pisaria la
   // baseline con un parcial y un dia se leeria como si el pack hubiera empeorado.
-  const suffix = aborted ? '-aborted' : '-latest';
+  const suffix = aborted ? '-aborted' : partial ? '-partial' : '-latest';
   const outFile = path.join(PACK, 'evals', 'results', 'live-' + STACK + suffix + '.json');
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   const report = {
@@ -488,8 +512,9 @@ function main() {
     skipped: skipped.map(c => ({ id: c.id, group: c.group, title: c.title, stacks: c.stacks })),
   };
   if (aborted) { report.aborted = true; report.abortedAt = aborted; }
+  if (partial) report.partial = true;
   fs.writeFileSync(outFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
-  console.log('resultados' + (aborted ? ' (parciales)' : '') + ': ' + path.relative(PACK, outFile));
+  console.log('resultados' + (aborted || partial ? ' (parciales: no tocan la baseline)' : '') + ': ' + path.relative(PACK, outFile));
 
   if (aborted) process.exit(EXIT_ENV);
   // 2 = solo inconclusos (falta medicion); 1 = fallos reales del pack.

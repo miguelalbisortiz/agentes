@@ -151,19 +151,29 @@ Recortarlo a 200 caracteres deja el informe en ~10 KB por corrida completa en
 vez de los ~47 KB que costaría guardar todo; cuando un caso falla de verdad, el
 `text` entero vuelve a guardarse.
 
-### Corrida abortada (429 del proveedor)
+### Corrida abortada (cuota, timeout o caso sin eventos)
 
-Si el proveedor devuelve 429 o agota la cuota (`provider.free-limit`), el runner
-**corta en ese caso** en vez de seguir: los siguientes no se ejecutan y no se
-cuenta ni un fallo que no midió al pack. El parcial va a
+Hay tres cosas que impiden saber si el pack falló, y ninguna es un FAIL del
+pack: el proveedor devuelve 429/agota la cuota (`provider.free-limit`), un caso
+no vuelve antes de `OPENCODE_EVAL_TIMEOUT`, o el proceso no emite ni un evento
+JSON. En los tres el runner **corta en ese caso** en vez de seguir: los
+siguientes no se ejecutan y no se cuenta ningún fallo que no midió al pack
+(`abortedAt.reason` dice `limit`, `timeout` o `no-events`). El parcial va a
 `evals/results/live-{stack}-aborted.json`, con `aborted: true` y `abortedAt`
-(caso, error y ms), y **no** pisa `live-{stack}-latest.json`: una corrida
-cortada no puede quedar como baseline. Un error que no es de cuota (p. ej. un
-500) sigue siendo FAIL normal.
+(caso, motivo, error y ms), y **no** pisa `live-{stack}-latest.json`: una
+corrida cortada no puede quedar como baseline. Un error que no es de entorno
+(p. ej. un 500 del proveedor) sigue siendo FAIL normal.
 
 Códigos de salida de `eval-live`: `0` todo PASS · `1` fallo del pack · `2` solo
-inconclusos (repetir) · `3` fallo de entorno (429/cuota), que CI y el vigía
-distinguen de un rojo real.
+inconclusos (repetir) · `3` fallo de entorno, que CI y el vigía distinguen de un
+rojo real.
+
+### Completa vs. parcial
+
+`live-{stack}-latest.json` solo lo escribe una corrida completa. Con `--only`,
+`--group` o `--limit` el informe va a `live-{stack}-partial.json` (con
+`partial: true`): medir dos casos no puede reemplazar la baseline de 53/54 ni
+convertir un rojo local en "la suite".
 
 ## Cómo añadir un caso
 
