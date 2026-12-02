@@ -18,6 +18,11 @@
  *   Tambien se exige que el patron de fallo no aparezca ya en el control, para
  *   que el patron no sea una regex que matchea cualquier salida.
  *
+ *   Algunos defectos son un 0 silencioso (eval-live con la seleccion vacia):
+ *   esos casos usan `inverted: true` y `controlArgs`, y se prueban al reves --
+ *   con el codigo intacto el chequeo sale 1 y nombra el motivo, sin el guard
+ *   sale 0 y no lo nombra.
+ *
  *   installer-test.js e installer-parity.js no entran: ya traen sus propios
  *   controles negativos (T1/T6, contrato de exit, idempotencia) y correr los
  *   dos instaladores por caso costaria minutos.
@@ -90,11 +95,11 @@ function copyPack(dest) {
   }
 }
 
-function runChecker(dir, c) {
+function runChecker(dir, c, args) {
   let status = 0;
   let out = '';
   try {
-    out = execFileSync(process.execPath, [path.join(dir, '.opencode', 'bin', c.checker)].concat(c.args || []), {
+    out = execFileSync(process.execPath, [path.join(dir, '.opencode', 'bin', c.checker)].concat(args || c.args || []), {
       cwd: dir,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -231,6 +236,22 @@ const CASES = [
     ),
   },
   {
+    id: 'eval-live-guard',
+    what: 'un eval-live sin guard que sale 0 con la seleccion vacia',
+    checker: 'eval-live.js',
+    inverted: true,
+    // El control sano no puede usar la seleccion vacia (sale 1 a proposito) ni
+    // correr casos (gastaria API): --dry no mide nada y sale 0.
+    controlArgs: ['--dry', '--stack', 'node'],
+    args: ['--only', 'L99', '--dry'],
+    expect: /no hay nada que ejecutar/,
+    mutate: (dir) => replaceOnce(
+      path.join(dir, '.opencode', 'bin', 'eval-live.js'),
+      /\/\/ Una seleccion vacia no es una corrida aprobada\.[\s\S]*?process\.exit\(1\);\r?\n  \}\r?\n/,
+      '',
+    ),
+  },
+  {
     id: 'live-lint-stack',
     what: 'un stacks con un valor que el runner no conoce',
     checker: 'eval-live-lint.js',
@@ -252,13 +273,44 @@ function run() {
     try {
       copyPack(dir);
 
-      const control = runChecker(dir, c);
+      const control = runChecker(dir, c, c.controlArgs);
       if (control.status !== 0) {
         bad('el control sale ' + control.status + ' sin mutacion: ' + reason(control.out));
         continue;
       }
       if (c.expect.test(control.out)) {
         bad('el patron de fallo ya aparece en el control (' + c.expect.source + '): ' + reason(control.out));
+        continue;
+      }
+
+      // Caso invertido: el defecto es un 0 silencioso, no un 1. El control sano
+      // corre otro camino (barato, sin API) y la prueba es doble -- con el
+      // codigo intacto la seleccion vacia sale 1 y nombra el motivo; sin el
+      // guard, sale 0 y no lo nombra. Sin la segunda mitad, un 1 espurio
+      // (excepcion, archivo movido) pasaria como "el guard funciona".
+      if (c.inverted) {
+        const guarded = runChecker(dir, c);
+        if (guarded.status !== 1) {
+          bad('con la seleccion vacia sale ' + guarded.status + ' (se esperaba 1): ' + reason(guarded.out));
+          continue;
+        }
+        if (!c.expect.test(guarded.out)) {
+          bad('sale 1 pero no nombra el motivo (' + c.expect.source + '): ' + reason(guarded.out));
+          continue;
+        }
+
+        c.mutate(dir);
+
+        const unguarded = runChecker(dir, c);
+        if (unguarded.status !== 0) {
+          bad('sin el guard sale ' + unguarded.status + ' (se esperaba 0): ' + reason(unguarded.out));
+          continue;
+        }
+        if (c.expect.test(unguarded.out)) {
+          bad('sin el guard sigue nombrando el motivo (' + c.expect.source + '): ' + reason(unguarded.out));
+          continue;
+        }
+        ok('seleccion vacia: con guard 1, sin guard 0');
         continue;
       }
 
@@ -285,7 +337,7 @@ function run() {
     console.log('  BATTERY META TEST FAILED (' + fail + ' verificadores sin control negativo)');
   } else {
     console.log('  BATTERY META TEST PASSED');
-    console.log('  ' + CASES.length + ' verificadores fallan con su defecto y pasan sin el');
+    console.log('  ' + CASES.length + ' verificadores detectan su defecto y pasan sin el');
   }
   console.log('================================');
 }
