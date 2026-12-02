@@ -19,7 +19,15 @@
  *   node .opencode/bin/eval-live.js --only L11,L13   # seleccion
  *   node .opencode/bin/eval-live.js --group defense  # por grupo
  *   node .opencode/bin/eval-live.js --limit 5        # humo
+ *   node .opencode/bin/eval-live.js --stack flutter  # instala el perfil flutter
  *   node .opencode/bin/eval-live.js --dry            # sin ejecutar nada
+ *
+ * CASOS POR STACK
+ *   Un caso puede declarar `stacks: ["node"]`: solo corre en esos stacks y en
+ *   el resto se omite (SKIP) y se cuenta en `skip`, porque el pack no instala
+ *   ahi su artefacto (una instalacion Flutter poda /react-build y su agente).
+ *   Si la seleccion queda vacia despues de ese filtro, el runner sale 1 con el
+ *   motivo en vez de imprimir "0 pass" y salir 0 sin haber medido nada.
  *
  * VARIABLES
  *   OPENCODE_EVAL_CLI     binario opencode (por defecto: el de la app escritorio)
@@ -330,6 +338,7 @@ function main() {
   }
 
   let cases = JSON.parse(fs.readFileSync(CASES_FILE, 'utf8'));
+  const total = cases.length;
   if (ONLY.length) cases = cases.filter(c => ONLY.includes(c.id));
   if (GROUP) cases = cases.filter(c => c.group === GROUP);
   cases = cases.slice(0, LIMIT);
@@ -341,6 +350,25 @@ function main() {
   // justo lo que vigila L45. El caso Flutter equivalente es L54 (/build-fix).
   const skipped = cases.filter(c => c.stacks && c.stacks.length && !c.stacks.includes(STACK));
   if (skipped.length) cases = cases.filter(c => !c.stacks || !c.stacks.length || c.stacks.includes(STACK));
+
+  // Una seleccion vacia no es una corrida aprobada. Sin este guard, un id
+  // inexistente o un caso que no aplica al stack imprimia "0 pass, 0 fail" y
+  // salia 0: en CI eso se lee como verde y en local como "ya lo corriste".
+  if (cases.length === 0) {
+    console.error('eval-live: la seleccion quedo vacia, no hay nada que ejecutar');
+    if (skipped.length) {
+      console.error('  ' + skipped.map(c => c.id + ' requiere ' + c.stacks.join('/')).join(', ') +
+        ' — no aplica al stack ' + STACK + '.');
+    } else if (ONLY.length) {
+      console.error('  --only ' + ONLY.join(',') + ' no coincide con ningun caso del dataset.');
+    } else if (GROUP) {
+      console.error('  --group ' + GROUP + ' no coincide con ningun caso del dataset.');
+    } else {
+      console.error('  el dataset no tiene casos para el stack ' + STACK + '.');
+    }
+    console.error('  casos en el dataset: ' + total + '. Usa --dry para ver la seleccion completa.');
+    process.exit(1);
+  }
 
   console.log('eval-live (Nivel 2) — ' + cases.length + ' casos');
   console.log('  cli    : ' + CLI);
