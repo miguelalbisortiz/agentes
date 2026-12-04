@@ -216,3 +216,49 @@ Most agent invocations benefit from a paired skill:
 | `refactor-cleaner` | `coding-standards` |
 | `docs-lookup` | (uses Context7 MCP) |
 | `debugging-patterns` / incident | `debugging-patterns`, `observability` |
+
+## Notas recuperadas (tercera columna del router original)
+
+Datos que la compactacion a 2 columnas descarto por ser prosa (no agentes/skills con backticks). Se conservan aqui on-demand para no inflar el despacho.
+
+- **implement** - review
+- **api** - security
+- **ts** - go
+- **security** - safe
+- **"generate diagram of the system"** - `flow-visualizer` (skill)
+- **"show database ERD"** - `db-schema-visualizer` (skill)
+- **"break down X into tasks"** - `task-decomposition` (skill)
+- **"review / design monorepo (Turborepo, Nx, pnpm)"** - `monorepo-patterns` (skill)
+- **"implement X" (after PRD/plan)** - Routes to sub-agents as needed
+- **"build fullstack app"** - Generates complete frontend+backend+DB
+- **"create MVP" / "scaffold project"** - Quick project setup
+- **"add auth" / "login system"** - OAuth, JWT, sessions, roles
+- **"integrate payments" / "stripe"** - Subscriptions, checkout, webhooks
+- **"deploy to production"** - Docker, CI/CD, Vercel, Railway
+- **"create mobile app"** - React Native, Expo, Flutter
+- **"integrate API" / "connect service"** - Third-party API integration
+- **"supabase" / "RLS policy" / "migración SQL"** - Schema, Row Level Security, Edge Functions, Storage, Realtime, RPC
+- **"graphql api" / "apollo server"** - GraphQL schemas and resolvers
+- **"realtime" / "chat" / "websockets"** - WebSockets, SSE, live updates
+- **"generate tests" / "write tests"** - Auto-generate unit/integration/E2E
+- **"migrate framework" / "modernize"** - Framework/language migration
+- **"fix this build error"** - Falls back to language-specific
+- **Language-specific build error** - angular, cpp, csharp, dart, django, go, java, kotlin, python, pytorch, react, rust, swift
+- **"implement feature via autonomous loop"** - Pairs with `gan-evaluator`
+- **"security review" / "is this secure"** - `security-review` (skill)
+- **"silent failures" / "error handling review"** - `error-handling` (skill)
+- **"simplify this code"** - `refactoring-patterns` (skill)
+- **"review Dockerfile / docker-compose"** - `docker-patterns` (skill)
+- **"review CI/CD pipeline"** - `github-actions` (skill)
+- **"write tests for X" / "TDD"** - Load `tdd-workflow` skill too
+- **"refactor X" / "clean up"** - Load `coding-standards` skill
+- **"generate user manual"** - After /verify + /audit-report PASS
+- **"find docs for library X"** - Uses Context7 MCP
+- **"run full audit" / "audit everything"** - Orchestrates all dimensions
+- **"audit report against PRD"** - Single dimension
+- **"check dependency health (audit + outdated + unused)"** - `dependency-audit` (skill)
+- **"fork this for open source"** - Then `opensource-sanitizer`, `opensource-packager`
+- **"save plan" / "resume plan" / "continue the plan"** - Plans live in `docs/plans/`
+- **"checkpoint" / "guarda el avance" / crash recovery** - Manual snapshot, no auto-commit
+- **"extract learnings from this session"** - Updates `docs/LEARNING.md`
+- **"sync .env.example with real env vars"** - `environment-config` (skill)
