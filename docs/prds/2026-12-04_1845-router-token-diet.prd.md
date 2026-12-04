@@ -26,14 +26,27 @@ Reducir el costo de tokens por despacho del router de 8,697 a ≤2,500 tokens (�
 
 El trabajo está completo cuando TODAS las condiciones se cumplen (cada una verificable de forma independiente):
 
-- [ ] AC-1: `.agents/skills/router/SKILL.md` mide ≤8,000 bytes (`wc -c`) y conserva las 100 filas de despacho actuales (0 filas perdidas, comparadas contra `evals/cases/router-rows.json`).
-- [ ] AC-2: cada fila conserva nombre de skill/agent y hasta 4 triggers; ningún skill queda sin fila (el check de huérfanos de `eval-static` sigue en 0 con 61 skills).
-- [ ] AC-3: la prosa de decisión (regla de default, "when NOT to load", anti-patrones, matrices extendidas) vive en un artefacto on-demand ≤6,000 bytes (`router-detail`), referenciado desde la primera línea del router, y **no** se carga en un despacho que la tabla resuelve.
-- [ ] AC-4: `measure-tokens.js` reporta `routerTokens ≤ 2,500` para el pack maestro (hoy 8,697) y separa `route.md` del router de despacho en su salida `info.router`.
-- [ ] AC-5: `eval-static` incorpora un check de presupuesto (E12) que falla si `router/SKILL.md` > 8,000 B o si pierde filas respecto de `evals/cases/router-rows.json`; `battery-meta-test` lo prueba con un control negativo (mutación: agregar prosa al router) **sin gastar API**.
-- [ ] AC-6: los casos de routing L01–L06 de `evals/live.json` mantienen PASS antes y después (una corrida con API por estado); si uno baja, se revierte el recorte de triggers de esa fila y se documenta.
-- [ ] AC-7: `README.md`, `pack-reference`, `evals/README.md` y `CHANGELOG.md` describen la nueva estructura (router compacto + detalle on-demand) sin afirmar un ahorro no medido.
-- [ ] AC-8: `counts.js --check`, `lint-docs` R1–R7, `validate-frontmatter` y `smoke-test` quedan en verde; el número de skills/agents/commands no cambia (61/90/75).
+- [ ] AC-1: WHEN se ejecuta la medición del artefacto de despacho, el sistema SHALL reportar un tamaño ≤8,000 bytes y SHALL conservar las 100 filas del snapshot (0 filas faltantes).
+- [ ] AC-2: WHEN se comparan las filas del router con el snapshot congelado, el resultado SHALL ser 0 filas faltantes, 0 destinos duplicados y 61 skills con fila de despacho; ningún destino SHALL quedar sin fila.
+- [ ] AC-3: El artefacto de detalle SHALL medir ≤6,000 bytes, SHALL pasar `validate-frontmatter` sin fallos y SHALL ser on-demand: el router compacto SHALL nombrarlo en ≤2 líneas y la medición de despacho SHALL listar un solo archivo de router (el detalle SHALL no figurar en la lista).
+- [ ] AC-4: WHEN se ejecuta la medición de tokens, el sistema SHALL reportar `routerTokens ≤ 2,500` y la lista de archivos del router SHALL contener exactamente 1 archivo, excluyendo el comando `/route`.
+- [ ] AC-5: WHEN se añaden 200 líneas de prosa al router, el control negativo SHALL fallar con exit 1 y con 0 llamadas a API; sin la mutación SHALL salir exit 0.
+- [ ] AC-6: WHEN se ejecutan los 6 casos de routing con el mismo modelo antes y después, los veredictos SHALL coincidir 6/6; si un caso SHALL bajar, el recorte de triggers de esa fila SHALL revertirse.
+- [ ] AC-7: WHEN se ejecuta el lint de documentación, SHALL reportar 0 hallazgos (R1–R7); los 3 documentos de referencia SHALL nombrar el artefacto de detalle al menos una vez cada uno, y cada cifra de ahorro publicada SHALL coincidir exactamente con la reportada por la medición final.
+- [ ] AC-8: El sistema SHALL mantener `counts --check` en exit 0, `validate-frontmatter` con 0 fallos, `smoke-test` en PASS y los conteos 61 skills / 90 agents / 75 commands sin cambios.
+
+### Evidencia por AC
+
+| AC | Cómo se comprueba | Artefacto / comando |
+|---|---|---|
+| AC-1 | Medición de bytes del archivo de despacho + diff de filas | medición de tokens (`--json`) + check E12 |
+| AC-2 | Diff contra el snapshot congelado + check de huérfanos | `evals/cases/router-rows.json` + `eval-static` |
+| AC-3 | Medición de bytes, frontmatter y lista de archivos del router | `validate-frontmatter` + medición de tokens |
+| AC-4 | Lectura de `info.routerTokens` y de `info.router.files` | medición de tokens (`--json`) |
+| AC-5 | Exit codes del control y de la mutación, contador de llamadas API | `battery-meta-test` (control E12) |
+| AC-6 | Comparación de veredictos de la misma selección de casos | `eval-live --only L01,L02,L03,L04,L05,L06` |
+| AC-7 | Exit code del lint + grep de menciones + igualdad de cifras | `lint-docs` + `grep -c` + salida de la medición |
+| AC-8 | Exit codes de los cuatro chequeos y bloque de conteos | `counts --check`, `validate-frontmatter`, `smoke-test` |
 
 ## Baseline medido (2026-12-04)
 
@@ -95,7 +108,7 @@ La prosa de decisión ocupa ~78 % del router y casi nunca se necesita: un despac
 - **NFR-2**: router ≤8,000 B en disco; E12 falla por encima.
 - **NFR-3**: 0 filas perdidas respecto de `evals/cases/router-rows.json` (snapshot congelado antes del cambio).
 - **NFR-4**: ninguna skill huérfana: `eval-static` sigue en 11/11.
-- **NFR-5**: el cambio no puede aumentar `alwaysOnTokens` ni `bootTokens`.
+- **NFR-5**: el cambio SHALL NOT aumentar `alwaysOnTokens` ni `bootTokens` (medidos antes y después, mismo comando).
 
 ### No funcionales (Should)
 
@@ -103,12 +116,12 @@ La prosa de decisión ocupa ~78 % del router y casi nunca se necesita: un despac
 
 ## Acceptance Criteria (Given/When/Then)
 
-- **GWT-1** (AC-1): Dado el router compacto, cuando corro `wc -c .agents/skills/router/SKILL.md`, entonces el resultado es ≤8,000.
-- **GWT-2** (AC-2): Dado `evals/cases/router-rows.json` congelado antes del cambio, cuando corro el check E12, entonces reporta 0 filas faltantes y 61 skills alcanzables.
-- **GWT-3** (AC-4): Dado el router compacto, cuando corro `measure-tokens.js --json`, entonces `info.routerTokens` es ≤2,500 y `info.router.files` no incluye `commands/route.md`.
-- **GWT-4** (AC-5): Dada una mutación que agrega 200 líneas de prosa al router, cuando corro `battery-meta-test`, entonces el control de E12 falla (exit 1) y sin la mutación pasa (exit 0), sin llamadas a API.
-- **GWT-5** (AC-6): Dado el mismo modelo y los mismos casos, cuando corro `--only L01,L02,L03,L04,L05,L06` antes y después, entonces los seis veredictos coinciden.
-- **GWT-6** (AC-3): Dada la tarea de escribir este PRD (despacho que la tabla resuelve), cuando el primary rutea, entonces `router-detail` no se carga (verificable en el reporte de la corrida).
+- **GWT-1** (AC-1): WHEN se mide el router compacto, el sistema SHALL reportar ≤8,000 bytes y 100 filas conservadas.
+- **GWT-2** (AC-2): WHEN se compara contra el snapshot congelado, el sistema SHALL reportar 0 filas faltantes y 61 skills alcanzables.
+- **GWT-3** (AC-4): WHEN se mide el costo de despacho, el sistema SHALL reportar `routerTokens ≤ 2,500` y una sola entrada en la lista de archivos del router.
+- **GWT-4** (AC-5): WHEN se muta el router con 200 líneas de prosa, el control SHALL salir exit 1 con 0 llamadas a API; sin mutación SHALL salir exit 0.
+- **GWT-5** (AC-6): WHEN se ejecutan los 6 casos de routing antes y después con el mismo modelo, los veredictos SHALL coincidir 6/6.
+- **GWT-6** (AC-3): WHEN el router resuelve un despacho, el sistema SHALL listar solo el archivo de despacho y SHALL NOT cargar el detalle.
 
 ## Measurement Method
 
@@ -158,6 +171,6 @@ evals/cases/router-rows.json            # snapshot congelado (NFR-3)
 ## Constraints
 
 - El cambio se mide con el estimador del pack (4 B/token, `measure-tokens.js`), no con un tokenizer externo: comparar peras con peras.
-- No se puede tocar `AGENTS.md`, los 90 agents ni el boot en este PRD.
+- Queda fuera de este PRD tocar `AGENTS.md`, los 90 agents y el boot.
 - La validación de routing cuesta cuota: 6 llamadas por estado, una sola vez por milestone, con el mismo modelo.
 - El router debe seguir siendo un `SKILL.md` con frontmatter válido (`validate-frontmatter`) y seguir citado por los comandos que lo referencian.
