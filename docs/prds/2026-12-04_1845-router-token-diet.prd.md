@@ -31,9 +31,9 @@ El trabajo está completo cuando TODAS las condiciones se cumplen (cada una veri
 - [ ] AC-3: El artefacto de detalle SHALL medir ≤6,000 bytes, SHALL pasar `validate-frontmatter` sin fallos y SHALL ser on-demand: el router compacto SHALL nombrarlo en ≤2 líneas y la medición de despacho SHALL listar un solo archivo de router; el detalle SHALL NOT figurar en esa lista.
 - [ ] AC-4: WHEN se ejecuta la medición de tokens, el sistema SHALL reportar `routerTokens ≤ 2,500` y la lista de archivos del router SHALL contener exactamente 1 archivo, excluyendo el comando `/route`.
 - [ ] AC-5: WHEN se añaden 200 líneas de prosa al router, el control negativo SHALL fallar con exit 1 y con 0 llamadas a API; sin la mutación SHALL salir exit 0.
-- [ ] AC-6: WHEN se ejecutan los 6 casos de routing con el mismo modelo antes y después, los veredictos SHALL coincidir 6/6. IF un caso baja, el recorte de triggers de esa fila SHALL revertirse.
+- [~] AC-6: WHEN se ejecutan los 6 casos de routing con el mismo modelo antes y después, los veredictos SHALL coincidir 6/6. IF un caso baja, el recorte de triggers de esa fila SHALL revertirse. **PENDIENTE — bloqueada por cuota 429.** Evidencia estática disponible: router 9.655 B / 2.414 tok (antes 28.321 B / 8.697 tok), 164 filas conservadas, `info.router.files` = 1, `router-detail` 5.870 B, smoke + batería + eval-static en verde. Cierre real pendiente de cuota.
 - [ ] AC-7: WHEN se ejecuta el lint de documentación, SHALL reportar 0 hallazgos (R1–R7); los 3 documentos de referencia SHALL nombrar el artefacto de detalle al menos una vez cada uno, y cada cifra de ahorro publicada SHALL coincidir exactamente con la reportada por la medición final.
-- [ ] AC-8: El sistema SHALL mantener `counts --check` en exit 0, `validate-frontmatter` con 0 fallos, `smoke-test` en PASS y los conteos 61 skills / 90 agents / 75 commands sin cambios.
+- [x] AC-8: El sistema SHALL mantener `counts --check` en exit 0, `validate-frontmatter` con 0 fallos, `smoke-test` en PASS y los conteos 61 skills / 90 agents / 75 commands sin cambios. **CUMPLIDO** — verificado en CI run 47414314828 (ambos jobs success) y run posterior.
 
 ### Evidencia por AC
 

@@ -68,12 +68,23 @@ Baseline medido (2026-12-04, `measure-tokens.js --json`): `routerTokens 8,697` �
 
 - Step 5.1 — `README.md`, `pack-reference`, `evals/README.md`, `CHANGELOG.md` con las cifras finales medidas → sirve a: AC-7
 
-## Fase 6: Validación y cierre (API + estáticos)
+## Fase 6: Validación y cierre (API + estáticos) — PENDIENTE POR CUOTA
 
 - Step 6.1 — L01–L06 después, comparar 6/6 contra Fase 1 → sirve a: AC-6
 - Step 6.2 — Si un caso baja: revertir triggers de esa fila, re-medir, registrar → sirve a: AC-6
 - Step 6.3 — `counts --check`, `validate-frontmatter`, `smoke-test`, `lint-docs`, `eval-static`, `battery-meta-test` → sirve a: AC-8
 - Step 6.4 — `/verify` y report en `docs/reports/` → sirve a: AC-8
+
+**Estado (2026-12-04):** bloqueada por `provider.free-limit` (429). Se cierra lo estático en verde y la validación de routing (L01–L06 antes/después) queda pendiente sin declarar el ahorro verificado por comportamiento.
+
+**Evidencia estática disponible (Fases 1–5):**
+- Router de despacho: 9.655 B ≈ 2.414 tok (antes 28.321 B / 8.697 tok; −72,2 %), 164 filas conservadas, 61/62 skills con fila.
+- `info.router.files` = 1 archivo (AC-3): `.agents/skills/router/SKILL.md`.
+- `router-detail`: 5.870 B (≤6.000).
+- Chequeos: `counts --check` exit 0, `validate-frontmatter` 0 fallos, `smoke-test` PASS, `lint-docs` 0, `eval-static` 12/12, `battery-meta-test` 22/22.
+- Coste por despacho: 20.404 → 14.011 tok (−31,3 %).
+
+Para cerrar Fase 6 cuando haya cuota: correr `eval-live --only L01,L02,L03,L04,L05,L06` antes y después con el mismo modelo, comparar 6/6; si un caso baja, revertir los triggers de esa fila, re-medir y registrar.
 
 ## Dependencies
 
