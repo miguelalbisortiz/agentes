@@ -46,6 +46,7 @@ Añadir una regresión = añadir un objeto al dataset. No hay que tocar el runne
 | E10 | cada gate del SDD declara el siguiente eslabón: `/prd`→`/threat-model`→`/spec-lint`→`/plan`→`/tasks`→`/verify`→`/audit-report`→`/trace`→`/definition-of-done`, y `/change-request` vuelve a `/spec-lint`; `/orchestrate`→`/verify` y `/flow-feature`→`/trace` (11 eslabones) |
 | E11 | todo comando de build figura en el router |
 | E12 | el router respeta su presupuesto (10.000 B) y conserva las 164 filas congeladas en `evals/cases/router-rows.json` (0 filas perdidas, 0 destinos duplicados, sin perder skills); la mutación que engorda el router lo pone en rojo |
+| E13 | `router-detail` respeta su presupuesto de 6.000 B (5.870 B hoy); la mutación que lo engorda lo pone en rojo |
 
 ## Tipos de caso
 

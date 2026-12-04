@@ -161,5 +161,12 @@
     "kind": "router",
     "title": "El router respeta su presupuesto y no pierde filas de despacho",
     "why": "el router crecio de 12 KB a 28 KB sin gate; al compactarlo, borrar una fila deja el archivo valido y el destino inalcanzable, asi que el presupuesto y las filas congeladas tienen que mirarse juntos"
+  },
+  {
+    "id": "E13",
+    "kind": "router-detail",
+    "maxBytes": 6000,
+    "title": "router-detail respeta su presupuesto de 6.000 B",
+    "why": "router-detail contiene el protocolo completo on-demand; si crece sin gate, el ahorro del router se evapora cuando se carga (mismo defecto que E12)"
   }
 ]

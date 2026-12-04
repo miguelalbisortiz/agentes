@@ -274,6 +274,16 @@ const CASES = [
     ),
   },
   {
+    id: 'eval-static-router-detail-budget',
+    what: 'un router-detail que crece sin gate y se come el ahorro on-demand',
+    checker: 'eval-static.js',
+    expect: /FAIL\s+E13/,
+    mutate: (dir) => fs.appendFileSync(
+      path.join(dir, '.agents', 'skills', 'router-detail', 'SKILL.md'),
+      '\n' + 'prosa que no despacha nada\n'.repeat(200),
+    ),
+  },
+  {
     id: 'live-lint-id',
     what: 'dos casos de Nivel 2 con el mismo id',
     checker: 'eval-live-lint.js',

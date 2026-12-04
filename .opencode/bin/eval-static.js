@@ -345,6 +345,17 @@ function kRouter(c) {
   }
 }
 
+/** `router-detail` es el artefacto on-demand que contiene el protocolo completo.
+ *  Tiene techo propio (6.000 B) porque si crece, el ahorro del router se
+ *  evapora cuando se carga. Sin gate, nadie lo mira (mismo defecto que E12). */
+function kRouterDetail(c) {
+  const f = path.join(ROOT, '.agents', 'skills', 'router-detail', 'SKILL.md')
+  let b
+  try { b = fs.statSync(f).size } catch (e) { return { ok: false, detail: 'no existe router-detail/SKILL.md' } }
+  const max = (c.maxBytes != null) ? c.maxBytes : 6000
+  return { ok: b <= max, detail: b + ' B (max ' + max + ')' }
+}
+
 const KINDS = {
   files: kFiles,
   present: kPresent,
@@ -357,6 +368,7 @@ const KINDS = {
   chain: kChain,
   routed: kRouted,
   router: kRouter,
+  'router-detail': kRouterDetail,
 }
 
 // ---------------------------------------------------------------------------
