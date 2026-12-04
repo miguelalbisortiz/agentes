@@ -294,6 +294,7 @@ Use these INSTEAD of `code-reviewer` when the stack is known:
 | .env, environment variables, config validation, secrets handling, dev/staging/prod settings, docker env, CI variables, config-as-code | `environment-config` |
 | test pyramid, test doubles, stub, spy, fake, AAA pattern, flaky test, testcontainers, e2e playwright, coverage anti-pattern | `testing-patterns` |
 | skill quality, skill audit, orphan skill, skill token usage, skill lifecycle, pack maintenance, optimize skill | `skill-optimizer` |
+| LLM, AI feature, chatbot, RAG, embedding, vector search, rerank, prompt engineering, structured output, tool calling, agent loop, eval, golden set, LLM judge, guardrails, prompt injection, hallucination, token cost, streaming, fine-tune, model routing | `llm-app-patterns` |
 | polished architecture diagram, infra/cloud/network topology, data pipeline diagram, mermaid beautify, standalone HTML diagram, PNG/SVG export, trace motion | `archify` |
 
 ---
