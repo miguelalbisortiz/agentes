@@ -9,6 +9,7 @@
 | Comando | Qué hace | Agent |
 |---------|----------|-------|
 | `/prd` | Clarifica intención y escribe el PRD. **Primer paso obligatorio** en tareas no triviales. | build |
+| `/threat-model` | **Gate de diseño**: STRIDE sobre un DFD del PRD (5 elementos, límites de confianza), amenazas ranqueadas con mitigación y verificación, y los AC de seguridad de vuelta al PRD. Artefacto en `docs/security/threat-models/`. Corre **entre** `/prd` y `/spec-lint`. | build |
 | `/spec-lint` | **Linter preventivo del spec**: palabras vagas, criterios sin `SHALL`, no medibles, `Out of Scope` vacío. Score + fixes. Corre **antes** de `/plan`. | prd-agent |
 | `/plan` | Crea un plan de implementación a partir de un PRD, con archivos, dependencias y orden. | planner |
 | `/tasks` | Desglosa el plan en tareas atómicas con estado (`pending/in_progress/done`), cada una ligada a su AC y su verificación. | planner |

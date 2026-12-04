@@ -35,7 +35,7 @@ subagent { agent: "prd-agent", description: "Clarify intent and generate PRD", p
 
 **If the user has already provided a clear, unambiguous request with explicit acceptance criteria** (e.g., a bug report, a fully-specified RFC, a one-liner with full context), you may skip Phase 0 and proceed to Phase 1. Document this skip in your output: "Skipped prd-agent — request already meets PRD criteria."
 
-**Gate 1 — `/spec-lint` (obligatorio antes de Phase 1).** Run `/spec-lint` against the PRD Phase 0 just produced, or against the pre-existing PRD when Phase 0 was skipped — the gate checks the artifact, not who wrote it. A PRD with lint findings reaches the planner as-is and the plan inherits them. Fix the findings first; if the user explicitly decides to continue anyway, record that decision in the report.
+**Gate 1 — `/threat-model` + `/spec-lint` (obligatorios antes de Phase 1).** Si el PRD toca auth, datos de usuario, archivos, terceros o un flujo con efectos, corre `/threat-model` (STRIDE sobre el DFD) y devuelve sus AC de seguridad al PRD; es el mismo diseño el que después se lintea. Run `/spec-lint` against the PRD Phase 0 just produced, or against the pre-existing PRD when Phase 0 was skipped — the gate checks the artifact, not who wrote it. A PRD with lint findings reaches the planner as-is and the plan inherits them. Fix the findings first; if the user explicitly decides to continue anyway, record that decision in the report.
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: "Workflow completo para feature nueva. Encadena: /orchestrate (PRD → /spec-lint → /plan) → /tasks → implement → /verify → report → audit → /trace → /definition-of-done. Para features con PRD."
+description: "Workflow completo para feature nueva. Encadena: /orchestrate (PRD → /threat-model → /spec-lint → /plan) → /tasks → implement → /verify → report → audit → /trace → /definition-of-done. Para features con PRD."
 agent: build
 ---
 
@@ -10,7 +10,7 @@ Workflow completo para implementar una feature: $ARGUMENTS
 ## Cadena automatica
 
 ```
-orchestrate (PRD → spec-lint → plan) → tasks → implement → verify → report → audit → trace → definition-of-done
+orchestrate (PRD → threat-model → spec-lint → plan) → tasks → implement → verify → report → audit → trace → definition-of-done
 ```
 
 `/tasks` no es opcional: es el gate que produce `docs/tasks/{stem}.tasks.md`, y sin él
@@ -23,7 +23,7 @@ orchestrate (PRD → spec-lint → plan) → tasks → implement → verify → 
 Invocar `/orchestrate "$ARGUMENTS"`. Esto:
 
 1. Genera PRD via `prd-agent` (con intent map y confirmation).
-2. Valida el PRD con `/spec-lint` (gate antes de planificar).
+2. Valida el PRD con `/threat-model` (STRIDE del diseño cuando toca auth, datos, archivos o terceros) y `/spec-lint` (gate antes de planificar).
 3. Genera plan via `planner`.
 4. Desglosa el plan en tareas con `/tasks` (gate: plan `APPROVED`).
 5. Despues de aprobacion del user, implementa (puede invocar `tdd-guide`, `code-reviewer`, etc).

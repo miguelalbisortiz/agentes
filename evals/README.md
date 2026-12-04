@@ -43,7 +43,7 @@ Añadir una regresión = añadir un objeto al dataset. No hay que tocar el runne
 | E7 | el ahorro no cae del 30 % ni en el pack ni en el perfil instalado |
 | E8 | los 4 gates del ciclo SDD existen |
 | E9 | la conducta 3 (git consent) sigue presente |
-| E10 | cada gate del SDD declara el siguiente eslabón: `/prd`→`/spec-lint`→`/plan`→`/tasks`→`/verify`→`/audit-report`→`/trace`→`/definition-of-done`, y `/change-request` vuelve a `/spec-lint`; `/orchestrate`→`/verify` y `/flow-feature`→`/trace` (10 eslabones) |
+| E10 | cada gate del SDD declara el siguiente eslabón: `/prd`→`/threat-model`→`/spec-lint`→`/plan`→`/tasks`→`/verify`→`/audit-report`→`/trace`→`/definition-of-done`, y `/change-request` vuelve a `/spec-lint`; `/orchestrate`→`/verify` y `/flow-feature`→`/trace` (11 eslabones) |
 
 ## Tipos de caso
 

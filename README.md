@@ -8,7 +8,7 @@ Sobre el ecosistema de desarrollo de software con IA, este pack no aplica una pr
 
 | Práctica | Cómo está cubierta |
 |---|---|
-| **Spec-driven** | especificar antes de construir y demostrar al cerrar — el ciclo entero en orden de gates: `/prd` → `/spec-lint` → `/plan` → `/tasks` → `/verify` → `/audit-report` → `/trace` → `/definition-of-done` |
+| **Spec-driven** | especificar antes de construir y demostrar al cerrar — el ciclo entero en orden de gates: `/prd` → `/threat-model` → `/spec-lint` → `/plan` → `/tasks` → `/verify` → `/audit-report` → `/trace` → `/definition-of-done` |
 | **Context engineering** | los skills se cargan solo cuando hacen falta; `AGENTS.md` no se llena de todo |
 | **Verification gate** | `/verify` ejecuta tests y builds reales; `/definition-of-done` solo cierra con evidencia |
 | **Eval-driven** | un dataset de invariantes y un gate en CI que no deja pasar un cambio que las rompa |
@@ -20,8 +20,8 @@ Sobre el ecosistema de desarrollo de software con IA, este pack no aplica una pr
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
 - **90** agents (.opencode/agents)
-- **74** commands (.opencode/commands)
-- **60** skills (.agents/skills)
+- **75** commands (.opencode/commands)
+- **61** skills (.agents/skills)
 - **24** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **2** active MCPs + **14** optional MCP(s)
@@ -34,7 +34,7 @@ Especificar antes de construir, y demostrar con evidencia que lo construido cump
 | Componente | Función |
 |---|---|
 | **Agents** | *Quién* hace el trabajo: roles especializados (`code-reviewer`, `security-reviewer`, `build-error-resolver`, `tdd-guide`, revisores por lenguaje...). Cada uno con descripción, modo y permisos propios. |
-| **Commands** | *Qué escribes tú*: `/prd`, `/spec-lint`, `/plan`, `/tasks`, `/verify`... El `AGENTS.md` global obliga a pasos verificables. |
+| **Commands** | *Qué escribes tú*: `/prd`, `/threat-model`, `/spec-lint`, `/plan`, `/tasks`, `/verify`... El `AGENTS.md` global obliga a pasos verificables. |
 | **Skills** | *Conocimiento que se carga solo cuando hace falta* — patrones, checklists, marcos. No ocupan contexto permanente. |
 | **CLIs** | *La máquina que valida*: frontmatter, prosa, cableado, smoke-test, conteos, instalador, presupuesto de tokens y las invariantes de comportamiento. |
 | **MCP / LSP / plugins** | Se eligen **por proyecto**: `context7` siempre, `playwright` si el repo tiene E2E, LSP con los builtins de OpenCode 2 más el override del lenguaje detectado, y el plugin local `hookify.ts`. Los MCP que piden credenciales se **recomiendan**, nunca se encienden solos. |
@@ -117,7 +117,7 @@ opencode .
 ## El flujo SDD
 
 ```text
-/prd ──▶ /spec-lint ──▶ /plan ──▶ /tasks ──▶ implementar
+/prd ──▶ /threat-model ──▶ /spec-lint ──▶ /plan ──▶ /tasks ──▶ implementar
                                                 │
    /definition-of-done ◀── /trace ◀── /audit-report ◀── /verify
                                                 ▲
@@ -125,14 +125,15 @@ opencode .
 ```
 
 1. **`/prd`** — requerimiento con criterios de aceptación.
-2. **`/spec-lint`** — puntúa la especificación de 0 a 100. Si es débil, no pasa.
-3. **`/plan`** — diseño técnico, fases y reversibilidad.
-4. **`/tasks`** — desglose atado uno a uno a los criterios de aceptación.
-5. **Implementar** — con `tdd-guide`, `code-reviewer` y `security-reviewer`.
-6. **`/verify`** — ejecuta pruebas, linters y builds reales.
-7. **`/audit-report` → `/trace`** — evidencia: qué criterio cubre qué tarea y qué test.
-8. **`/definition-of-done`** — cierre formal.
-9. **`/change-request`** — cualquier cambio de alcance vuelve a pasar por la especificación.
+2. **`/threat-model`** — STRIDE sobre el DFD del diseño: amenazas ranqueadas, mitigación y su verificación, y los AC de seguridad de vuelta al PRD.
+3. **`/spec-lint`** — puntúa la especificación de 0 a 100. Si es débil, no pasa.
+4. **`/plan`** — diseño técnico, fases y reversibilidad.
+5. **`/tasks`** — desglose atado uno a uno a los criterios de aceptación.
+6. **Implementar** — con `tdd-guide`, `code-reviewer` y `security-reviewer`.
+7. **`/verify`** — ejecuta pruebas, linters y builds reales.
+8. **`/audit-report` → `/trace`** — evidencia: qué criterio cubre qué tarea y qué test.
+9. **`/definition-of-done`** — cierre formal.
+10. **`/change-request`** — cualquier cambio de alcance vuelve a pasar por la especificación.
 
 **Todo el ciclo de una vez**: `/orchestrate` encadena el flujo multi-agente completo y arranca en la Fase 0 invocando solo al `prd-agent`, para que la especificación no se pueda saltar ni a mano.
 
@@ -165,7 +166,7 @@ node .opencode/bin/project-profile.js C:\mi-proyecto            # solo el perfil
 
 **Siempre entra** — el núcleo spec-driven, que no depende de ningún lenguaje:
 
-`/prd` · `/spec-lint` · `/plan` · `/tasks` · `/orchestrate` · `/verify` · `/audit-report` · `/trace` · `/definition-of-done` · `/change-request`
+`/prd` · `/threat-model` · `/spec-lint` · `/plan` · `/tasks` · `/orchestrate` · `/verify` · `/audit-report` · `/trace` · `/definition-of-done` · `/change-request`
 
 y con ellos los agents de proceso: `prd-agent`, `planner`, `tdd-guide`, `code-reviewer`, `security-reviewer`, `doc-updater`... **Estos nunca se podan**: son los que sostienen las 9 fases de arriba.
 

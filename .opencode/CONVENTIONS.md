@@ -54,6 +54,14 @@ orchestrate-2026-07-14T19-30-27.json
 
 Slug: max 50 chars, kebab-case, derivado del objetivo.
 
+### Threat models
+
+| Tipo | Patron | Ejemplo |
+|------|--------|---------|
+| Threat model | `docs/security/threat-models/YYYY-MM-DD_HHMM-{slug}.threat-model.md` | `2026-06-29_1830-invoice-download.threat-model.md` |
+
+Va interno, no en docs públicas: nombra debilidades no mitigadas. Slug derivado del flujo modelado, uno por flujo.
+
 ### Plans
 
 ```
