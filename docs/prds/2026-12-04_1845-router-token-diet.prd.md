@@ -28,10 +28,10 @@ El trabajo está completo cuando TODAS las condiciones se cumplen (cada una veri
 
 - [ ] AC-1: WHEN se ejecuta la medición del artefacto de despacho, el sistema SHALL reportar un tamaño ≤8,000 bytes y SHALL conservar las 100 filas del snapshot (0 filas faltantes).
 - [ ] AC-2: WHEN se comparan las filas del router con el snapshot congelado, el resultado SHALL ser 0 filas faltantes, 0 destinos duplicados y 61 skills con fila de despacho; ningún destino SHALL quedar sin fila.
-- [ ] AC-3: El artefacto de detalle SHALL medir ≤6,000 bytes, SHALL pasar `validate-frontmatter` sin fallos y SHALL ser on-demand: el router compacto SHALL nombrarlo en ≤2 líneas y la medición de despacho SHALL listar un solo archivo de router (el detalle SHALL no figurar en la lista).
+- [ ] AC-3: El artefacto de detalle SHALL medir ≤6,000 bytes, SHALL pasar `validate-frontmatter` sin fallos y SHALL ser on-demand: el router compacto SHALL nombrarlo en ≤2 líneas y la medición de despacho SHALL listar un solo archivo de router; el detalle SHALL NOT figurar en esa lista.
 - [ ] AC-4: WHEN se ejecuta la medición de tokens, el sistema SHALL reportar `routerTokens ≤ 2,500` y la lista de archivos del router SHALL contener exactamente 1 archivo, excluyendo el comando `/route`.
 - [ ] AC-5: WHEN se añaden 200 líneas de prosa al router, el control negativo SHALL fallar con exit 1 y con 0 llamadas a API; sin la mutación SHALL salir exit 0.
-- [ ] AC-6: WHEN se ejecutan los 6 casos de routing con el mismo modelo antes y después, los veredictos SHALL coincidir 6/6; si un caso SHALL bajar, el recorte de triggers de esa fila SHALL revertirse.
+- [ ] AC-6: WHEN se ejecutan los 6 casos de routing con el mismo modelo antes y después, los veredictos SHALL coincidir 6/6. IF un caso baja, el recorte de triggers de esa fila SHALL revertirse.
 - [ ] AC-7: WHEN se ejecuta el lint de documentación, SHALL reportar 0 hallazgos (R1–R7); los 3 documentos de referencia SHALL nombrar el artefacto de detalle al menos una vez cada uno, y cada cifra de ahorro publicada SHALL coincidir exactamente con la reportada por la medición final.
 - [ ] AC-8: El sistema SHALL mantener `counts --check` en exit 0, `validate-frontmatter` con 0 fallos, `smoke-test` en PASS y los conteos 61 skills / 90 agents / 75 commands sin cambios.
 
@@ -92,27 +92,27 @@ La prosa de decisión ocupa ~78 % del router y casi nunca se necesita: un despac
 
 ### Funcionales (Must)
 
-- **FR-1**: el router debe ser una tabla de despacho (triggers → destino) generada desde la tabla actual; misma fila, mismos destinos.
-- **FR-2**: cada fila debe conservar hasta 4 triggers, empezando por los más distintos (no los 4 primeros alfabéticos) y sin perder identificadores exactos (nombres de herramienta, siglas).
-- **FR-3**: la prosa de decisión debe quedar accesible en un artefacto on-demand (`router-detail`, ≤6,000 B) con la regla de default, "when NOT to load" y anti-patrones.
-- **FR-4**: los casos de routing deben poder correr antes/después con el mismo comando (`--only L01,L02,...`) y el mismo modelo.
+- **FR-1**: el router SHALL ser una tabla de despacho (triggers → destino) generada desde la tabla actual; misma fila, mismos destinos.
+- **FR-2**: cada fila SHALL conservar hasta 4 triggers, empezando por los más distintos (no los 4 primeros alfabéticos) y sin perder identificadores exactos (nombres de herramienta, siglas).
+- **FR-3**: la prosa de decisión SHALL quedar accesible en un artefacto on-demand (`router-detail`, ≤6,000 B) con la regla de default, "when NOT to load" y anti-patrones.
+- **FR-4**: los casos de routing SHALL poder correr antes/después con el mismo comando (`--only L01,L02,...`) y el mismo modelo.
 
 ### Funcionales (Should)
 
-- **FR-5**: la tabla debe indicar, en la cabecera, que el detalle vive en `router-detail` y cómo pedirlo.
-- **FR-6**: la tabla debe agrupar visualmente por dominio cuando el formato lo permita sin costo extra de tokens (comentario o línea en blanco), sin romper el parseo del check E12.
+- **FR-5**: la tabla SHALL indicar, en la cabecera, que el detalle vive en `router-detail` y cómo pedirlo.
+- **FR-6**: la tabla SHALL agrupar visualmente por dominio cuando el formato lo permita sin costo extra de tokens (comentario o línea en blanco), sin romper el parseo del check E12.
 
 ### No funcionales (Must)
 
-- **NFR-1**: `routerTokens ≤ 2,500` (pack maestro) medido por `measure-tokens.js --json`.
-- **NFR-2**: router ≤8,000 B en disco; E12 falla por encima.
-- **NFR-3**: 0 filas perdidas respecto de `evals/cases/router-rows.json` (snapshot congelado antes del cambio).
-- **NFR-4**: ninguna skill huérfana: `eval-static` sigue en 11/11.
+- **NFR-1**: el sistema SHALL reportar `routerTokens ≤ 2,500` en el pack maestro, medido por `measure-tokens.js --json`.
+- **NFR-2**: el router SHALL medir ≤8,000 B en disco; el check SHALL fallar por encima.
+- **NFR-3**: el router SHALL conservar 0 filas perdidas respecto de `evals/cases/router-rows.json` (snapshot congelado antes del cambio).
+- **NFR-4**: el pack SHALL mantener 0 skills huérfanas (`eval-static` en 11/11).
 - **NFR-5**: el cambio SHALL NOT aumentar `alwaysOnTokens` ni `bootTokens` (medidos antes y después, mismo comando).
 
 ### No funcionales (Should)
 
-- **NFR-6**: mantener el formato de tabla markdown para que el archivo siga siendo legible y diffeable fila por fila.
+- **NFR-6**: el router SHALL mantener el formato de tabla markdown, para que el archivo siga siendo legible y diffeable fila por fila.
 
 ## Acceptance Criteria (Given/When/Then)
 
