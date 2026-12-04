@@ -162,7 +162,7 @@ evals/cases/router-rows.json            # snapshot congelado (NFR-3)
 
 ## Delivery Milestones
 
-1. **M1 — Instrumentación**: snapshot de filas, E12 y su control negativo (rojo con el router actual de 28 KB, verde con ≤8,000 B). Sin API.
+1. **M1 — Instrumentación**: snapshot de filas, E12 y su control negativo (rojo con el router actual de 28 KB, verde con ≤8,000 B). Sin API. — `in-progress` · plan: `docs/plans/2026-12-04_1900-router-token-diet.plan.md`
 2. **M2 — Tabla compacta**: generar el router desde el snapshot; medir con `measure-tokens`; `alwaysOnTokens` y boot sin cambios.
 3. **M3 — Prosa on-demand**: extraer la prosa a `router-detail` (≤6,000 B) y dejar el puntero en la cabecera.
 4. **M4 — Validación de routing**: L01–L06 antes/después con el mismo modelo; revertir triggers donde haga falta.

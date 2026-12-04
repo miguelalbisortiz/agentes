@@ -1,0 +1,676 @@
+{
+  "generatedFrom": ".agents/skills/router/SKILL.md",
+  "created": "2026-12-04_19:09",
+  "maxBytes": 28400,
+  "bytes": 28321,
+  "rows": [
+    {
+      "triggers": "\"explore how Y works\" / map codebase",
+      "targets": [
+        "code-explorer",
+        "code-architect"
+      ]
+    },
+    {
+      "triggers": "\"review the PRD\"",
+      "targets": [
+        "prd-reviewer",
+        "planner"
+      ]
+    },
+    {
+      "triggers": "\"migrate X to Y\"",
+      "targets": [
+        "migration-planner",
+        "planner"
+      ]
+    },
+    {
+      "triggers": "\"generate spec for X\" (autonomous loop)",
+      "targets": [
+        "gan-planner",
+        "prd-agent"
+      ]
+    },
+    {
+      "triggers": "\"review this PR\"",
+      "targets": [
+        "code-reviewer"
+      ]
+    },
+    {
+      "triggers": "\"review comments / are docs accurate\"",
+      "targets": [
+        "code-reviewer",
+        "doc-updater"
+      ]
+    },
+    {
+      "triggers": "\"is this config correct\"",
+      "targets": [
+        "network-config-reviewer",
+        "network-architect"
+      ]
+    },
+    {
+      "triggers": "\"review GraphQL schema / resolvers\"",
+      "targets": [
+        "graphql-reviewer",
+        "graphql-builder"
+      ]
+    },
+    {
+      "triggers": "TypeScript / JS",
+      "targets": [
+        "typescript-reviewer"
+      ]
+    },
+    {
+      "triggers": "Angular",
+      "targets": [
+        "angular-reviewer"
+      ]
+    },
+    {
+      "triggers": "React / TSX",
+      "targets": [
+        "react-reviewer"
+      ]
+    },
+    {
+      "triggers": "Vue 3 / Nuxt",
+      "targets": [
+        "vue-reviewer"
+      ]
+    },
+    {
+      "triggers": "Svelte 5 / SvelteKit",
+      "targets": [
+        "svelte-reviewer"
+      ]
+    },
+    {
+      "triggers": "Python",
+      "targets": [
+        "python-reviewer"
+      ]
+    },
+    {
+      "triggers": "Go",
+      "targets": [
+        "go-reviewer"
+      ]
+    },
+    {
+      "triggers": "Rust",
+      "targets": [
+        "rust-reviewer"
+      ]
+    },
+    {
+      "triggers": "C++",
+      "targets": [
+        "cpp-reviewer"
+      ]
+    },
+    {
+      "triggers": "C#",
+      "targets": [
+        "csharp-reviewer"
+      ]
+    },
+    {
+      "triggers": "Java",
+      "targets": [
+        "java-reviewer"
+      ]
+    },
+    {
+      "triggers": "Kotlin / Android",
+      "targets": [
+        "kotlin-reviewer"
+      ]
+    },
+    {
+      "triggers": "Swift / iOS",
+      "targets": [
+        "swift-reviewer"
+      ]
+    },
+    {
+      "triggers": "Flutter / Dart",
+      "targets": [
+        "flutter-reviewer"
+      ]
+    },
+    {
+      "triggers": "PHP",
+      "targets": [
+        "php-reviewer"
+      ]
+    },
+    {
+      "triggers": "F#",
+      "targets": [
+        "fsharp-reviewer"
+      ]
+    },
+    {
+      "triggers": "Django",
+      "targets": [
+        "django-reviewer"
+      ]
+    },
+    {
+      "triggers": "FastAPI",
+      "targets": [
+        "fastapi-reviewer"
+      ]
+    },
+    {
+      "triggers": "HarmonyOS",
+      "targets": [
+        "harmonyos-app-resolver"
+      ]
+    },
+    {
+      "triggers": "Terraform / Pulumi / CFN / Ansible",
+      "targets": [
+        "iac-reviewer"
+      ]
+    },
+    {
+      "triggers": "Kubernetes / Helm / Kustomize",
+      "targets": [
+        "k8s-reviewer"
+      ]
+    },
+    {
+      "triggers": "\"generate API docs\" (OpenAPI, GraphQL schema, TS types)",
+      "targets": [
+        "api-docs",
+        "code-explorer"
+      ]
+    },
+    {
+      "triggers": "Network design (enterprise)",
+      "targets": [
+        "network-architect"
+      ]
+    },
+    {
+      "triggers": "Network troubleshooting",
+      "targets": [
+        "network-troubleshooter"
+      ]
+    },
+    {
+      "triggers": "Home / small lab network",
+      "targets": [
+        "homelab-architect"
+      ]
+    },
+    {
+      "triggers": "Performance optimization",
+      "targets": [
+        "performance-optimizer"
+      ]
+    },
+    {
+      "triggers": "Marketing / copy / launch",
+      "targets": [
+        "marketing-agent"
+      ]
+    },
+    {
+      "triggers": "SEO",
+      "targets": [
+        "seo-specialist"
+      ]
+    },
+    {
+      "triggers": "Autonomous loop operation",
+      "targets": [
+        "loop-operator"
+      ]
+    },
+    {
+      "triggers": "Harness tuning",
+      "targets": [
+        "harness-optimizer"
+      ]
+    },
+    {
+      "triggers": "React, JSX, TSX, hooks, useState, useEffect, useMemo, useCallback, form, prop drilling, render, component, Suspense, Context",
+      "targets": [
+        "frontend-patterns"
+      ]
+    },
+    {
+      "triggers": "Express, FastAPI, NestJS, Spring, repository pattern, service layer, DI, dependency injection, transaction, controller, middleware, auth, validation",
+      "targets": [
+        "backend-patterns"
+      ]
+    },
+    {
+      "triggers": "REST, GraphQL, endpoint, route URL, status code, pagination, API contract, version, rate limit, API design",
+      "targets": [
+        "api-design"
+      ]
+    },
+    {
+      "triggers": "OpenAPI, swagger, contract, API spec, undocumented endpoint, response schema, status code mismatch",
+      "targets": [
+        "api-contract-tester"
+      ]
+    },
+    {
+      "triggers": "auth, password, JWT, session, CSRF, XSS, SQL injection, secret, OWASP, vulnerability, sanitize, CORS, encryption",
+      "targets": [
+        "security-review"
+      ]
+    },
+    {
+      "triggers": "test, TDD, RED, GREEN, REFACTOR, coverage, jest, pytest, vitest, mock, unit test, integration test",
+      "targets": [
+        "tdd-workflow"
+      ]
+    },
+    {
+      "triggers": "error, exception, try/catch, retry, circuit breaker, error message, log error, throw, error boundary",
+      "targets": [
+        "error-handling"
+      ]
+    },
+    {
+      "triggers": "library, framework, API docs, version, example code, latest, deprecated, alternatives",
+      "targets": [
+        "documentation-lookup"
+      ]
+    },
+    {
+      "triggers": "MCP, model-context-protocol, server, tool definition, resource, prompt, stdio",
+      "targets": [
+        "mcp-server-patterns"
+      ]
+    },
+    {
+      "triggers": "commit, branch, PR, merge, rebase, conflict, git workflow, cherry-pick, bisect, stash",
+      "targets": [
+        "git-workflow"
+      ]
+    },
+    {
+      "triggers": "verify, check, audit, validate, regression, post-change, after implementing",
+      "targets": [
+        "verification-loop"
+      ]
+    },
+    {
+      "triggers": "PRD, requirement, acceptance criteria, scope, objective, success criteria, intention map",
+      "targets": [
+        "intent-driven-development"
+      ]
+    },
+    {
+      "triggers": "task graph, dependency, DAG, parallel work, work breakdown, sprint, estimate",
+      "targets": [
+        "task-decomposition"
+      ]
+    },
+    {
+      "triggers": "naming, immutability, code quality, lint, formatting, KISS, DRY, YAGNI, complexity",
+      "targets": [
+        "coding-standards"
+      ]
+    },
+    {
+      "triggers": "refactor, refactoring, extract method, extract function, inline, rename, code smell, Fowler, codemod",
+      "targets": [
+        "refactoring-patterns"
+      ]
+    },
+    {
+      "triggers": "bug, debugging, reproduce, bisect, stack trace, hypothesis, root cause, incident, regression",
+      "targets": [
+        "debugging-patterns"
+      ]
+    },
+    {
+      "triggers": "log, logger, pino, winston, structlog, OpenTelemetry, metric, trace, health check, graceful shutdown",
+      "targets": [
+        "observability"
+      ]
+    },
+    {
+      "triggers": "terse, brief, less tokens, token efficiency, conciso, resumido, \"habla menos\", \"modo caveman\"",
+      "targets": [
+        "caveman"
+      ]
+    },
+    {
+      "triggers": "pack, opencode, agent, command, structure, layout, where does X go, where do PRDs go",
+      "targets": [
+        "pack-reference"
+      ]
+    },
+    {
+      "triggers": "npm, audit, dependency, dependencies, license, licenses, CVE, supply chain, vulnerable, outdated, abandoned",
+      "targets": [
+        "dependency-audit"
+      ]
+    },
+    {
+      "triggers": "diagram, flow, diagrama, flujo, sequence diagram, state diagram, architecture diagram, mermaid, flowchart, visual, visualize",
+      "targets": [
+        "flow-visualizer"
+      ]
+    },
+    {
+      "triggers": "schema, ERD, database, base de datos, tablas, relaciones, foreign key, prisma, drizzle, sequelize, typeorm, sqlalchemy, supabase",
+      "targets": [
+        "db-schema-visualizer"
+      ]
+    },
+    {
+      "triggers": "manual, usuario, user guide, user manual, handoff, entrega, end user docs, guía, release notes",
+      "targets": [
+        "user-manual-generator"
+      ]
+    },
+    {
+      "triggers": "performance, budget, LCP, FID, CLS, bundle size, load time, Core Web Vitals, threshold, metric, optimization, speed",
+      "targets": [
+        "performance-budget"
+      ]
+    },
+    {
+      "triggers": "compliance, GDPR, SOC2, HIPAA, PCI-DSS, CCPA, privacy, PII, PHI, consent, audit log, encrypted",
+      "targets": [
+        "compliance-checker"
+      ]
+    },
+    {
+      "triggers": "stripe, payment, checkout, subscription, billing, invoice, webhook, payment_intent",
+      "targets": [
+        "stripe-integration"
+      ]
+    },
+    {
+      "triggers": "clerk, authentication, sign-up, sign-in, user-management, organizations, mfa",
+      "targets": [
+        "clerk-auth"
+      ]
+    },
+    {
+      "triggers": "supabase, postgres, rls, realtime, storage, edge-functions, row-level-security",
+      "targets": [
+        "supabase-patterns"
+      ]
+    },
+    {
+      "triggers": "firebase, firestore, firebase-auth, cloud-functions, realtime-database, firebase-storage",
+      "targets": [
+        "firebase-patterns"
+      ]
+    },
+    {
+      "triggers": "docker, dockerfile, docker-compose, container, image, multi-stage, optimization",
+      "targets": [
+        "docker-patterns"
+      ]
+    },
+    {
+      "triggers": "github-actions, ci-cd, workflow, automation, deployment, actions",
+      "targets": [
+        "github-actions"
+      ]
+    },
+    {
+      "triggers": "vercel, deployment, serverless, edge, domain, preview, production",
+      "targets": [
+        "vercel-deploy"
+      ]
+    },
+    {
+      "triggers": "railway, deployment, paas, database, service, microservice",
+      "targets": [
+        "railway-deploy"
+      ]
+    },
+    {
+      "triggers": "turso, libsql, edge-database, sqlite, embedded-replica, global-database",
+      "targets": [
+        "turso-libsql"
+      ]
+    },
+    {
+      "triggers": "drizzle, orm, schema, migration, type-safe, query-builder, database",
+      "targets": [
+        "drizzle-patterns"
+      ]
+    },
+    {
+      "triggers": "i18n, locale, translation, translate, languages, missing keys, stale translations, multilingual",
+      "targets": [
+        "i18n-sync"
+      ]
+    },
+    {
+      "triggers": "design system, design tokens, token extraction, DESIGN.md, visual consistency, UI audit, styling, AI slop",
+      "targets": [
+        "design-system"
+      ]
+    },
+    {
+      "triggers": "hexagonal, ports and adapters, domain boundary, dependency inversion, use case, adapter, anti-corruption layer",
+      "targets": [
+        "hexagonal-architecture"
+      ]
+    },
+    {
+      "triggers": "ADR, architecture decision, trade-off, record this decision, alternatives considered, consequences, docs/adr",
+      "targets": [
+        "architecture-decision-records"
+      ]
+    },
+    {
+      "triggers": "onboarding, unfamiliar codebase, architecture map, entry points, project conventions, new repo, walk me through",
+      "targets": [
+        "codebase-onboarding"
+      ]
+    },
+    {
+      "triggers": "kubernetes, k8s, helm, manifest, pod, deployment, ingress, rbac, networkpolicy, statefulset, hpa, gitops, argocd",
+      "targets": [
+        "kubernetes-specialist"
+      ]
+    },
+    {
+      "triggers": "queue, event-driven, message broker, rabbitmq, kafka, redis streams, bullmq, sqs, dlq, dead letter, consumer, producer, idempotency",
+      "targets": [
+        "message-queue-patterns"
+      ]
+    },
+    {
+      "triggers": "microservices, circuit breaker, service mesh, grpc, saga, cqrs, event sourcing, distributed transaction, service discovery, bff",
+      "targets": [
+        "microservices-patterns"
+      ]
+    },
+    {
+      "triggers": "cache, caching, redis, memcached, CDN, HTTP cache, cache invalidation, cache warming, TTL, cache-aside, stampede",
+      "targets": [
+        "caching-patterns"
+      ]
+    },
+    {
+      "triggers": "database migration, schema change, alembic, prisma migrate, drizzle kit, flyway, liquibase, go-migrate, zero-downtime migration, rollback migration",
+      "targets": [
+        "database-migrations"
+      ]
+    },
+    {
+      "triggers": "postgres, postgresql, postgresql optimization, jsonb, pg array, window function, full-text search, vacuum, explain analyze, gin index, extension",
+      "targets": [
+        "postgresql-optimization"
+      ]
+    },
+    {
+      "triggers": "python async, asyncio, fastapi async, background task, connection pool, aiohttp, asyncpg, sqlalchemy async, event loop",
+      "targets": [
+        "python-async-patterns"
+      ]
+    },
+    {
+      "triggers": "monorepo, turborepo, nx, pnpm workspace, lerna, workspace boundary, build cache, task graph, package sharing",
+      "targets": [
+        "monorepo-patterns"
+      ]
+    },
+    {
+      "triggers": "feature flag, feature toggle, A/B test, experiment, gradual rollout, kill switch, canary, launchdarkly, unleash",
+      "targets": [
+        "feature-flags"
+      ]
+    },
+    {
+      "triggers": "typescript advanced, zod, trpc, branded types, discriminated union, template literal type, type-safe api, runtime validation, satisfies operator",
+      "targets": [
+        "typescript-advanced-patterns"
+      ]
+    },
+    {
+      "triggers": "ripgrep, rg, ast-grep, search the codebase, find symbol, glob pattern, too many matches, context flooding",
+      "targets": [
+        "file-search"
+      ]
+    },
+    {
+      "triggers": ".env, environment variables, config validation, secrets handling, dev/staging/prod settings, docker env, CI variables, config-as-code",
+      "targets": [
+        "environment-config"
+      ]
+    },
+    {
+      "triggers": "test pyramid, test doubles, stub, spy, fake, AAA pattern, flaky test, testcontainers, e2e playwright, coverage anti-pattern",
+      "targets": [
+        "testing-patterns"
+      ]
+    },
+    {
+      "triggers": "skill quality, skill audit, orphan skill, skill token usage, skill lifecycle, pack maintenance, optimize skill",
+      "targets": [
+        "skill-optimizer"
+      ]
+    },
+    {
+      "triggers": "threat model, threat modeling, STRIDE, DFD, data flow diagram, attack surface, trust boundary, security design review, modelo de amenazas, superficie de ataque",
+      "targets": [
+        "threat-modeling"
+      ]
+    },
+    {
+      "triggers": "LLM, AI feature, chatbot, RAG, embedding, vector search, rerank, prompt engineering, structured output, tool calling, agent loop, eval, golden set, LLM judge, guardrails, prompt injection, hallucination, token cost, streaming, fine-tune, model routing",
+      "targets": [
+        "llm-app-patterns"
+      ]
+    },
+    {
+      "triggers": "polished architecture diagram, infra/cloud/network topology, data pipeline diagram, mermaid beautify, standalone HTML diagram, PNG/SVG export, trace motion",
+      "targets": [
+        "archify"
+      ]
+    },
+    {
+      "triggers": "\"triage my email\"",
+      "targets": [
+        "chief-of-staff"
+      ]
+    },
+    {
+      "triggers": "\"show me the database ERD\"",
+      "targets": [
+        "db-schema-visualizer"
+      ]
+    },
+    {
+      "triggers": "`tdd-guide`",
+      "targets": [
+        "tdd-workflow"
+      ]
+    },
+    {
+      "triggers": "`prd-agent`",
+      "targets": [
+        "intent-driven-development"
+      ]
+    },
+    {
+      "triggers": "`refactor-cleaner`",
+      "targets": [
+        "coding-standards"
+      ]
+    }
+  ],
+  "skillsOnDisk": 61,
+  "skillsCovered": [
+    "api-contract-tester",
+    "api-design",
+    "archify",
+    "architecture-decision-records",
+    "backend-patterns",
+    "caching-patterns",
+    "caveman",
+    "clerk-auth",
+    "codebase-onboarding",
+    "coding-standards",
+    "compliance-checker",
+    "database-migrations",
+    "db-schema-visualizer",
+    "debugging-patterns",
+    "dependency-audit",
+    "design-system",
+    "docker-patterns",
+    "documentation-lookup",
+    "drizzle-patterns",
+    "environment-config",
+    "error-handling",
+    "feature-flags",
+    "file-search",
+    "firebase-patterns",
+    "flow-visualizer",
+    "frontend-patterns",
+    "git-workflow",
+    "github-actions",
+    "hexagonal-architecture",
+    "i18n-sync",
+    "intent-driven-development",
+    "kubernetes-specialist",
+    "llm-app-patterns",
+    "mcp-server-patterns",
+    "message-queue-patterns",
+    "microservices-patterns",
+    "monorepo-patterns",
+    "observability",
+    "pack-reference",
+    "performance-budget",
+    "postgresql-optimization",
+    "python-async-patterns",
+    "railway-deploy",
+    "refactoring-patterns",
+    "security-review",
+    "skill-optimizer",
+    "stripe-integration",
+    "supabase-patterns",
+    "task-decomposition",
+    "tdd-workflow",
+    "testing-patterns",
+    "threat-modeling",
+    "turso-libsql",
+    "typescript-advanced-patterns",
+    "user-manual-generator",
+    "vercel-deploy",
+    "verification-loop"
+  ]
+}

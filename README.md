@@ -22,7 +22,7 @@ Sobre el ecosistema de desarrollo de software con IA, este pack no aplica una pr
 - **90** agents (.opencode/agents)
 - **75** commands (.opencode/commands)
 - **61** skills (.agents/skills)
-- **24** native CLIs (.opencode/bin)
+- **25** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **2** active MCPs + **14** optional MCP(s)
 <!-- COUNTS-END -->
@@ -334,8 +334,8 @@ Se corre desde la raíz del pack:
 | El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
 | El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
 | Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node, fusión V1/V2, reinstalación encima) + mismo exit con errores |
-| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **21/21** · cada verificador detecta su defecto; los guards de `eval-live` (selección vacía, 429, timeout, informe pisado, reintento de defensa) se prueban al revés con un CLI falso |
-| Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **11/11** |
+| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **22/22** · cada verificador detecta su defecto; los guards de `eval-live` (selección vacía, 429, timeout, informe pisado, reintento de defensa) se prueban al revés con un CLI falso, y E12 se prueba con una mutación que engorda el router |
+| Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **12/12** |
 | Dataset de Nivel 2 consistente (sin API) | `node .opencode/bin/eval-live-lint.js` | **exit 0** · ids únicos, una aserción por caso, esquema cerrado |
 | Presupuesto de tokens | `node .opencode/bin/measure-tokens.js --installed` | **32 %** pack · **45 %** perfil · suelo 30 % sobre el peor |
 

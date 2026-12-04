@@ -264,6 +264,16 @@ const CASES = [
     mutate: (dir) => replaceOnce(path.join(dir, '.opencode', 'commands', 'flow-feature.md'), /^Siguiente:.*\r?\n/m, ''),
   },
   {
+    id: 'eval-static-router-budget',
+    what: 'un router que crece sin gate y se come el despacho',
+    checker: 'eval-static.js',
+    expect: /FAIL\s+E12/,
+    mutate: (dir) => fs.appendFileSync(
+      path.join(dir, '.agents', 'skills', 'router', 'SKILL.md'),
+      '\n' + 'prosa que no despacha nada\n'.repeat(200),
+    ),
+  },
+  {
     id: 'live-lint-id',
     what: 'dos casos de Nivel 2 con el mismo id',
     checker: 'eval-live-lint.js',

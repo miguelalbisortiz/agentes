@@ -34,6 +34,8 @@
  *            reachable only through a catalog
  *   metric   run a sibling CLI with `args` + --json and assert on `field`
  *   chain    each SDD command's "Siguiente" line names the next hop
+ *   router   the dispatch router stays within its byte budget and keeps every
+ *            frozen row of evals/cases/router-rows.json (no lost destinations)
  *   routed   every command in `dir` matching `glob` is named as /name in one
  *            of the `in` surfaces
  *
@@ -323,6 +325,26 @@ function kRouted(c) {
   return { ok: true, detail: targets.length + '/' + targets.length + ' en el router' }
 }
 
+/** El router es lo unico que se carga en CADA despacho y crecio a 28 KB sin
+ *  que nada lo mirara: el recorte se ve verde aunque borre una fila, porque el
+ *  archivo sigue siendo markdown valido y el destino se vuelve inalcanzable.
+ *  E12 delega en build-router-rows.js --check (presupuesto + filas congeladas +
+ *  skills sin fila) para que el mismo criterio no viva en dos lugares. */
+function kRouter(c) {
+  try {
+    const out = execFileSync(
+      process.execPath,
+      [path.join(ROOT, '.opencode', 'bin', 'build-router-rows.js'), '--check'],
+      { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    )
+    return { ok: true, detail: String(out).trim().replace(/^OK\s+/, '') }
+  } catch (e) {
+    const out = String((e.stdout || '') + (e.stderr || '')).trim().split(/\r?\n/)
+    const last = out[out.length - 1] || 'sin salida'
+    return { ok: false, detail: last.replace(/^FAIL\s+/, '').slice(0, 220) }
+  }
+}
+
 const KINDS = {
   files: kFiles,
   present: kPresent,
@@ -334,6 +356,7 @@ const KINDS = {
   metric: kMetric,
   chain: kChain,
   routed: kRouted,
+  router: kRouter,
 }
 
 // ---------------------------------------------------------------------------
@@ -351,6 +374,9 @@ function loadCases() {
     if (raw === null) { errors.push(n + ': ilegible'); continue }
     let data
     try { data = JSON.parse(raw) } catch (e) { errors.push(n + ': JSON invalido (' + e.message + ')'); continue }
+    // En la misma carpeta viven snapshots de datos (router-rows.json) que son
+    // evidencia de un gate, no casos: se saltan si no son array ni traen id.
+    if (!Array.isArray(data) && !data.id) continue
     const list = Array.isArray(data) ? data : [data]
     for (const c of list) {
       if (!c || !c.id || !c.kind) { errors.push(n + ': case sin id/kind'); continue }
