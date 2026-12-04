@@ -57,6 +57,9 @@ const FAKE_CLI = {
   hang: path.join(os.tmpdir(), 'opencode', 'battery-meta-fake-hang.js'),
 };
 
+// Marca del informe de una corrida entera: si un sondeo lo pisa, desaparece.
+const BIG_RUN = 'informe-de-suite-completa-no-se-toca';
+
 function writeFakeClis() {
   fs.mkdirSync(path.dirname(FAKE_CLI.limit), { recursive: true });
   fs.writeFileSync(FAKE_CLI.limit, [
@@ -325,6 +328,34 @@ const CASES = [
     ),
   },
   {
+    id: 'eval-live-abort-partial',
+    what: 'un aborto con --only que pisa el informe de la corrida entera',
+    checker: 'eval-live.js',
+    inverted: true,
+    controlArgs: ['--dry', '--stack', 'node'],
+    args: ['--only', 'L49'],
+    env: fakeEnv(FAKE_CLI.limit),
+    expectStatus: 3,
+    mutatedStatus: 3,
+    expect: /live-node-partial-aborted\.json/,
+    okMessage: 'aborto con --only: informe propio (3), el de la suite intacto',
+    // El informe de una corrida grande ya existe cuando llega el sondeo.
+    setup: (dir) => {
+      const p = path.join(dir, 'evals', 'results', 'live-node-aborted.json');
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, JSON.stringify({ marker: BIG_RUN }) + '\n');
+    },
+    verify: (dir) => {
+      const p = path.join(dir, 'evals', 'results', 'live-node-aborted.json');
+      return fs.readFileSync(p, 'utf8').includes(BIG_RUN) || 'el aborto con --only piso live-node-aborted.json';
+    },
+    mutate: (dir) => replaceOnce(
+      path.join(dir, '.opencode', 'bin', 'eval-live.js'),
+      /const suffix = aborted \? \(partial \? '-partial-aborted' : '-aborted'\) : partial \? '-partial' : '-latest';/,
+      "const suffix = aborted ? '-aborted' : partial ? '-partial' : '-latest';",
+    ),
+  },
+  {
     id: 'live-lint-stack',
     what: 'un stacks con un valor que el runner no conoce',
     checker: 'eval-live-lint.js',
@@ -370,6 +401,7 @@ function run() {
         // fallo de entorno) y el estado con el guard borrado (p. ej. 1).
         const wantIntact = c.expectStatus !== undefined ? c.expectStatus : 1;
         const wantMutated = c.mutatedStatus !== undefined ? c.mutatedStatus : 0;
+        if (c.setup) c.setup(dir);
         const guarded = runChecker(dir, c, undefined, c.env);
         if (guarded.status !== wantIntact) {
           bad('intacto sale ' + guarded.status + ' (se esperaba ' + wantIntact + '): ' + reason(guarded.out));
@@ -378,6 +410,11 @@ function run() {
         if (!c.expect.test(guarded.out)) {
           bad('sale ' + wantIntact + ' pero no nombra el motivo (' + c.expect.source + '): ' + reason(guarded.out));
           continue;
+        }
+        // El estado y la salida no ven un fichero pisado: lo comprueba verify.
+        if (c.verify) {
+          const v = c.verify(dir);
+          if (v !== true) { bad(String(v)); continue; }
         }
 
         c.mutate(dir);

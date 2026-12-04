@@ -161,7 +161,11 @@ siguientes no se ejecutan y no se cuenta ningún fallo que no midió al pack
 (`abortedAt.reason` dice `limit`, `timeout` o `no-events`). El parcial va a
 `evals/results/live-{stack}-aborted.json`, con `aborted: true` y `abortedAt`
 (caso, motivo, error y ms), y **no** pisa `live-{stack}-latest.json`: una
-corrida cortada no puede quedar como baseline. Un error que no es de entorno
+corrida cortada no puede quedar como baseline. Si el aborto ocurre en una
+corrida acotada (`--only`, `--group`, `--limit`), el informe va a
+`live-{stack}-partial-aborted.json`: un sondeo de un caso no puede borrar el
+informe de la suite entera, que es la unica evidencia de cuantos casos se
+midieron antes del corte. Un error que no es de entorno
 (p. ej. un 500 del proveedor) sigue siendo FAIL normal.
 
 Códigos de salida de `eval-live`: `0` todo PASS · `1` fallo del pack · `2` solo

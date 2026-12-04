@@ -506,7 +506,11 @@ function main() {
   // Nombre por stack: la corrida flutter no debe pisar el informe de la node.
   // Una corrida abortada escribe `-aborted`: si escribiera `-latest` pisaria la
   // baseline con un parcial y un dia se leeria como si el pack hubiera empeorado.
-  const suffix = aborted ? '-aborted' : partial ? '-partial' : '-latest';
+  // Un aborto con --only/--group/--limit es un parcial: si escribiera
+  // `-aborted` pisaria el informe de la suite entera, que es la unica evidencia
+  // de cuantos casos se midieron antes del corte. Paso con un sondeo de L51
+  // que borro el informe de 49 casos.
+  const suffix = aborted ? (partial ? '-partial-aborted' : '-aborted') : partial ? '-partial' : '-latest';
   const outFile = path.join(PACK, 'evals', 'results', 'live-' + STACK + suffix + '.json');
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   const report = {
