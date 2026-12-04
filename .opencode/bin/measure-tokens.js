@@ -23,6 +23,8 @@
  *   agent descriptions a harness may surface in the system prompt, nor the
  *   router loaded on every dispatch. Those are reported under `info` so the
  *   gap is measurable instead of assumed. savingsPct (read by E7) is untouched.
+ *   `info.router` cuenta SOLO el skill de despacho; `/route` y ROUTE.md van en
+ *   `info.router.onDemand` porque no se cargan al rutear.
  *
  * Usage:
  *   node .opencode/bin/measure-tokens.js
@@ -129,21 +131,28 @@ function measureCatalog(root) {
   }
 }
 
+/** El router de despacho es SOLO lo que se carga al rutear; el comando /route y
+ *  el manual ROUTE.md se abren a pedido y antes inflaban la metrica (AC-4 del
+ *  PRD router-token-diet pide exactamente un archivo en router.files). */
 function measureRouter(root) {
-  const candidates = [
-    path.join(root, ".agents", "skills", "router", "SKILL.md"),
+  const router = [path.join(root, ".agents", "skills", "router", "SKILL.md")]
+  const onDemand = [
     path.join(root, ".opencode", "commands", "route.md"),
     path.join(root, "manual", "ROUTE.md"),
   ]
-  const parts = []
-  let bytes = 0
-  for (const f of candidates) {
-    const b = fileBytes(f)
-    if (!b) continue
-    bytes += b
-    parts.push({ file: path.relative(root, f).replace(/\\/g, "/"), bytes: b })
+  const collect = (candidates) => {
+    const parts = []
+    let bytes = 0
+    for (const f of candidates) {
+      const b = fileBytes(f)
+      if (!b) continue
+      bytes += b
+      parts.push({ file: path.relative(root, f).replace(/\\/g, "/"), bytes: b })
+    }
+    return { bytes, tokens: estimateTokens(bytes), files: parts }
   }
-  return { bytes, tokens: estimateTokens(bytes), files: parts }
+  const r = collect(router)
+  return { ...r, onDemand: collect(onDemand) }
 }
 
 function loadCurrent(root) {

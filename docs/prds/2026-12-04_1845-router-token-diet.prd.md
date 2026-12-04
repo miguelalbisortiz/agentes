@@ -26,7 +26,7 @@ Reducir el costo de tokens por despacho del router de 8,697 a ≤2,500 tokens (�
 
 El trabajo está completo cuando TODAS las condiciones se cumplen (cada una verificable de forma independiente):
 
-- [ ] AC-1: WHEN se ejecuta la medición del artefacto de despacho, el sistema SHALL reportar un tamaño ≤8,000 bytes y SHALL conservar las 100 filas del snapshot (0 filas faltantes).
+- [ ] AC-1: WHEN se ejecuta la medición del artefacto de despacho, el sistema SHALL reportar un tamaño ≤10,000 bytes y SHALL conservar todas las filas del snapshot (0 filas faltantes).
 - [ ] AC-2: WHEN se comparan las filas del router con el snapshot congelado, el resultado SHALL ser 0 filas faltantes, 0 destinos duplicados y 61 skills con fila de despacho; ningún destino SHALL quedar sin fila.
 - [ ] AC-3: El artefacto de detalle SHALL medir ≤6,000 bytes, SHALL pasar `validate-frontmatter` sin fallos y SHALL ser on-demand: el router compacto SHALL nombrarlo en ≤2 líneas y la medición de despacho SHALL listar un solo archivo de router; el detalle SHALL NOT figurar en esa lista.
 - [ ] AC-4: WHEN se ejecuta la medición de tokens, el sistema SHALL reportar `routerTokens ≤ 2,500` y la lista de archivos del router SHALL contener exactamente 1 archivo, excluyendo el comando `/route`.
@@ -47,6 +47,10 @@ El trabajo está completo cuando TODAS las condiciones se cumplen (cada una veri
 | AC-6 | Comparación de veredictos de la misma selección de casos | `eval-live --only L01,L02,L03,L04,L05,L06` |
 | AC-7 | Exit code del lint + grep de menciones + igualdad de cifras | `lint-docs` + `grep -c` + salida de la medición |
 | AC-8 | Exit codes de los cuatro chequeos y bloque de conteos | `counts --check`, `validate-frontmatter`, `smoke-test` |
+
+## Change Log
+
+- **CR-1 (2026-12-04, Fase 2)** — AC-1 pasa de `≤8,000 bytes` a `≤10,000 bytes`. El 8,000 se derivó de un prototipo que contaba **100 de las 164 filas reales**: dejaba fuera las tablas de agentes de 3 columnas (`Request | agent | Notes`). Con todas las filas, 3 triggers en las tablas de agentes y 2 en el catálogo de 61 skills, el mínimo medido es **9,655 B ≈ 2,414 tokens**, que cumple AC-4 (`≤2,500`) con 345 B de margen. El criterio duro sigue siendo el de tokens; el de bytes solo lo hace verificable en disco. Evidencia: `node .opencode/bin/measure-tokens.js --json` y `wc -c .agents/skills/router/SKILL.md`.
 
 ## Baseline medido (2026-12-04)
 

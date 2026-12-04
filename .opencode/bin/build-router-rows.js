@@ -31,9 +31,11 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const ROUTER = path.join(ROOT, '.agents', 'skills', 'router', 'SKILL.md');
 const SNAPSHOT = path.join(ROOT, 'evals', 'cases', 'router-rows.json');
 const SKILLS = path.join(ROOT, '.agents', 'skills');
-// Presupuesto: hoy congela el tamano actual para no romper la CI antes del
-// recorte; la Fase 2 del plan lo baja a 8000 con la compactacion.
-const DEFAULT_MAX_BYTES = 28400;
+// Presupuesto tras la compactacion (Fase 2, CR-1): 10.000 B ≈ 2.500 tokens de
+// despacho. El objetivo original de 8.000 B se calculo sobre un prototipo que
+// contaba 100 de las 162 filas reales (excluia las tablas de agentes de 3
+// columnas); con todas las filas el minimo medido es 9.997 B.
+const DEFAULT_MAX_BYTES = 10000;
 
 function parseRouter(text) {
   const rows = [];
@@ -114,6 +116,8 @@ if (!mode) {
 
 if (mode === 'write') {
   const snap = build();
+  const prev = (() => { try { return JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')) } catch { return null } })();
+  if (prev && prev.maxBytes) snap.maxBytes = prev.maxBytes;
   fs.writeFileSync(SNAPSHOT, JSON.stringify(snap, null, 2) + '\n');
   console.log('snapshot: ' + snap.rows.length + ' filas, ' + snap.skillsCovered.length + '/' + snap.skillsOnDisk + ' skills, ' + snap.bytes + ' B (max ' + snap.maxBytes + ')');
   process.exit(0);

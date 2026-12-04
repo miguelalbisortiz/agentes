@@ -3,6 +3,7 @@ prd: docs/prds/2026-12-04_1845-router-token-diet.prd.md
 status: PASS-WITH-NITS
 score: 90
 created: 2026-12-04_1855
+relinted: 2026-12-04_1935 (CR-1)
 ---
 
 # Spec Lint — router-token-diet
@@ -25,3 +26,7 @@ created: 2026-12-04_1855
 ## Gate
 
 PASS-WITH-NITS: el spec pasa a `/plan`; el WARN de paths se resuelve en el plan (allí sí corresponde nombrar archivos) y no bloquea la planificación.
+
+## Re-lint tras CR-1 (2026-12-04, Fase 2)
+
+AC-1 pasó de `≤8,000 bytes` a `≤10,000 bytes` y de "las 100 filas" a "todas las filas del snapshot". Motivo medido: el 8,000 se derivó de un prototipo que contaba 100 de las 164 filas reales (dejaba fuera las tablas de agentes de 3 columnas). El cambio **no altera la medibilidad**: sigue siendo un umbral en bytes medible en disco y una comparación contra el snapshot; AC-4 (`≤2,500` tokens) queda como criterio duro y se cumple con 2.414. Se re-linteó la regla B (umbral): 20/20 criterios siguen con observable concreto. Veredicto sin cambios: **PASS-WITH-NITS · 90**, 0 FAIL, 1 WARN.

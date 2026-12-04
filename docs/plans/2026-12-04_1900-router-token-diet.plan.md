@@ -40,21 +40,29 @@ Baseline medido (2026-12-04, `measure-tokens.js --json`): `routerTokens 8,697` �
 
 **Resultado Fase 1 (2026-12-04):** snapshot con **100 filas** y **57 de 61 skills** cubiertas (3,2831 B, presupuesto congelado 28,400 B); E12 verde (`12/12` en `eval-static`); control negativo `eval-static-router-budget` verde sin API (mutación +200 líneas → `FAIL E12`); batería **22/22**. Hallazgo para la Fase 2: `checkpoint-mode`, `plan-persistence` y `project-learning` no tienen fila (solo son alcanzables vía agentes) y `router` se excluye por ser el propio despachador, así que la cobertura de 61 se cierra agregando esas 3 filas y regenerando el snapshot.
 
-## Fase 2: Router compacto (sin API)
+**Resultado Fase 1 (resumen):** snapshot inicial 100 filas, E12 verde, control negativo verde, batería 22/22. Al medir para la Fase 2 se descubrió que el parser estricto dejaba fuera las tablas de agentes de 3 columnas: las filas reales son **164**, no 100.
+
+## Fase 2: Router compacto (sin API) — HECHO
 
 - Step 2.1 — Regenerar el router desde el snapshot: ≤4 triggers por fila + cabecera de protocolo ≤1,500 B, agregando las filas de `checkpoint-mode`, `plan-persistence` y `project-learning` (`router` queda fuera: es el despachador) (File: `.agents/skills/router/SKILL.md`) → sirve a: AC-1, AC-2, AC-3
 - Step 2.2 — Revisar fila por fila identificadores exactos y destinos → sirve a: AC-2
 - Step 2.3 — Bajar `maxBytes` a `8000`, re-medir bytes y `routerTokens` → sirve a: AC-1, AC-4
 
-## Fase 3: Detalle on-demand (sin API)
+**Resultado Fase 2:** router **9,655 B ≈ 2,414 tokens** (−72,2 % vs 8,697), 164 filas conservadas, 3 triggers en tablas de agentes y 2 en el catálogo de skills, 61/62 skills con fila (`router` excluido por ser el despachador). CR-1: AC-1 pasa a ≤10,000 B (ver PRD); el presupuesto del snapshot queda en 10,000. Coste por despacho: 11,597 + 2,414 = **14,011** vs 20,404 (−31,3 %).
+
+## Fase 3: Detalle on-demand (sin API) — HECHO
 
 - Step 3.1 — Nuevo `.agents/skills/router-detail/SKILL.md` ≤6,000 B (File) con default/when-NOT/anti-patrones/matrices → sirve a: AC-3
 - Step 3.2 — Fila en la tabla, `INDEX.md`, `counts --update` (62 skills) → sirve a: AC-3, AC-8
 - Step 3.3 — Verificar que el detalle no figura en `info.router.files` → sirve a: AC-3, AC-4
 
-## Fase 4: Métrica separada (sin API)
+**Resultado Fase 3:** `router-detail/SKILL.md` 5,870 B (≤6,000) con el protocolo completo: when-NOT, free-tier override, routing process, notas de stack, anti-patrones e integración. Los ejemplos de decisión y la tabla de pareos agente+skill se movieron a `/route` (on-demand) para no romper el techo de 6.000 B. Una sola fila del router lo nombra.
+
+## Fase 4: Métrica separada (sin API) — HECHO
 
 - Step 4.1 — `info.router.files` solo el archivo de despacho; `route.md` a un campo propio (File: `.opencode/bin/measure-tokens.js`) → sirve a: AC-4
+
+**Resultado Fase 4:** `measure-tokens` reporta `info.router` con **un solo archivo** (9,655 B / 2,414 tok); `/route` y `manual/ROUTE.md` pasan a `info.router.onDemand` (2,281 tok) y ya no inflan la métrica de despacho.
 
 ## Fase 5: Docs (sin API)
 

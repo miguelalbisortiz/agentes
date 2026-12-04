@@ -21,7 +21,7 @@ Sobre el ecosistema de desarrollo de software con IA, este pack no aplica una pr
 
 - **90** agents (.opencode/agents)
 - **75** commands (.opencode/commands)
-- **61** skills (.agents/skills)
+- **62** skills (.agents/skills)
 - **25** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **2** active MCPs + **14** optional MCP(s)
@@ -381,12 +381,13 @@ SAVINGS     32%            suelo 30% PASS · meta 40% OPEN (faltan ~248 tokens)
 
 | Concepto | Coste | ¿Siempre? |
 |---|---:|---|
-| `AGENTS.md` + MCP + plugins | ~1 975 tok | ✅ sí (lo que mide el número de arriba) |
-| 59 descripciones de skills | ~3 878 tok | ✅ sí — se listan en cada paso |
-| 90 descripciones de agents | ~5 589 tok | ✅ sí |
-| **boot real** | **~11 442 tok** | |
+| `AGENTS.md` + MCP + plugins | ~2 064 tok | ✅ sí (lo que mide el número de arriba) |
+| 62 descripciones de skills | ~3 945 tok | ✅ sí — se listan en cada paso |
+| 90 descripciones de agents | ~5 588 tok | ✅ sí |
+| **boot real** | **~11 597 tok** | |
 | Cuerpos `SKILL.md` | — | ❌ bajo demanda |
-| Router (`router` + `route`) | ~7 689 tok | ❌ solo al dispatchar |
+| Router de despacho (`router`) | ~2 414 tok | ❌ solo al dispatchar |
+| `/route` + `manual/ROUTE.md` | ~2 281 tok | ❌ solo si se piden |
 
 No se pliega a `savingsPct` porque **la baseline no tiene su propio catálogo**: meterlo ahí falsearía el porcentaje que exige `E7`. Para ocultar un skill de la lista sin eliminarlo existe `opencode/autoinvoke: false` — se sigue pudiendo cargar por id.
 

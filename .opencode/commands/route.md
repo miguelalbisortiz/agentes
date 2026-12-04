@@ -172,3 +172,47 @@ Then ask the user to clarify or pick.
 - `/list-skills <keyword>` — for browsing skill catalog
 - `router` skill — for skill-only routing (use when the request clearly maps to one skill and you don't need an agent)
 - This command is the superset of all of them.
+
+---
+
+## Catálogo de ejemplos (heredado del router)
+
+# Decision Examples
+| User says | Route |
+|-----------|-------|
+| "build a React form with validation" | `frontend-patterns` (skill) + `backend-patterns` (validation flow) + agent: `planner` → `tdd-guide` → `react-reviewer` |
+| "add JWT auth to my Express API" | `backend-patterns` + `security-review` + agent: `prd-agent` → `planner` → `security-reviewer` |
+| "review this code" | `code-reviewer` (or stack-specific) + `coding-standards` (skill) + `error-handling` (skill) |
+| "fix build error in Go" | `go-build-resolver` (NOT general `build-error-resolver` first) — no skill needed |
+| "how do I use Prisma" | `documentation-lookup` (Prisma → Context7) |
+| "write tests for this function" | `tdd-workflow` + `tdd-guide` (agent) |
+| "plan a DB migration" | `task-decomposition` + `migration-planner` (agent) |
+| "fix this git conflict" | `git-workflow` + `merge-conflict` (command) |
+| "is this endpoint secure" | `security-review` + `api-design` + `security-reviewer` (agent) |
+| "agregar auth con JWT" | `prd-agent` → `planner` → `backend-patterns` + `security-review` → `tdd-guide` → `security-reviewer` |
+| "fix el bug en login" | `planner` (repro) → `tdd-guide` (failing test) → `build` → stack reviewer + `debugging-patterns` |
+| "como se hace X en React" | `frontend-patterns` + `docs-lookup` |
+| "triage my email" | `chief-of-staff` |
+| "open source this app" | `/opensource-pipeline` command (orchestrates `opensource-forker` → `opensource-sanitizer` → `opensource-packager`) |
+| "audit dependencies for CVEs" | `dependency-audit` + `security-reviewer` (agent) |
+| "check if my API matches the OpenAPI spec" | `api-contract-tester` + `api-design` |
+| "generate a diagram of the system" | `flow-visualizer` + `code-explorer` (agent) |
+| "show me the database ERD" | `db-schema-visualizer` |
+| "generate user manual" | `user-manual-generator` + `doc-updater` (agent) |
+| "check GDPR compliance" | `compliance-checker` + `security-reviewer` (agent) |
+| "validate performance budget" | `performance-budget` + `performance-optimizer` (agent) |
+
+# Agent + Skill Pairing (typical)
+Most agent invocations benefit from a paired skill:
+| Agent | Pair with skill |
+|-------|-----------------|
+| `{stack}-reviewer` | `coding-standards`, `error-handling` |
+| `security-reviewer` | `security-review`, `backend-patterns` |
+| `tdd-guide` | `tdd-workflow` |
+| `planner` | `intent-driven-development`, `task-decomposition` |
+| `prd-agent` | `intent-driven-development` |
+| `code-architect` | `frontend-patterns` or `backend-patterns` (whichever applies) |
+| `doc-updater` | (no skill needed) |
+| `refactor-cleaner` | `coding-standards` |
+| `docs-lookup` | (uses Context7 MCP) |
+| `debugging-patterns` / incident | `debugging-patterns`, `observability` |

@@ -299,10 +299,12 @@ const CASES = [
     what: 'un comando de build que el router no expone (E11)',
     checker: 'eval-static.js',
     expect: /FAIL\s+E11/,
+    // El router compacto lista los comandos de build en una sola fila; se
+    // borra UNO (go-build) para que el gate tenga que echar en falta ese nombre.
     mutate: (dir) => replaceOnce(
       path.join(dir, '.agents', 'skills', 'router', 'SKILL.md'),
-      /command `\/react-build` → `react-build-resolver`; también `\/go-build` y `\/rust-build`; el resto,/,
-      'command `/build-fix`; el resto,',
+      /`\/go-build` /,
+      '',
     ),
   },
   {
