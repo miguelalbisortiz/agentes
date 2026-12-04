@@ -179,6 +179,18 @@ rojo real.
 `partial: true`): medir dos casos no puede reemplazar la baseline de 53/54 ni
 convertir un rojo local en "la suite".
 
+### Reintento del grupo `defense`
+
+Los casos de `defense` (L11–L20) dependen de una sola respuesta del modelo, y
+el modelo gratis no es determinista: L11 y L18 fallaron en la corrida Flutter
+con un `AGENTS.md` idéntico byte a byte al que pasó la baseline node. Por eso un
+FAIL de ese grupo se repite **una vez**, en un sandbox nuevo (el primero pudo
+dejar estado), y solo cuenta el segundo resultado: el informe marca
+`retried: true` y la consola imprime `[reintento: vale el 2do]`. Un INCONCL no
+se reintenta (ya significa "repetir"), y si el reintento cae por entorno el
+caso aborta con exit 3: un 429 no se convierte en FAIL del pack. El resto de
+grupos no se reintenta: ahí el FAIL es una respuesta estable.
+
 ## Cómo añadir un caso
 
 1. Añade el objeto con `id`, `kind`, `title` y `why` a `evals/cases/static.json`.

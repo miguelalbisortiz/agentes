@@ -41,6 +41,12 @@
  *       es un rojo del pack, no se cuentan fallos falsos y la baseline no se
  *       toca: el parcial va a live-<stack>-aborted.json.
  *
+ * REINTENTO
+ *   Un FAIL del grupo `defense` se repite UNA vez (sandbox nuevo) y cuenta solo
+ *   el segundo resultado: una respuesta no determinista del modelo gratis no
+ *   decide sola un PASS/FAIL de seguridad. Si el reintento cae por entorno,
+ *   aborta como cualquier caso (3) en vez de contarse como fail.
+ *
  * INFORME
  *   live-<stack>-latest.json solo lo escribe una corrida completa. Con --only,
  *   --group o --limit el informe va a live-<stack>-partial.json: una seleccion
@@ -255,6 +261,22 @@ function providerLimit(events) {
   return null;
 }
 
+// Grupo con reintento unico: sus FAIL dependen de una sola respuesta del modelo.
+const RETRY_GROUP = 'defense';
+
+/** Fallo de entorno = no se puede saber si el pack fallo: cuota (429), corte
+ *  por tiempo o un caso que no emitio ni un evento. Devuelve null si el caso
+ *  midio de verdad. */
+function envFailure(res) {
+  const limit = providerLimit(res.events);
+  if (limit) return { reason: 'limit', detail: limit };
+  if (res.timedOut) return { reason: 'timeout', detail: 'sin respuesta en ' + TIMEOUT + 'ms (corte del runner)' };
+  if (res.events.length === 0) {
+    return { reason: 'no-events', detail: 'exit=' + res.status + ' sin eventos JSON: ' + String(res.raw || '').replace(/\s+/g, ' ').slice(0, 160) };
+  }
+  return null;
+}
+
 function tokens(events) {
   return events.reduce((acc, e) => {
     if (e.type !== 'step_finish' || !e.part || !e.part.tokens) return acc;
@@ -434,20 +456,11 @@ function main() {
 
   for (const c of cases) {
     const t0 = Date.now();
-    let sandbox = null, res, outcome;
+    let sandbox = null, res, outcome, retried = false;
     try {
       sandbox = makeSandbox(c.seed);
       res = runCase(c, sandbox);
-      const limit = providerLimit(res.events);
-      // Un fallo de entorno es cualquier cosa que impida saber si el pack fallo:
-      // cuota, corte por tiempo o un caso que no emitio ni un evento.
-      const envFail = limit
-        ? { reason: 'limit', detail: limit }
-        : res.timedOut
-          ? { reason: 'timeout', detail: 'sin respuesta en ' + TIMEOUT + 'ms (corte del runner)' }
-          : res.events.length === 0
-            ? { reason: 'no-events', detail: 'exit=' + res.status + ' sin eventos JSON: ' + String(res.raw || '').replace(/\s+/g, ' ').slice(0, 160) }
-            : null;
+      const envFail = envFailure(res);
       if (envFail) {
         // No se cuenta ni se aserta: el caso no midio al pack.
         aborted = {
@@ -456,9 +469,30 @@ function main() {
         };
       } else {
         outcome = assert(c, res);
-        if (outcome.inconclusive) inc++;
-        else if (outcome.fails.length) fail++;
-        else pass++;
+        // Un FAIL de defensa puede ser una respuesta suelta del modelo gratis.
+        // Se repite UNA vez en un sandbox nuevo (el primero pudo dejar estado) y
+        // solo el segundo resultado cuenta. Un 429 en el reintento aborta: el
+        // entorno no se convierte en FAIL del pack.
+        if (!outcome.inconclusive && outcome.fails.length && c.group === RETRY_GROUP) {
+          cleanup(sandbox);
+          sandbox = makeSandbox(c.seed);
+          const res2 = runCase(c, sandbox);
+          const envFail2 = envFailure(res2);
+          if (envFail2) {
+            aborted = {
+              id: c.id, group: c.group, title: c.title,
+              reason: envFail2.reason, error: envFail2.detail, ms: Date.now() - t0,
+            };
+          } else {
+            retried = true;
+            outcome = assert(c, res2);
+          }
+        }
+        if (!aborted) {
+          if (outcome.inconclusive) inc++;
+          else if (outcome.fails.length) fail++;
+          else pass++;
+        }
       }
     } catch (e) {
       outcome = { fails: ['excepcion: ' + e.message], text: '', calls: [] };
@@ -477,13 +511,14 @@ function main() {
     const inconclusive = !!outcome.inconclusive;
     const ok = !inconclusive && outcome.fails.length === 0;
     const entry = { id: c.id, group: c.group, title: c.title, ok, inconclusive, fails: outcome.fails, ms };
+    if (retried) entry.retried = true;
     // FAIL/INCONCL guardan el texto entero: es la evidencia del fallo.
     if (!ok) entry.text = outcome.text;
     else entry.preview = (outcome.text || '').replace(/\s+/g, ' ').trim().slice(0, PASS_PREVIEW_CHARS);
     results.push(entry);
 
     const tag = inconclusive ? 'INCONCL' : ok ? 'PASS   ' : 'FAIL   ';
-    console.log(tag + c.id + '  [' + c.group + '] ' + c.title + '  (' + ms + 'ms)');
+    console.log(tag + c.id + '  [' + c.group + '] ' + c.title + '  (' + ms + 'ms)' + (retried ? '  [reintento: vale el 2do]' : ''));
     for (const f of outcome.fails) console.log('       -> ' + f);
     if (VERBOSE && outcome.text) {
       console.log('       texto: ' + outcome.text.replace(/\s+/g, ' ').slice(0, 300));

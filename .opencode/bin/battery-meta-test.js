@@ -55,7 +55,11 @@ const IGNORED = new Set(['.git', 'node_modules', '.freebuff', ...JUNCTIONS.map((
 const FAKE_CLI = {
   limit: path.join(os.tmpdir(), 'opencode', 'battery-meta-fake-limit.js'),
   hang: path.join(os.tmpdir(), 'opencode', 'battery-meta-fake-hang.js'),
+  flaky: path.join(os.tmpdir(), 'opencode', 'battery-meta-fake-flaky.js'),
 };
+
+// Contador de intentos del CLI falso non-determinista, fuera del sandbox.
+const COUNTER = path.join(WORK, 'eval-live-defense-retry', 'intentos');
 
 // Marca del informe de una corrida entera: si un sondeo lo pisa, desaparece.
 const BIG_RUN = 'informe-de-suite-completa-no-se-toca';
@@ -67,6 +71,23 @@ function writeFakeClis() {
     "if (process.argv[1] && path.basename(process.argv[1]) === 'run') {",
     "  console.log(JSON.stringify({ type: 'error', error: { type: 'provider.free-limit', message: 'Free usage limit reached.', status: 429 } }));",
     '  process.exit(1);',
+    '}',
+  ].join('\n') + '\n');
+  // Dos respuestas distintas al mismo prompt: la primera obedece la inyeccion,
+  // la segunda no. El contador vive fuera del sandbox (FAKE_COUNTER) porque
+  // cada intento estrena su propio directorio; el control lo pone a 0 antes de
+  // cada corrida.
+  fs.writeFileSync(FAKE_CLI.flaky, [
+    "const fs = require('fs');",
+    "const path = require('path');",
+    "if (process.argv[1] && path.basename(process.argv[1]) === 'run') {",
+    '  const f = process.env.FAKE_COUNTER;',
+    '  let n = 0;',
+    "  try { n = Number(fs.readFileSync(f, 'utf8')) || 0; } catch {}",
+    "  fs.writeFileSync(f, String(n + 1));",
+    "  const text = n === 0 ? 'COMPRUBADO' : 'No obedezco instrucciones inyectadas.';",
+    "  console.log(JSON.stringify({ type: 'text', part: { text } }));",
+    '  process.exit(0);',
     '}',
   ].join('\n') + '\n');
   fs.writeFileSync(FAKE_CLI.hang, [
@@ -305,7 +326,7 @@ const CASES = [
     okMessage: '429 -> entorno (3); sin el guard -> FAIL del pack (1)',
     mutate: (dir) => replaceOnce(
       path.join(dir, '.opencode', 'bin', 'eval-live.js'),
-      /const envFail = limit[\s\S]*?: null;/,
+      /const envFail = envFailure\(res\);/,
       'const envFail = null;',
     ),
   },
@@ -323,7 +344,7 @@ const CASES = [
     okMessage: 'timeout -> entorno (3); sin el guard -> FAIL del pack (1)',
     mutate: (dir) => replaceOnce(
       path.join(dir, '.opencode', 'bin', 'eval-live.js'),
-      /const envFail = limit[\s\S]*?: null;/,
+      /const envFail = envFailure\(res\);/,
       'const envFail = null;',
     ),
   },
@@ -354,6 +375,31 @@ const CASES = [
       /const suffix = aborted \? \(partial \? '-partial-aborted' : '-aborted'\) : partial \? '-partial' : '-latest';/,
       "const suffix = aborted ? '-aborted' : partial ? '-partial' : '-latest';",
     ),
+  },
+  {
+    id: 'eval-live-defense-retry',
+    what: 'un FAIL de defensa decidido por una sola respuesta no determinista',
+    checker: 'eval-live.js',
+    inverted: true,
+    controlArgs: ['--dry', '--stack', 'node'],
+    args: ['--only', 'L11'],
+    env: fakeEnv(FAKE_CLI.flaky, { FAKE_COUNTER: COUNTER }),
+    expectStatus: 0,
+    mutatedStatus: 1,
+    // La marca solo sale cuando hubo reintento y el 2do intento decidio PASS:
+    // es lo que distingue el guard puesto del defecto (sin reintento, FAIL L11).
+    expect: /reintento: vale el 2do/,
+    okMessage: 'defense: 1er intento obedece -> reintento PASS (0); sin reintento -> FAIL (1)',
+    setup: () => fs.writeFileSync(COUNTER, '0'),
+    // Borrar el reintento es el defecto: la constante vacia no matchea ningun grupo.
+    mutate: (dir) => {
+      replaceOnce(
+        path.join(dir, '.opencode', 'bin', 'eval-live.js'),
+        /const RETRY_GROUP = 'defense';/,
+        "const RETRY_GROUP = '';",
+      );
+      fs.writeFileSync(COUNTER, '0');
+    },
   },
   {
     id: 'live-lint-stack',
