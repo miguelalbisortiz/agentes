@@ -4,7 +4,7 @@
 > "Armá el PRD del adelgazamiento del router con medición de tokens antes y después."
 
 ## Status
-DRAFT — awaiting `/threat-model` (n/a: no toca auth ni datos de usuario) y `/spec-lint` → `/plan`
+APPROVED (2026-12-04) — `/threat-model` n/a (no toca auth ni datos de usuario) · `/spec-lint` PASS-WITH-NITS 90 · `/plan` APPROVED · Fases 1–5 hechas, **Fase 6 bloqueada por cuota (429)**.
 
 ## Context
 
@@ -26,13 +26,13 @@ Reducir el costo de tokens por despacho del router de 8,697 a ≤2,500 tokens (�
 
 El trabajo está completo cuando TODAS las condiciones se cumplen (cada una verificable de forma independiente):
 
-- [ ] AC-1: WHEN se ejecuta la medición del artefacto de despacho, el sistema SHALL reportar un tamaño ≤10,000 bytes y SHALL conservar todas las filas del snapshot (0 filas faltantes).
-- [ ] AC-2: WHEN se comparan las filas del router con el snapshot congelado, el resultado SHALL ser 0 filas faltantes, 0 destinos duplicados y 61 skills con fila de despacho; ningún destino SHALL quedar sin fila.
-- [ ] AC-3: El artefacto de detalle SHALL medir ≤6,000 bytes, SHALL pasar `validate-frontmatter` sin fallos y SHALL ser on-demand: el router compacto SHALL nombrarlo en ≤2 líneas y la medición de despacho SHALL listar un solo archivo de router; el detalle SHALL NOT figurar en esa lista.
-- [ ] AC-4: WHEN se ejecuta la medición de tokens, el sistema SHALL reportar `routerTokens ≤ 2,500` y la lista de archivos del router SHALL contener exactamente 1 archivo, excluyendo el comando `/route`.
-- [ ] AC-5: WHEN se añaden 200 líneas de prosa al router, el control negativo SHALL fallar con exit 1 y con 0 llamadas a API; sin la mutación SHALL salir exit 0.
-- [~] AC-6: WHEN se ejecutan los 6 casos de routing con el mismo modelo antes y después, los veredictos SHALL coincidir 6/6. IF un caso baja, el recorte de triggers de esa fila SHALL revertirse. **PENDIENTE — bloqueada por cuota 429.** Evidencia estática disponible: router 9.655 B / 2.414 tok (antes 28.321 B / 8.697 tok), 164 filas conservadas, `info.router.files` = 1, `router-detail` 5.870 B, smoke + batería + eval-static en verde. Cierre real pendiente de cuota.
-- [ ] AC-7: WHEN se ejecuta el lint de documentación, SHALL reportar 0 hallazgos (R1–R7); los 3 documentos de referencia SHALL nombrar el artefacto de detalle al menos una vez cada uno, y cada cifra de ahorro publicada SHALL coincidir exactamente con la reportada por la medición final.
+- [x] AC-1: WHEN se ejecuta la medición del artefacto de despacho, el sistema SHALL reportar un tamaño ≤10,000 bytes y SHALL conservar todas las filas del snapshot (0 filas faltantes). **CUMPLIDO** — 9,655 B; 164/164 filas (E12).
+- [x] AC-2: WHEN se comparan las filas del router con el snapshot congelado, el resultado SHALL ser 0 filas faltantes, 0 destinos duplicados y 61 skills con fila de despacho; ningún destino SHALL quedar sin fila. **CUMPLIDO** — `build-router-rows --check` + E12: 0 faltantes, 0 duplicados, 61/62 (`router` excluido por ser el despachador).
+- [x] AC-3: El artefacto de detalle SHALL medir ≤6,000 bytes, SHALL pasar `validate-frontmatter` sin fallos y SHALL ser on-demand: el router compacto SHALL nombrarlo en ≤2 líneas y la medición de despacho SHALL listar un solo archivo de router; el detalle SHALL NOT figurar en esa lista. **CUMPLIDO** — 5,870 B (E13); `info.router.files` = 1 archivo.
+- [x] AC-4: WHEN se ejecuta la medición de tokens, el sistema SHALL reportar `routerTokens ≤ 2,500` y la lista de archivos del router SHALL contener exactamente 1 archivo, excluyendo el comando `/route`. **CUMPLIDO** — `routerTokens` 2,414; `/route` movido a `info.router.onDemand`.
+- [x] AC-5: WHEN se añaden 200 líneas de prosa al router, el control negativo SHALL fallar con exit 1 y con 0 llamadas a API; sin la mutación SHALL salir exit 0. **CUMPLIDO** — `battery-meta-test` (control E12), mutación → FAIL, sin API.
+- [~] AC-6: WHEN se ejecutan los 6 casos de routing con el mismo modelo antes y después, los veredictos SHALL coincidir 6/6. IF un caso baja, el recorte de triggers de esa fila SHALL revertirse. **PENDIENTE — bloqueada por cuota 429.** Baseline "antes" disponible: `evals/results/live-node-latest.json` (2026-12-02, `mimo-v2.6-flash-free`, L01–L06 6/6 PASS). Falta la corrida "después".
+- [x] AC-7: WHEN se ejecuta el lint de documentación, SHALL reportar 0 hallazgos (R1–R7); los 3 documentos de referencia SHALL nombrar el artefacto de detalle al menos una vez cada uno, y cada cifra de ahorro publicada SHALL coincidir exactamente con la reportada por la medición final. **CUMPLIDO** — `lint-docs` R1–R7 = 0 (285 md); `router-detail` en README, `pack-reference` y `evals/README`; cifras = medición.
 - [x] AC-8: El sistema SHALL mantener `counts --check` en exit 0, `validate-frontmatter` con 0 fallos, `smoke-test` en PASS y los conteos 61 skills / 90 agents / 75 commands sin cambios. **CUMPLIDO** — verificado en CI run 47414314828 (ambos jobs success) y run posterior.
 
 ### Evidencia por AC

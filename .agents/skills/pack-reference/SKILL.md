@@ -43,6 +43,14 @@ Starter pack portable de opencode. El "producto" son los agentes, los slash comm
     └── prds/  plans/  reports/  audits/  sessions/  state/  instincts/
 ```
 
+## Router de despacho (2 artefactos)
+
+- `.agents/skills/router/SKILL.md` — tabla de despacho compacta (triggers -> destino). Es lo unico que se carga en cada despacho; presupuesto congelado en `evals/cases/router-rows.json` y vigilado por E12 (<=10,000 B, 164 filas, 61/62 skills con fila). Hoy 9,655 B (~2,414 tok).
+- `.agents/skills/router-detail/SKILL.md` — protocolo completo on-demand (when-NOT, free-tier override, notas de stack, anti-patrones); <=6,000 B vigilado por E13. Se carga solo cuando la tabla empata.
+- `/route` (comando) — ejemplos de decision y pareos agente+skill; on-demand, nunca entra en el despacho.
+
+`measure-tokens` separa `info.router` (solo el archivo de despacho) de `info.router.onDemand` (`/route` + `manual/ROUTE.md`).
+
 ## Convenciones obligatorias
 
 1. **Nombres de carpetas en PLURAL** (`.opencode/agents/`, `.opencode/commands/`, `.agents/skills/`). Standard oficial.

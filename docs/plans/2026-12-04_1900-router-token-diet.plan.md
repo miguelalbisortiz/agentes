@@ -64,27 +64,33 @@ Baseline medido (2026-12-04, `measure-tokens.js --json`): `routerTokens 8,697` �
 
 **Resultado Fase 4:** `measure-tokens` reporta `info.router` con **un solo archivo** (9,655 B / 2,414 tok); `/route` y `manual/ROUTE.md` pasan a `info.router.onDemand` (2,281 tok) y ya no inflan la métrica de despacho.
 
-## Fase 5: Docs (sin API)
+## Fase 5: Docs (sin API) — HECHO
 
 - Step 5.1 — `README.md`, `pack-reference`, `evals/README.md`, `CHANGELOG.md` con las cifras finales medidas → sirve a: AC-7
 
+**Resultado Fase 5:** README (`router-detail` ×2, 13/13 y 23/23), `evals/README.md` (E12/E13), `CHANGELOG.md` y `pack-reference` (sección «Router de despacho») nombran el detalle y las cifras medidas (9.655 B / 2.414 tok / 14.011 tok de coste por despacho). `lint-docs` R1–R7 = 0.
+
 ## Fase 6: Validación y cierre (API + estáticos) — PENDIENTE POR CUOTA
 
-- Step 6.1 — L01–L06 después, comparar 6/6 contra Fase 1 → sirve a: AC-6
+- Step 6.1 — L01–L06 después, comparar contra Fase 1 con `eval-live --compare` (exit 0) → sirve a: AC-6
 - Step 6.2 — Si un caso baja: revertir triggers de esa fila, re-medir, registrar → sirve a: AC-6
 - Step 6.3 — `counts --check`, `validate-frontmatter`, `smoke-test`, `lint-docs`, `eval-static`, `battery-meta-test` → sirve a: AC-8
 - Step 6.4 — `/verify` y report en `docs/reports/` → sirve a: AC-8
 
 **Estado (2026-12-04):** bloqueada por `provider.free-limit` (429). Se cierra lo estático en verde y la validación de routing (L01–L06 antes/después) queda pendiente sin declarar el ahorro verificado por comportamiento.
 
+**Baseline "antes" ya existe y está protegida:** `evals/results/baselines/node__opencode__mimo-v2.6-flash-free.json` — 2026-12-02, `opencode/mimo-v2.6-flash-free`, 53/53 PASS, L01–L06 6/6 PASS. Importada con `eval-live --save-baseline` (0 API), así que una corrida nueva ya no la pisa. Su `ranAt` es **anterior** al commit del recorte (`5a2e2a4`, 2026-12-04 16:01), así que es un «antes» real. La corrida "después" debe usar el mismo modelo y se compara con `eval-live --compare` (exit 0 = sin regresiones; exit 4 = no comparable).
+
+**Segundo «antes» (plan B):** `baselines/node__opencode__deepseek-v4.1-flash-free.json` — 2026-12-05, 6 casos, 6/6 PASS, medido sobre el pack de `934000d` (worktree, router viejo de 28.321 B sin `router-detail`). Solo falta el «después» con el mismo modelo (6 llamadas; su cupo es de ~7 por ventana).
+
 **Evidencia estática disponible (Fases 1–5):**
 - Router de despacho: 9.655 B ≈ 2.414 tok (antes 28.321 B / 8.697 tok; −72,2 %), 164 filas conservadas, 61/62 skills con fila.
 - `info.router.files` = 1 archivo (AC-3): `.agents/skills/router/SKILL.md`.
 - `router-detail`: 5.870 B (≤6.000).
-- Chequeos: `counts --check` exit 0, `validate-frontmatter` 0 fallos, `smoke-test` PASS, `lint-docs` 0, `eval-static` 12/12, `battery-meta-test` 22/22.
+- Chequeos: `counts --check` exit 0, `validate-frontmatter` 0 fallos, `smoke-test` PASS, `lint-docs` 0, `eval-static` 13/13, `battery-meta-test` 26/26.
 - Coste por despacho: 20.404 → 14.011 tok (−31,3 %).
 
-Para cerrar Fase 6 cuando haya cuota: correr `eval-live --only L01,L02,L03,L04,L05,L06` antes y después con el mismo modelo, comparar 6/6; si un caso baja, revertir los triggers de esa fila, re-medir y registrar.
+Para cerrar Fase 6 cuando haya cuota: `eval-live --only L01,L02,L03,L04,L05,L06` con `mimo-v2.6-flash-free` (6 llamadas, sin sonda) y `eval-live --compare` → 0. Si un caso baja, revertir los triggers de esa fila, re-medir y registrar. Si `mimo` no vuelve, usar el plan B de `deepseek` (6 llamadas, baseline ya guardada).
 
 ## Dependencies
 

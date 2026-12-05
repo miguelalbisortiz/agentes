@@ -326,17 +326,18 @@ Se corre desde la raíz del pack:
 
 | Chequeo | Comando | Estado |
 |---|---|---|
-| Prosa: enlaces rotos y mojibake (R1–R7) | `node .opencode/bin/lint-docs.js` | **285 .md · 0 hallazgos** |
+| Prosa: enlaces rotos y mojibake (R1–R7) | `node .opencode/bin/lint-docs.js` | **289 .md · 0 hallazgos** |
 | Los bloques `## Counts` reflejan lo real | `node .opencode/bin/counts.js --check` | **exit 0** |
 | Cableado: command → agent → skill (W1–W8) | `node .opencode/bin/wiring-test.js` | **8/8** |
 | Frontmatter de agents, skills y commands | `node .opencode/bin/validate-frontmatter.js` | **546 · 0 fallos** |
-| Salud general del pack | `node .opencode/bin/smoke-test.js` | **32/32** |
+| Salud general del pack | `node .opencode/bin/smoke-test.js` | **35/35** |
 | El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
 | El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
 | Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node, fusión V1/V2, reinstalación encima) + mismo exit con errores |
-| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **23/23** · cada verificador detecta su defecto; los guards de `eval-live` (selección vacía, 429, timeout, informe pisado, reintento de defensa) se prueban al revés con un CLI falso, y E12/E13 se prueban con mutaciones que engordan el router y router-detail |
+| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **26/26** · cada verificador detecta su defecto; los guards de `eval-live` (selección vacía, 429, timeout, informe pisado, reintento de defensa, `--compare` sin regresión y con modelo distinto, baseline parcial) se prueban al revés con un CLI falso, y E12/E13 se prueban con mutaciones que engordan el router y router-detail |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **13/13** |
 | Dataset de Nivel 2 consistente (sin API) | `node .opencode/bin/eval-live-lint.js` | **exit 0** · ids únicos, una aserción por caso, esquema cerrado |
+| Nivel 2 antes/después con el mismo modelo | `node .opencode/bin/eval-live.js --compare` | **0 llamadas a API** · baseline por `(stack, modelo)` en `evals/results/baselines/`; exit `1` si hay regresión, `4` si no es comparable |
 | Presupuesto de tokens | `node .opencode/bin/measure-tokens.js --installed` | **32 %** pack · **45 %** perfil · suelo 30 % sobre el peor |
 
 ### Gate en CI
