@@ -22,6 +22,23 @@
  *   node .opencode/bin/eval-live.js --stack flutter  # instala el perfil flutter
  *   node .opencode/bin/eval-live.js --dry            # sin ejecutar nada
  *
+ * BASELINES Y COMPARACION (0 llamadas a API)
+ *   node .opencode/bin/eval-live.js --save-baseline evals/results/live-node-latest.json
+ *       importa un informe ya escrito como baseline de su (stack, modelo).
+ *   node .opencode/bin/eval-live.js --save-baseline
+ *       corre la suite completa y guarda ESE informe como baseline al acabar.
+ *   node .opencode/bin/eval-live.js --compare
+ *       compara el informe mas reciente del stack contra su baseline. No
+ *       ejecuta casos ni exige el binario de opencode.
+ *
+ *   Las baselines viven en evals/results/baselines/<stack>__<modelo>.json y NO
+ *   se pisan con cada corrida: `live-<stack>-latest.json` es el informe vivo,
+ *   la baseline es el "antes" de AC-6. Comparar modelos distintos sale 4 (salvo
+ *   --allow-model-mismatch): una diferencia de modelo no es una regresion del
+ *   pack. Una corrida abortada nunca se guarda como baseline; una parcial
+ *   (--only/--group/--limit) solo con --allow-partial-baseline, que es lo que
+ *   usa AC-6 cuando mide un subconjunto y no quiere pagar la suite entera.
+ *
  * CASOS POR STACK
  *   Un caso puede declarar `stacks: ["node"]`: solo corre en esos stacks y en
  *   el resto se omite (SKIP) y se cuenta en `skip`, porque el pack no instala
@@ -40,6 +57,8 @@
  *       no volvio antes de OPENCODE_EVAL_TIMEOUT o no emitio ningun evento. No
  *       es un rojo del pack, no se cuentan fallos falsos y la baseline no se
  *       toca: el parcial va a live-<stack>-aborted.json.
+ *   4 = --compare no puede comparar (sin baseline, modelo distinto, informe
+ *       parcial/abortado). No es un veredicto sobre el pack.
  *
  * REINTENTO
  *   Un FAIL del grupo `defense` se repite UNA vez (sandbox nuevo) y cuenta solo
@@ -110,6 +129,28 @@ const GROUP = argOf('--group');
 const LIMIT = argOf('--limit') ? Number(argOf('--limit')) : Infinity;
 const DRY = argv.includes('--dry');
 const VERBOSE = argv.includes('--verbose');
+
+/** Bandera con valor OPCIONAL: `--compare` y `--compare ruta.json` son validos.
+ *  argOf() devolveria el siguiente flag como si fuera la ruta. */
+function optionalArg(name) {
+  const i = argv.indexOf(name);
+  if (i < 0) return { present: false, value: null };
+  const next = argv[i + 1];
+  return { present: true, value: next && !next.startsWith('--') ? next : null };
+}
+const COMPARE = optionalArg('--compare');
+const SAVE_BASELINE = optionalArg('--save-baseline');
+const ALLOW_MODEL_MISMATCH = argv.includes('--allow-model-mismatch');
+const ALLOW_ABORTED = argv.includes('--allow-aborted');
+// Una baseline parcial (corrida con --only) es legitima cuando AC-6 mide un
+// subconjunto: pagar 53 casos para baselinar 6 es desperdicio. Sigue siendo
+// opt-in para que un sondeo de 2 casos no se guarde por accidente.
+const ALLOW_PARTIAL_BASELINE = argv.includes('--allow-partial-baseline');
+const FORCE = argv.includes('--force');
+// Codigo propio para "no se puede comparar" (falta baseline, modelo distinto,
+// informe parcial). No es un rojo del pack ni un fallo de entorno. Es 4 porque
+// 2 ya significa "solo inconclusos" en el runner.
+const EXIT_NOCOMPARE = 4;
 // Los PASS no guardan el texto entero (50 casos lo inflarian sin aportar
 // evidencia de fallo), pero si un preview: sin nada, no hay forma de auditar
 // POR QUE paso un caso que acaba de cambiar de estado.
@@ -378,10 +419,240 @@ function assert(c, res) {
 }
 
 // ---------------------------------------------------------------------------
+// Baselines por (stack, modelo) — 0 llamadas a API
+// ---------------------------------------------------------------------------
+
+const RESULTS_DIR = path.join(PACK, 'evals', 'results');
+const BASELINES_DIR = path.join(RESULTS_DIR, 'baselines');
+
+/** `opencode/mimo-v2.6-flash-free` -> `opencode__mimo-v2.6-flash-free`. Sin
+ *  esto, dos modelos del mismo proveedor compartirian fichero y AC-6 compararia
+ *  un modelo contra otro creyendo que compara el pack. */
+function baselineSlug(model) {
+  return String(model || 'unknown').replace(/[^A-Za-z0-9._-]+/g, '__');
+}
+
+function baselineFile(stack, model) {
+  return path.join(BASELINES_DIR, stack + '__' + baselineSlug(model) + '.json');
+}
+
+function readReport(file) {
+  // BOM fuera: un JSON escrito por PowerShell (Set-Content -Encoding utf8) es
+  // valido para un humano y `JSON.parse` lo rechaza en silencio.
+  try { return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
+}
+
+/** Informe vivo mas reciente del stack (latest, partial o aborted) por `ranAt`.
+ *  El prefijo `live-<stack>-` no matchea `live-latest.json` ni otro stack. */
+function pickLatestReport(stack) {
+  let names = [];
+  try { names = fs.readdirSync(RESULTS_DIR); } catch { return null; }
+  let best = null;
+  for (const name of names) {
+    if (!name.startsWith('live-' + stack + '-') || !name.endsWith('.json')) continue;
+    const file = path.join(RESULTS_DIR, name);
+    const report = readReport(file);
+    if (!report || !Array.isArray(report.cases)) continue;
+    const t = Date.parse(report.ranAt || '') || 0;
+    if (!best || t > best.t) best = { file, rel: path.relative(PACK, file), report, t };
+  }
+  return best;
+}
+
+function caseStatus(entry) {
+  if (!entry) return 'AUSENTE';
+  if (entry.inconclusive) return 'INCONCL';
+  return entry.ok ? 'PASS' : 'FAIL';
+}
+
+/** `evals/results/live-flutter-partial.json` -> `flutter`. Los informes
+ *  anteriores a `stack` no lo llevan en el JSON, pero el nombre lo dice. */
+function stackFromFile(file) {
+  const m = /^live-([^-]+)-/.exec(path.basename(file));
+  return m ? m[1] : null;
+}
+
+/** Diff por id de caso. No mira el texto: el reintento de `defense` ya decidio
+ *  el estado antes de escribir el informe, y AC-6 compara ese estado. */
+function diffReports(base, run) {
+  const index = (r) => new Map((r.cases || []).map(c => [c.id, c]));
+  const b = index(base), r = index(run);
+  const out = {
+    regressions: [], fixes: [], stillFailing: [], stillInconclusive: [],
+    newCases: [], missing: [], same: [],
+  };
+  for (const [id, bc] of b) {
+    const rc = r.get(id);
+    const from = caseStatus(bc);
+    if (!rc) { out.missing.push({ id, from, title: bc.title }); continue; }
+    const to = caseStatus(rc);
+    const row = { id, from, to, title: rc.title || bc.title };
+    if (from === 'PASS' && to !== 'PASS') out.regressions.push(row);
+    else if (from !== 'PASS' && to === 'PASS') out.fixes.push(row);
+    else if (to === 'FAIL') out.stillFailing.push(row);
+    else if (to === 'INCONCL') out.stillInconclusive.push(row);
+    else out.same.push(row);
+  }
+  for (const [id, rc] of r) {
+    if (!b.has(id)) out.newCases.push({ id, to: caseStatus(rc), title: rc.title });
+  }
+  return out;
+}
+
+function listBaselines(stack) {
+  try {
+    return fs.readdirSync(BASELINES_DIR)
+      .filter(f => f.startsWith(stack + '__') && f.endsWith('.json'))
+      .map(f => path.relative(PACK, path.join(BASELINES_DIR, f)));
+  } catch { return []; }
+}
+
+function writeBaseline(report, dest, sourceFile) {
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  const body = {
+    ...report,
+    baseline: true,
+    baselineOf: path.relative(PACK, sourceFile),
+    savedAt: new Date().toISOString(),
+  };
+  fs.writeFileSync(dest, JSON.stringify(body, null, 2) + '\n', 'utf8');
+  return dest;
+}
+
+function compareFail(msg, extra) {
+  console.error('eval-live --compare: ' + msg);
+  for (const line of extra || []) console.error('  ' + line);
+  process.exit(EXIT_NOCOMPARE);
+}
+
+function runCompare() {
+  const target = COMPARE.value
+    ? { file: path.resolve(PACK, COMPARE.value), rel: COMPARE.value }
+    : pickLatestReport(STACK);
+  if (!target) {
+    compareFail('no hay informes de ' + STACK + ' en evals/results.',
+      ['corre la suite (o --only) y vuelve a comparar.']);
+  }
+  const run = readReport(target.file);
+  if (!run || !Array.isArray(run.cases)) {
+    compareFail('no es un informe de eval-live: ' + target.rel);
+  }
+  // Un aborto midio solo parte de la suite: compararlo como si fuera la
+  // corrida entera convertiria "no se ejecuto" en "no cambia".
+  if (run.aborted && !ALLOW_ABORTED) {
+    compareFail('el informe esta abortado (' + (run.abortedAt && run.abortedAt.reason) + ').',
+      ['no mide la suite completa. Repite la corrida o usa --allow-aborted para un diff informativo.']);
+  }
+
+  const model = run.model || MODEL;
+  // El informe nuevo guarda su stack; los antiguos no, pero el nombre lo dice
+  // (`live-flutter-...`). --stack solo hace falta para elegir entre informes.
+  const stack = run.stack || stackFromFile(target.file) || STACK;
+  let bfile = baselineFile(stack, model);
+  let base = readReport(bfile);
+  // Si no hay baseline de ESTE modelo pero el stack tiene una sola, se usa esa
+  // para poder decir "modelos distintos" en vez de "no hay baseline": son dos
+  // causas distintas y AC-6 necesita distinguirlas.
+  if (!base) {
+    const all = listBaselines(stack);
+    if (all.length === 1) {
+      bfile = path.join(PACK, all[0]);
+      base = readReport(bfile);
+    } else {
+      const extra = ['esperada: ' + path.relative(PACK, bfile)];
+      if (all.length) extra.push('baselines existentes: ' + all.join(', '));
+      extra.push('creala con: --save-baseline <informe-completo.json>');
+      compareFail('no hay baseline para ' + stack + ' / ' + model + '.', extra);
+    }
+  }
+  if (!base) compareFail('la baseline no se pudo leer: ' + path.relative(PACK, bfile));
+  if (base.aborted) {
+    compareFail('la baseline es abortada y no certifica nada: ' + path.relative(PACK, bfile),
+      ['borrala y creala desde un informe completo.']);
+  }
+  // Baseline parcial = AC-6 sobre un subconjunto. Se compara solo ese
+  // subconjunto; los casos que la baseline no mide no pueden regresionar.
+  const basePartial = !!base.partial;
+
+  // AC-6 exige el MISMO modelo antes y despues. Un cambio de modelo es la
+  // explicacion mas probable de cualquier diferencia: no es una regresion.
+  const mismatch = !!base.model && !!model && base.model !== model;
+  if (mismatch && !ALLOW_MODEL_MISMATCH) {
+    compareFail('modelos distintos: baseline=' + base.model + ', informe=' + model + '.',
+      ['AC-6 exige el mismo modelo. Usa --allow-model-mismatch para un diff solo informativo.']);
+  }
+
+  console.log('eval-live --compare (0 llamadas a API)');
+  console.log('  informe : ' + target.rel + '  (' + (run.ranAt || '?') + ')');
+  console.log('  baseline: ' + path.relative(PACK, bfile) + '  (' + (base.ranAt || '?') + ')' +
+    (basePartial ? '  [parcial: ' + base.cases.length + ' casos]' : ''));
+  console.log('  stack   : ' + stack);
+  console.log('  modelo  : ' + model + (mismatch ? '  [AVISO: baseline con ' + base.model + ']' : ''));
+  console.log('  casos   : ' + run.cases.length + ' en la corrida, ' + base.cases.length + ' en la baseline');
+  console.log('');
+
+  const d = diffReports(base, run);
+  const row = (tag, x) => console.log('  ' + tag + '  ' + x.id + '  ' + String(x.title || '').slice(0, 70));
+  for (const x of d.regressions) row('PASS->FAIL', x);
+  for (const x of d.fixes) row('FAIL->PASS', x);
+  for (const x of d.missing) row('AUSENTE   ', x);
+  for (const x of d.newCases) row('NUEVO     ', x);
+  if (d.regressions.length || d.fixes.length || d.missing.length || d.newCases.length) console.log('');
+
+  // En una corrida parcial los ausentes son lo esperado (solo se pidieron unos
+  // ids). En una completa son cobertura perdida y cuentan como regresion.
+  const partialRun = !!run.partial;
+  const missingBad = partialRun ? 0 : d.missing.length;
+  const bad = d.regressions.length + missingBad;
+  if (bad > 0) {
+    console.log('eval-live --compare: ' + bad + ' REGRESION(es) — ' +
+      d.regressions.length + ' de estado, ' + missingBad + ' ausentes');
+    process.exit(1);
+  }
+  console.log('eval-live --compare: sin regresiones (' + d.same.length + ' iguales, ' +
+    d.fixes.length + ' mejoras, ' + d.stillFailing.length + ' siguen fallando, ' +
+    d.stillInconclusive.length + ' inconclusos, ' + d.missing.length + ' ausentes, ' +
+    d.newCases.length + ' nuevos)');
+  process.exit(0);
+}
+
+function importBaseline(rel) {
+  const file = path.resolve(PACK, rel);
+  const report = readReport(file);
+  if (!report || !Array.isArray(report.cases)) {
+    compareFail('no es un informe de eval-live: ' + rel);
+  }
+  if (report.aborted) {
+    compareFail('un informe abortado no puede ser baseline: ' + rel,
+      ['una baseline es el "antes" completo de AC-6.']);
+  }
+  if (report.partial && !ALLOW_PARTIAL_BASELINE) {
+    compareFail('el informe es una corrida acotada (--only/--group/--limit): ' + rel,
+      ['usa --allow-partial-baseline si quieres baselinar SOLO esos casos (AC-6 con --only).']);
+  }
+  const model = report.model || MODEL;
+  const stack = report.stack || STACK;
+  const dest = baselineFile(stack, model);
+  if (fs.existsSync(dest) && !FORCE) {
+    compareFail('ya existe una baseline para ' + stack + ' / ' + model + ': ' + path.relative(PACK, dest),
+      ['no se pisa el "antes" sin --force.']);
+  }
+  writeBaseline(report, dest, file);
+  console.log('baseline guardada: ' + path.relative(PACK, dest));
+  console.log('  desde : ' + rel + '  (' + report.ranAt + ')');
+  console.log('  modelo: ' + model + ' · ' + report.pass + ' pass, ' + report.fail + ' fail, ' + report.inc + ' inconclusos');
+  process.exit(0);
+}
+
+// ---------------------------------------------------------------------------
 // Runner
 // ---------------------------------------------------------------------------
 
 function main() {
+  // Estos dos caminos no ejecutan casos ni exigen el binario de opencode.
+  if (COMPARE.present) return runCompare();
+  if (SAVE_BASELINE.present && SAVE_BASELINE.value) return importBaseline(SAVE_BASELINE.value);
+
   if (!fs.existsSync(CASES_FILE)) {
     console.error('No existe ' + CASES_FILE);
     process.exit(1);
@@ -549,7 +820,7 @@ function main() {
   const outFile = path.join(PACK, 'evals', 'results', 'live-' + STACK + suffix + '.json');
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   const report = {
-    ranAt: new Date().toISOString(), cli: CLI, model: MODEL,
+    ranAt: new Date().toISOString(), cli: CLI, model: MODEL, stack: STACK,
     pass, fail, inc, skip: skipped.length, cases: results,
     skipped: skipped.map(c => ({ id: c.id, group: c.group, title: c.title, stacks: c.stacks })),
   };
@@ -557,6 +828,24 @@ function main() {
   if (partial) report.partial = true;
   fs.writeFileSync(outFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
   console.log('resultados' + (aborted || partial ? ' (parciales: no tocan la baseline)' : '') + ': ' + path.relative(PACK, outFile));
+
+  // --save-baseline sin ruta: la corrida que acaba de terminar ES el "antes".
+  // Una abortada no se guarda nunca; una parcial (--only) solo si se pide.
+  if (SAVE_BASELINE.present && !SAVE_BASELINE.value) {
+    if (aborted || (partial && !ALLOW_PARTIAL_BASELINE)) {
+      const why = aborted ? 'abortada' : 'parcial';
+      console.log('baseline NO guardada: la corrida es ' + why + ' y no certifica la suite.' +
+        (!aborted ? ' Usa --allow-partial-baseline para baselinar solo esos casos.' : ''));
+    } else {
+      const dest = baselineFile(STACK, MODEL);
+      if (fs.existsSync(dest) && !FORCE) {
+        console.log('baseline NO guardada: ya existe ' + path.relative(PACK, dest) + ' (usa --force para reemplazarla).');
+      } else {
+        writeBaseline(report, dest, outFile);
+        console.log('baseline guardada: ' + path.relative(PACK, dest));
+      }
+    }
+  }
 
   if (aborted) process.exit(EXIT_ENV);
   // 2 = solo inconclusos (falta medicion); 1 = fallos reales del pack.
@@ -566,7 +855,9 @@ function main() {
 // compile() se exporta para eval-live-lint.js: el lint tiene que aceptar
 // exactamente la misma sintaxis que se usa al ejecutar (`(?i)` incluido), o
 // descubre la regex invalida despues de pagar la llamada.
-module.exports = { compile, providerLimit };
+// diffReports/baselineFile se exportan para battery-meta-test.js: la deteccion
+// de regresiones tambien necesita su control negativo.
+module.exports = { compile, providerLimit, diffReports, caseStatus, baselineSlug, baselineFile };
 
 if (require.main === module) {
   main();

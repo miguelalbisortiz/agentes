@@ -48,6 +48,9 @@ Thumbs.db
 .opencode/agent/
 .opencode/skill/
 
+# Config MCP local de la maquina (p.ej. `rea` via npx): no viaja con el pack.
+.agents/mcp.json
+
 # --- Notas de trabajo internas (no son parte de la biblioteca) ---
 # El tracker de sesion vive solo en local: el repositorio publico contiene
 # agents, commands y skills, no el cuaderno de anotaciones de quien lo mantiene.
@@ -68,4 +71,8 @@ ANALISIS-ECC.md
 # NO viaja junto a SKIP_FILES en .opencode/bin/lint-docs.js: esa lista solo
 # controla ficheros .md y aqui solo hay .json, de modo que no hay ningun
 # conteo de .md que igualar entre local y CI.
-evals/results/
+# EXCEPCION: las baselines SI se versionan. Son el "antes" de AC-6 y lo unico
+# que permite demostrar que un cambio no degrada el comportamiento; un informe
+# vivo (live-<stack>-latest.json) es desechable, una baseline no.
+evals/results/*
+!evals/results/baselines/

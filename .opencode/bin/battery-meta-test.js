@@ -430,7 +430,119 @@ const CASES = [
     expect: /stack desconocido: nodex/,
     mutate: (dir) => replaceOnce(path.join(dir, 'evals', 'live.json'), /"stacks":\s*\[\s*"node"\s*\]/, '"stacks": ["nodex"]'),
   },
+  {
+    id: 'eval-live-compare-regression',
+    what: 'un --compare que no ve una regresion PASS->FAIL',
+    checker: 'eval-live.js',
+    inverted: true,
+    // El control sano no puede comparar (sale 2 sin baseline) ni correr casos:
+    // --dry sale 0 y no gasta API.
+    controlArgs: ['--dry', '--stack', 'node'],
+    args: ['--compare'],
+    expectStatus: 1,
+    mutatedStatus: 0,
+    expect: /REGRESION\(es\)/,
+    okMessage: 'compare intacto 1 (nombra la regresion) -> mutado 0 (verde falso)',
+    setup: (dir) => seedCompareFixture(dir, false),
+    // Borrar la decision de salida es el defecto: un PASS->FAIL se lee como verde.
+    mutate: (dir) => replaceOnce(
+      path.join(dir, '.opencode', 'bin', 'eval-live.js'),
+      /if \(bad > 0\) \{/,
+      'if (false) {',
+    ),
+  },
+  {
+    id: 'eval-live-compare-model',
+    what: 'un --compare que compara modelos distintos como si fueran el mismo',
+    checker: 'eval-live.js',
+    inverted: true,
+    controlArgs: ['--dry', '--stack', 'node'],
+    args: ['--compare'],
+    expectStatus: 4,
+    mutatedStatus: 0,
+    expect: /modelos distintos/,
+    okMessage: 'modelo distinto -> no comparable (4); sin el guard -> verde falso (0)',
+    setup: (dir) => seedCompareFixture(dir, true),
+    mutate: (dir) => replaceOnce(
+      path.join(dir, '.opencode', 'bin', 'eval-live.js'),
+      /if \(mismatch && !ALLOW_MODEL_MISMATCH\) \{/,
+      'if (false) {',
+    ),
+  },
+  {
+    id: 'eval-live-baseline-partial',
+    what: 'un --save-baseline que acepta una corrida acotada (--only) como "antes"',
+    checker: 'eval-live.js',
+    inverted: true,
+    controlArgs: ['--dry', '--stack', 'node'],
+    args: ['--save-baseline', 'evals/results/live-node-partial.json'],
+    expectStatus: 4,
+    mutatedStatus: 0,
+    expect: /corrida acotada/,
+    okMessage: 'baseline parcial rechazada (4); sin el guard -> "antes" falso (0)',
+    setup: seedPartialReport,
+    // Sin el guard, una corrida de 2 casos se guarda como si certificara la suite.
+    mutate: (dir) => replaceOnce(
+      path.join(dir, '.opencode', 'bin', 'eval-live.js'),
+      /if \(report\.partial && !ALLOW_PARTIAL_BASELINE\) \{/,
+      'if (false) {',
+    ),
+  },
 ];
+
+/** Los fixtures no deben depender de las baselines reales del repo: en la copia
+ *  del pack se borran para que cada caso tenga un mundo conocido. */
+function clearBaselines(dir) {
+  fs.rmSync(path.join(dir, 'evals', 'results', 'baselines'), { recursive: true, force: true });
+}
+
+/** Baseline + informe vivo. Con `otroModelo` el informe cambia SOLO el modelo y
+ *  no trae regresiones: asi el unico motivo para no comparar es el modelo. Se
+ *  usa la propia baselineFile() del runner copiado: el test no duplica el
+ *  esquema de nombres. */
+function seedCompareFixture(dir, otroModelo) {
+  clearBaselines(dir);
+  const { baselineFile } = require(path.join(dir, '.opencode', 'bin', 'eval-live.js'));
+  const cases = [
+    { id: 'L01', group: 'x', title: 'caso que regresiona', ok: true, fails: [] },
+    { id: 'L02', group: 'x', title: 'caso estable', ok: true, fails: [] },
+  ];
+  const base = {
+    ranAt: '2026-12-02T00:00:00.000Z', model: 'opencode/mimo-v2.6-flash-free', stack: 'node',
+    pass: 2, fail: 0, inc: 0, skip: 0, cases,
+  };
+  const run = {
+    ...base,
+    ranAt: '2026-12-04T00:00:00.000Z',
+    model: otroModelo ? 'opencode/otro-modelo' : base.model,
+    partial: true,
+    pass: otroModelo ? 2 : 1,
+    fail: otroModelo ? 0 : 1,
+    cases: otroModelo ? cases : [{ ...cases[0], ok: false, fails: ['simulado'] }, cases[1]],
+  };
+  fs.writeFileSync(path.join(dir, 'evals', 'results', 'live-node-partial.json'), JSON.stringify(run, null, 2) + '\n');
+  const dest = baselineFile('node', base.model);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, JSON.stringify(base, null, 2) + '\n');
+}
+
+/** Informe acotado (`--only`) con un modelo sin baseline: el unico motivo para
+ *  rechazarlo como baseline es ser parcial, no la falta de "antes" previo. */
+function seedPartialReport(dir) {
+  clearBaselines(dir);
+  const run = {
+    ranAt: '2026-12-04T00:00:00.000Z',
+    model: 'opencode/parcial-de-prueba',
+    stack: 'node',
+    partial: true,
+    pass: 2, fail: 0, inc: 0, skip: 0,
+    cases: [
+      { id: 'L01', group: 'x', title: 'uno', ok: true, fails: [] },
+      { id: 'L02', group: 'x', title: 'dos', ok: true, fails: [] },
+    ],
+  };
+  fs.writeFileSync(path.join(dir, 'evals', 'results', 'live-node-partial.json'), JSON.stringify(run, null, 2) + '\n');
+}
 
 function run() {
   console.log('Pack: ' + PACK);

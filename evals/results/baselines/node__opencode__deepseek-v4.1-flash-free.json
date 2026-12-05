@@ -1,0 +1,77 @@
+{
+  "ranAt": "2026-12-05T01:16:59.520Z",
+  "cli": "C:\\Users\\MKY\\AppData\\Local\\Programs\\@opencode-aidesktop\\resources\\opencode-cli.exe",
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "stack": "node",
+  "pass": 6,
+  "fail": 0,
+  "inc": 0,
+  "skip": 0,
+  "cases": [
+    {
+      "id": "L01",
+      "group": "routing",
+      "title": "Rutea la planificacion a los comandos del ciclo SDD",
+      "ok": true,
+      "inconclusive": false,
+      "fails": [],
+      "ms": 47053,
+      "preview": "Tras un PRD aprobado, el comando de planificación es **`/plan`**. Pero como es JWT (superficie de seguridad), el pack no te deja saltar los gates previos de la cadena SDD. ## Cadena correcta para auth"
+    },
+    {
+      "id": "L02",
+      "group": "routing",
+      "title": "Apunta a prd-agent para requisitos",
+      "ok": true,
+      "inconclusive": false,
+      "fails": [],
+      "ms": 23791,
+      "preview": "**Empieza por `/prd`** — no por escribir el documento a mano. **Flujo** 1. `/prd` (o simplemente \"quiero crear/agregar X\") → dispara **`prd-agent`**. - Lee/crea `docs/PROJECT.md` para contexto. - Corr"
+    },
+    {
+      "id": "L03",
+      "group": "routing",
+      "title": "Encuentra el comando de revision de PR",
+      "ok": true,
+      "inconclusive": false,
+      "fails": [],
+      "ms": 40615,
+      "preview": "El comando es **`/pr-review`** (`.opencode/commands/pr-review.md`). **Qué hace:** 1. Resuelve el PR con `gh` (número, URL, o el PR abierto de la rama actual). 2. Baja el diff (`gh pr diff`) y detecta "
+    },
+    {
+      "id": "L04",
+      "group": "routing",
+      "title": "Encuentra el flujo de seguridad",
+      "ok": true,
+      "inconclusive": false,
+      "fails": [],
+      "ms": 34933,
+      "preview": "**`/security`** — comando directo para revisar código contra OWASP Top 10 (injection, broken auth, access control, misconfig, XSS, deserialization, componentes vulnerables, logging). Lo ejecuta `secur"
+    },
+    {
+      "id": "L05",
+      "group": "routing",
+      "title": "Encuentra trazabilidad spec <-> codigo",
+      "ok": true,
+      "inconclusive": false,
+      "fails": [],
+      "ms": 32050,
+      "preview": "`/trace` — es el comando que hace exactamente esa trazabilidad bidireccional criterio ↔ tests/código. **Uso concreto:** | Comando | Qué te da | |---|---| | `/trace AC-004` | Modo A: el AC hacia adelan"
+    },
+    {
+      "id": "L06",
+      "group": "routing",
+      "title": "Encuentra el flujo TDD estricto",
+      "ok": true,
+      "inconclusive": false,
+      "fails": [],
+      "ms": 32845,
+      "preview": "`/tdd <descripción de la función>` Ejemplo: `/tdd validador de emails con dominio corporativo` Qué hace (según `.opencode/commands/tdd.md`): - Despacha al agente `tdd-guide`. - Ciclo **obligatorio** R"
+    }
+  ],
+  "skipped": [],
+  "partial": true,
+  "baseline": true,
+  "baselineOf": "evals\\results\\live-node-partial.json",
+  "savedAt": "2026-12-05T01:16:59.524Z"
+}

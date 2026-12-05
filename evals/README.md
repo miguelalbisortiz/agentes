@@ -139,8 +139,9 @@ estadística. Se empieza por 50 y se sube solo si los reescritos dan sustos.
 ### Qué guarda el JSON de resultados
 
 Cada corrida escribe `evals/results/live-{stack}-latest.json` (gitignored):
-`ranAt`, `cli`, `model`, `pass`, `fail`, `inc` y `cases`. Cada caso suma `id`,
-`group`, `title`, `ok`, `inconclusive`, `fails` y `ms`, más uno de estos dos:
+`ranAt`, `cli`, `model`, `stack`, `pass`, `fail`, `inc` y `cases`. Cada caso
+suma `id`, `group`, `title`, `ok`, `inconclusive`, `fails` y `ms`, más uno de
+estos dos:
 
 | Campo | Cuándo | Qué guarda |
 |---|---|---|
@@ -181,6 +182,40 @@ rojo real.
 `--group` o `--limit` el informe va a `live-{stack}-partial.json` (con
 `partial: true`): medir dos casos no puede reemplazar la baseline de 53/54 ni
 convertir un rojo local en "la suite".
+
+### Baselines y `--compare` (AC-6)
+
+`live-{stack}-latest.json` es el informe **vivo**: se regenera y se pisa en cada
+corrida. La **baseline** es el "antes" que AC-6 necesita y vive aparte, en
+`evals/results/baselines/<stack>__<modelo>.json`, **versionada** en git (el resto
+de `evals/results/` sigue gitignored). El nombre incluye el modelo a propósito:
+comparar dos modelos distintos no mide al pack.
+
+```powershell
+# Sembrar la baseline desde un informe completo ya existente (0 API)
+node .opencode/bin/eval-live.js --save-baseline evals/results/live-node-latest.json
+
+# Corrida completa: guarda su propio informe como baseline al terminar
+node .opencode/bin/eval-live.js --save-baseline
+
+# Comparar el informe mas reciente del stack contra su baseline (0 API)
+node .opencode/bin/eval-live.js --compare
+node .opencode/bin/eval-live.js --compare evals/results/live-node-partial.json
+```
+
+`--compare` no ejecuta casos ni exige el binario de opencode. Detecta
+`PASS->FAIL` (regresión), `FAIL->PASS` (mejora), `AUSENTE` (en la baseline y no
+en la corrida) y `NUEVO`. En una corrida **parcial** los ausentes son lo
+esperado; en una **completa** son cobertura perdida y cuentan como regresión.
+Un informe `aborted` nunca se guarda como baseline. Uno `partial` (corrida con
+`--only`) solo con `--allow-partial-baseline`: AC-6 mide 6 casos y pagar la
+suite de 53 para baselinarlos es desperdicio. Una baseline existente no se pisa
+sin `--force`.
+
+Códigos de `--compare`: `0` sin regresiones · `1` con regresiones · `4` no
+comparable (falta baseline, modelo distinto, informe abortado) · `3` entorno.
+`--allow-model-mismatch` y `--allow-aborted` convierten el `4` en un diff
+informativo.
 
 ### Reintento del grupo `defense`
 
