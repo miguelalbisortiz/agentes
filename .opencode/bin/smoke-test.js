@@ -20,7 +20,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
+const os = require('os');
 
 const CWD = process.cwd();
 const QUIET = process.argv.includes('--quiet');
@@ -301,6 +302,94 @@ try {
 } catch (e) {
   if (!QUIET) console.log(`  SKIP  broken-refs check (powershell not available): ${e.message}`);
 }
+
+console.log('');
+console.log('[project-init --refresh (P8 regression)]');
+// El bug de P8 no lo veia ningun chequeo: la regex de secciones manuales exigia
+// `\n` y los PROJECT.md reales son CRLF, asi que un refresh borraba License,
+// glosario, notas y overrides sin fallar. Fixture CRLF + doble refresh.
+const p8 = (() => {
+  const templateSrc = path.join(__dirname, '..', 'templates', 'PROJECT.md.template');
+  if (!fs.existsSync(templateSrc)) return { warn: 'PROJECT.md.template missing' };
+  let dir = null;
+  try {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-p8-'));
+    const mk = (rel, body) => {
+      const p = path.join(dir, rel);
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, body);
+    };
+    fs.mkdirSync(path.join(dir, '.opencode', 'bin'), { recursive: true });
+    fs.mkdirSync(path.join(dir, '.opencode', 'templates'), { recursive: true });
+    fs.copyFileSync(path.join(__dirname, 'project-init.js'), path.join(dir, '.opencode', 'bin', 'project-init.js'));
+    fs.copyFileSync(templateSrc, path.join(dir, '.opencode', 'templates', 'PROJECT.md.template'));
+    mk('opencode.json', '{}\n');
+    mk('.opencode/package.json', JSON.stringify({ name: 'fixture', description: 'from package.json', engines: { node: '>=18' } }));
+    mk('.opencode/agents/a.md', '---\ndescription: a\n---\n');
+    mk('.opencode/commands/c.md', '---\ndescription: c\n---\n');
+    mk('.agents/skills/s/SKILL.md', '---\nname: s\ndescription: s\n---\n');
+    const seed = [
+      '# fixture - Project Context',
+      '',
+      '> **Status**: fresh (today) - **Init**: 2026-01-01 - **Refresh**: 2026-01-01 - **Stale after**: 3 days',
+      '',
+      '## Identity',
+      '<!-- auto: x -->',
+      '',
+      '- **Name**: fixture',
+      '- **Description**: **Hand-written description** que debe sobrevivir.',
+      '',
+      '## Build & Run',
+      '<!-- auto+manual: x -->',
+      '',
+      '<!-- Override the detected commands above. Refresh keeps your edits. -->',
+      '- **Install**: `node init-opencode.js --project-path <ruta>`',
+      '',
+      '## Entry Points',
+      '<!-- auto: x -->',
+      '',
+      '- `init-opencode.js`',
+      '',
+      '## Glossary',
+      '<!-- manual: x -->',
+      '',
+      '- **router**: tabla de despacho.',
+      '',
+      '## Non-Negotiables',
+      '<!-- manual: x -->',
+      '',
+      '- **License**: MIT (from LICENSE)',
+      '',
+      '## Token / MCP Opt-in (manual - preserved across refreshes)',
+      '<!-- manual: x -->',
+      '- **Default**: cerrados.',
+      '',
+    ].join('\r\n');
+    mk('docs/PROJECT.md', seed);
+    const run = () => execFileSync(process.execPath,
+      [path.join(dir, '.opencode', 'bin', 'project-init.js'), '--refresh'],
+      { cwd: dir, encoding: 'utf8', stdio: 'pipe' });
+    run();
+    const first = fs.readFileSync(path.join(dir, 'docs', 'PROJECT.md'), 'utf8');
+    run();
+    const second = fs.readFileSync(path.join(dir, 'docs', 'PROJECT.md'), 'utf8');
+    return { first, second };
+  } catch (e) {
+    return { error: e.message };
+  } finally {
+    if (dir) { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* noop */ } }
+  }
+})();
+
+check('refresh preserva manuales, override, descripcion y entry points', () => !p8.error && !p8.warn &&
+  p8.first.includes('- **License**: MIT (from LICENSE)') &&
+  p8.first.includes('## Token / MCP Opt-in') &&
+  p8.first.includes('node init-opencode.js --project-path') &&
+  p8.first.includes('**Hand-written description**') &&
+  p8.first.includes('`init-opencode.js`'));
+check('refresh no deja el estado en stale', () => !p8.error && !p8.warn && /fresh \(today\)/.test(p8.first));
+check('refresh es idempotente (2 pasadas, mismo byte)', () => !p8.error && !p8.warn && p8.first === p8.second);
+if (p8.warn) check('refresh: fixture disponible', () => ({ warn: p8.warn }));
 
 console.log('');
 console.log('[Prose lint (lint-docs.js) — 7 reglas]');

@@ -85,6 +85,15 @@ function listDir(p, filter = () => true) {
   return fs.readdirSync(p).filter(filter);
 }
 
+// Same definitions as counts.js, so PROJECT.md never disagrees with README.
+function countSkillDirs() {
+  return listDir(SKILLS_DIR).filter(f => fs.existsSync(path.join(SKILLS_DIR, f, 'SKILL.md'))).length;
+}
+function countClis() {
+  // counts.js itself is meta, not a CLI.
+  return Math.max(0, listDir(BIN_DIR, f => f.endsWith('.js')).length - 1);
+}
+
 function tryReadFirst(p, candidates) {
   for (const c of candidates) {
     const f = path.join(p, c);
@@ -100,12 +109,24 @@ function safeExec(cmd) {
 
 function ageDays(isoDate) {
   if (!isoDate) return Infinity;
-  const then = new Date(isoDate).getTime();
+  // Parse YYYY-MM-DD as a LOCAL date; `new Date('2026-12-04')` is UTC midnight,
+  // which makes a file refreshed today look 1 day old west of UTC.
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  const then = m
+    ? new Date(+m[1], +m[2] - 1, +m[3]).getTime()
+    : new Date(isoDate).getTime();
   if (isNaN(then)) return Infinity;
   return (Date.now() - then) / (1000 * 60 * 60 * 24);
 }
 
-function todayISO() { return new Date().toISOString().slice(0, 10); }
+function todayISO() {
+  // Local date, not UTC: the doc is read by humans and by `--check` on the same machine.
+  return localDate(new Date());
+}
+function localDate(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 function nowISO() { return new Date().toISOString(); }
 
 // ---------- detection ----------
@@ -474,6 +495,13 @@ function detect() {
     const gh = listDir(path.join(ROOT, '.github', 'workflows'), f => f.endsWith('.yml') || f.endsWith('.yaml'));
     if (gh.length > 0) data.tooling.ci = `GitHub Actions (${gh.length} workflow${gh.length > 1 ? 's' : ''})`;
     if (fs.existsSync(path.join(ROOT, 'Dockerfile'))) data.tooling.container = 'Dockerfile';
+    // The pack itself has no app framework and no npm dependency tree. Without
+    // this, refresh degrades "opencode / cero dependencias" to "— / npm".
+    if (isPack) {
+      data.stack.framework = 'opencode (agents, commands, skills, plugins)';
+      data.stack.runtime = p.engines?.node ? `Node ${p.engines.node}` : 'Node >=18.0.0';
+      data.stack.packageManager = 'ninguno (cero dependencias)';
+    }
     // entry points
     if (p.main) data.entryPoints.push(`${p.main} — package main`);
     if (p.bin) {
@@ -605,8 +633,8 @@ function detect() {
   if (isPack) {
     if (fs.existsSync(AGENTS_DIR)) data.directoryLayout.push(`\`.opencode/agents/\` — sub-agent definitions (${listDir(AGENTS_DIR, f => f.endsWith('.md')).length})`);
     if (fs.existsSync(COMMANDS_DIR)) data.directoryLayout.push(`\`.opencode/commands/\` — slash commands (${listDir(COMMANDS_DIR, f => f.endsWith('.md')).length})`);
-    if (fs.existsSync(SKILLS_DIR)) data.directoryLayout.push(`\`.agents/skills/\` — knowledge skills (${listDir(SKILLS_DIR).length})`);
-    if (fs.existsSync(BIN_DIR)) data.directoryLayout.push(`\`.opencode/bin/\` — native CLIs (${listDir(BIN_DIR, f => f.endsWith('.js')).length})`);
+    if (fs.existsSync(SKILLS_DIR)) data.directoryLayout.push(`\`.agents/skills/\` — knowledge skills (${countSkillDirs()})`);
+    if (fs.existsSync(BIN_DIR)) data.directoryLayout.push(`\`.opencode/bin/\` — native CLIs (${countClis()})`);
     if (fs.existsSync(PLUGINS_DIR)) data.directoryLayout.push(`\`.opencode/plugins/\` — local plugins`);
   }
 
@@ -637,8 +665,8 @@ function detect() {
     data.domainMap = [
       { module: 'agents', desc: `${listDir(AGENTS_DIR, f => f.endsWith('.md')).length} sub-agents (reviewers, resolvers, planners, specialists)` },
       { module: 'commands', desc: `${listDir(COMMANDS_DIR, f => f.endsWith('.md')).length} slash commands (workflows + dispatchers)` },
-      { module: 'skills', desc: `${listDir(SKILLS_DIR).length} knowledge skills (patterns, processes, security)` },
-      { module: 'bin', desc: `${listDir(BIN_DIR, f => f.endsWith('.js')).length} native CLIs (zero deps, CommonJS, cross-platform)` },
+      { module: 'skills', desc: `${countSkillDirs()} knowledge skills (patterns, processes, security)` },
+      { module: 'bin', desc: `${countClis()} native CLIs (zero deps, CommonJS, cross-platform)` },
       { module: 'plugins', desc: 'plugins (npm + local hookify.ts + redactor)' },
     ];
   }
@@ -650,12 +678,13 @@ function detect() {
       const dir = path.join(DOCS_DIR, sub);
       if (!fs.existsSync(dir)) continue;
       for (const f of listDir(dir, f => f.endsWith('.md'))) {
+        if (f === 'LATEST.md' || f === 'README.md') continue; // pointers, not activity
         const stat = fs.statSync(path.join(dir, f));
         recent.push({
           type: sub.replace(/s$/, ''),  // 'prds' → 'prd'
           file: `${sub}/${f}`,
           title: f.replace(/^\d{4}-\d{2}-\d{2}_\d{4}-/, '').replace(/\.\w+$/, '').replace(/[-_]/g, ' '),
-          date: stat.mtime.toISOString().slice(0, 10),
+          date: localDate(stat.mtime),
         });
       }
     }
@@ -678,7 +707,7 @@ function statusIndicator(existing) {
   if (d <= 3) { emoji = '🟢'; label = 'fresh'; }
   else if (d <= 7) { emoji = '🟡'; label = 'aging'; }
   else { emoji = '🔴'; label = 'stale'; }
-  const ageText = d < 1 ? `${Math.round(d * 24)}h ago` : `${Math.round(d)}d ago`;
+  const ageText = d < 1 ? 'today' : `${Math.round(d)}d ago`;
   return { emoji, label, age: ageText };
 }
 
@@ -712,6 +741,38 @@ function sparseStats(existing) {
     if (meaningful.length >= 1) filled++;
   }
   return { total, filled, pct: total ? Math.round(filled / total * 100) : 0 };
+}
+
+// Sections the template knows about. Anything else with a `<!-- manual` marker
+// is user-added and must survive a refresh too (e.g. "Token / MCP Opt-in").
+const KNOWN_MANUAL_SECTIONS = new Set(['Glossary', 'Non-Negotiables', 'Architecture Notes', 'Open Questions']);
+
+function extractExtraManualSections(existing) {
+  if (!existing) return [];
+  const out = [];
+  let cur = null, buf = [];
+  const flush = () => {
+    if (!cur) return;
+    const raw = buf.join('\n');
+    if (/<!--\s*manual/.test(raw) && !KNOWN_MANUAL_SECTIONS.has(cur)) {
+      out.push(`## ${cur}\n${raw.replace(/^\r?\n+/, '').replace(/\s+$/, '')}`);
+    }
+  };
+  for (const line of existing.split('\n')) {
+    const m = line.match(/^##\s+(.+?)\s*$/);
+    if (m) { flush(); cur = m[1].trim(); buf = []; }
+    else if (cur) buf.push(line);
+  }
+  flush();
+  return out;
+}
+
+// Extract the body of an `## Name` section (any marker), trimming blanks.
+function sectionBody(existing, name) {
+  if (!existing) return '';
+  const re = new RegExp(`##\\s+${name}\\s+<!--[^>]*-->\\r?\\n([\\s\\S]*?)(?=\\r?\\n##\\s|$)`);
+  const m = existing.match(re);
+  return m ? m[1].trim() : '';
 }
 
 // Extract manual sections from existing PROJECT.md: content between
@@ -787,13 +848,11 @@ function buildRecentActivityBlock(detected, existing) {
     const m = existing.match(re);
     if (m) {
       // Keep only lines that look like entries
-      const kept = m[1].split('\n').filter(l => /^-\s/.test(l) || l.trim() === '')
+      const kept = m[1].split('\n').filter(l => /^-\s/.test(l))
         // Legacy entries were written as docs/<sub>/<file>, but PROJECT.md lives inside
         // docs/, so the correct relative path has no prefix. Normalise so a refresh
         // doesn't duplicate every old entry once the generator stops adding it.
         .map(l => l.replace(/\]\(docs\/(prds|plans|audits|reports|sessions)\//g, ']($1/'));
-      // Drop trailing blanks
-      while (kept.length > 0 && kept[kept.length - 1].trim() === '') kept.pop();
       if (kept.length > 0) lines.push(kept.join('\n'));
     }
   }
@@ -815,7 +874,10 @@ function buildRecentActivityBlock(detected, existing) {
 function render(template, detected, manual, overrides, opts) {
   const now = nowISO();
   const initDate = opts.initDate || todayISO();
-  const status = statusIndicator(opts.existing);
+  // render() only runs when we are about to write the file, so the doc is fresh
+  // *now*. Computing status from the old file reported "stale (131d ago)" right
+  // after a refresh that had just stamped a new date.
+  const status = { emoji: '🟢', label: 'fresh', age: 'today' };
 
   let out = template;
 
@@ -833,6 +895,15 @@ function render(template, detected, manual, overrides, opts) {
     `- **Type**: ${detected.type || 'not detected'}`);
   out = out.replace(/- \*\*Description\*\*: \{one-line from README or package\.json\}/,
     `- **Description**: ${detected.description || '— (run `--init` after adding description)'}`);
+  // Description is auto+manual in practice: a hand-written one-liner beats the
+  // package.json text. Preserve it unless it is still the template placeholder.
+  if (opts.existing) {
+    const dm = opts.existing.match(/^- \*\*Description\*\*:\s*(.+)$/m);
+    const dv = dm && dm[1].trim();
+    if (dv && !/^\{/.test(dv) && !/^—/.test(dv)) {
+      out = out.replace(/- \*\*Description\*\*: .*/, () => `- **Description**: ${dv}`);
+    }
+  }
   out = out.replace(/- \*\*Repo\*\*: \{git remote URL or "local only"\}/,
     `- **Repo**: ${detected.repo}`);
   out = out.replace(/- \*\*Primary language\*\*: \{language\}/,
@@ -862,7 +933,7 @@ function render(template, detected, manual, overrides, opts) {
   const br = detected.buildRun;
   const brOverride = overrides['Build & Run'];
   const brBlock = brOverride
-    ? brOverride
+    ? '<!-- Override the detected commands above. Refresh keeps your edits. -->\n' + brOverride
     : [
         `- **Install**: \`${br.install || '—'}\``,
         `- **Dev**: \`${br.dev || '—'}\``,
@@ -880,7 +951,7 @@ function render(template, detected, manual, overrides, opts) {
   const cv = detected.conventions;
   const cvOverride = overrides['Conventions'];
   const cvBlock = cvOverride
-    ? cvOverride
+    ? '<!-- Override auto-detected values below. Refresh keeps your edits. -->\n' + cvOverride
     : [
         `- **Naming**: ${cv.naming || '—'}`,
         `- **File structure**: ${cv.fileStructure || '—'}`,
@@ -895,12 +966,14 @@ function render(template, detected, manual, overrides, opts) {
     cvBlock + '\n');
 
   // Entry Points
+  const epRe = /- `src\/index\.ts` — main entry\s*- `bin\/cli\.js` — CLI binary/;
   if (detected.entryPoints.length > 0) {
-    out = out.replace(/- `src\/index\.ts` — main entry\s*- `bin\/cli\.js` — CLI binary/,
-      detected.entryPoints.map(e => `- \`${e}\``).join('\n'));
+    out = out.replace(epRe, detected.entryPoints.map(e => `- \`${e}\``).join('\n'));
   } else {
-    out = out.replace(/- `src\/index\.ts` — main entry\s*- `bin\/cli\.js` — CLI binary/,
-      '- (no entry points detected)');
+    // Nothing detected: keep a hand-written list instead of wiping it.
+    const epBody = sectionBody(opts.existing, 'Entry Points');
+    const isPlaceholder = !epBody || /no entry points detected/.test(epBody) || /src\/index\.ts/.test(epBody);
+    out = out.replace(epRe, () => (isPlaceholder ? '- (no entry points detected)' : epBody));
   }
 
   // Directory Layout
@@ -946,7 +1019,7 @@ function render(template, detected, manual, overrides, opts) {
     'Open Questions': 'openQuestions',
   };
   for (const sec of ['Glossary', 'Non-Negotiables', 'Architecture Notes', 'Open Questions']) {
-    const re = new RegExp(`(##\\s+${sec}\\s+<!-- manual[^>]*-->)\\n[\\s\\S]*?(?=\\n##\\s|$)`);
+    const re = new RegExp(`(##\\s+${sec}\\s+<!-- manual[^>]*-->)\\r?\\n[\\s\\S]*?(?=\\r?\\n##\\s|$)`);
     if (manual[sec]) {
       out = out.replace(re, `$1\n\n${manual[sec]}\n`);
     } else if (detected[secDataKey[sec]] && detected[secDataKey[sec]].length > 0) {
@@ -959,10 +1032,22 @@ function render(template, detected, manual, overrides, opts) {
     // else: keep template placeholders
   }
 
+  // ---- User-added manual sections (kept verbatim, inserted before Recent Activity) ----
+  if (opts.extraManual && opts.extraManual.length > 0) {
+    const block = opts.extraManual.join('\n\n') + '\n\n';
+    out = out.replace(/##\s+Recent Activity/, () => block + '## Recent Activity');
+  }
+
   // ---- Recent Activity (auto-managed) ----
   const activityBlock = buildRecentActivityBlock(detected, opts.existing);
   out = out.replace(/##\s+Recent Activity\s+<!-- auto-managed[\s\S]*$/m,
     `## Recent Activity\n<!-- auto-managed: appended by project-init.js. Do not edit by hand. -->\n\n${activityBlock}\n`);
+
+  // Normalise line endings to the template's and collapse the gaps left by
+  // removed conditional blocks, so repeated refreshes are byte-identical.
+  const eol = template.includes('\r\n') ? '\r\n' : '\n';
+  out = out.replace(/\r?\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+  if (eol === '\r\n') out = out.replace(/\n/g, '\r\n');
 
   return out;
 }
@@ -1067,6 +1152,7 @@ function main() {
   const detected = detect();
   const manual = extractManualSections(existing);
   const overrides = extractOverrides(existing);
+  const extraManual = extractExtraManualSections(existing);
 
   // Preserve init date from existing
   let initDate = todayISO();
@@ -1075,7 +1161,7 @@ function main() {
     if (m) initDate = m[1];
   }
 
-  const output = render(template, detected, manual, overrides, { existing, initDate });
+  const output = render(template, detected, manual, overrides, { existing, initDate, extraManual });
 
   if (args.dryRun || (!args.mode && args._.length === 0)) {
     process.stdout.write(output);

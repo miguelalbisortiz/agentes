@@ -17,7 +17,7 @@
 -->
 # open — Project Context
 
-> **Status**: 🟢 fresh (20h ago) · **Init**: 2026-07-27 · **Refresh**: 2026-07-27 · **Stale after**: 3 days
+> **Status**: 🟢 fresh (today) · **Init**: 2026-07-27 · **Refresh**: 2026-12-04 · **Stale after**: 3 days
 > **Template**: `.opencode/templates/PROJECT.md.template` v2.1
 > Manual sections (preserved): Non-Negotiables · Architecture Notes · Open Questions · Glossary
 > Auto-managed (append-only): Recent Activity
@@ -26,31 +26,39 @@
 ---
 
 ## Identity
-<!-- auto: name from package.json/pubspec/pyproject/Cargo/go.mod, type inferred from stack, desc from README -->
+<!-- auto+manual: name from package.json/pubspec/pyproject/Cargo/go.mod, type inferred from stack, desc from README -->
+
 - **Name**: open
-- **Repo**: https://github.com/miguelalbisortiz/agentes
 - **Type**: opencode-pack
 - **Description**: **Pack portátil de opencode** — un equipo completo de agents, commands y skills que convierte a opencode en un flujo de desarrollo guiado por especificación y verificado en cada paso.
+- **Repo**: https://github.com/miguelalbisortiz/agentes.git
+- **Primary language**: JavaScript/TypeScript
 
 ## Stack
 <!-- auto: detect from package.json, pubspec.yaml, pyproject.toml, Cargo.toml, go.mod, *.csproj, pom.xml -->
-- **Language**: JavaScript/TypeScript
+
+- **Language**: JavaScript
 - **Framework**: opencode (agents, commands, skills, plugins)
 - **Runtime / Build**: Node >=18.0.0
 - **Package manager**: ninguno (cero dependencias)
+- **Database**: none detected
+- **Deployment**: not detected
 
 ## Tooling
 <!-- auto: detect from .eslintrc, .prettierrc, vitest.config, jest.config, pytest.ini, .github/workflows, Dockerfile, .env.example -->
-- **Test runner**: (not detected)
-- **Coverage**: (not detected)
-- **Linter**: (not detected)
-- **Formatter**: (not detected)
-- **CI**: GitHub Actions (1)
-- **Container**: (not detected)
-- **Env vars**: (not detected)
+
+- **Test runner**: —
+- **Coverage**: not detected
+- **Linter**: —
+- **Formatter**: —
+- **CI**: GitHub Actions (1 workflow)
+- **Container**: —
+- **Env vars**: not detected
 
 ## Build & Run
 <!-- auto+manual: detect from package.json scripts, Makefile, justfile, Cargo.toml bins. Override below if needed. -->
+
+<!-- Override the detected commands above. Refresh keeps your edits. -->
 - **Install**: `node init-opencode.js --project-path <ruta>`
 - **Dry run**: `node init-opencode.js --dry-run --project-path <ruta>`
 - **Perfil**: `node .opencode/bin/project-profile.js <ruta>`
@@ -59,40 +67,48 @@
 
 ## Conventions
 <!-- auto+manual: detect from existing code (naming, imports, error style). Edit below to override. -->
+
+- **Naming**: —
+- **File structure**: —
+- **Error handling**: —
 - **Commits**: conventional commits
-- **CI**: GitHub Actions (1)
+- **Branching**: —
+- **PR review**: —
+
+<!-- Override auto-detected values below. Refresh keeps your edits. -->
 
 ## Entry Points
 <!-- auto: from package.json main/bin, common patterns (src/index.ts, app.ts, cmd/main.go, src/main.rs) -->
+
 - `init-opencode.js`
 - `.opencode/bin/`
 - `.opencode/plugins/`
 
 ## Directory Layout
 <!-- auto: top 2 levels of common dirs (src, lib, app, test, docs, scripts) with one-line purpose -->
-- `.opencode/`
-- `.agents/`
-- `docs/`
+
+`.opencode/agents/` — sub-agent definitions (90)
+`.opencode/commands/` — slash commands (75)
+`.agents/skills/` — knowledge skills (62)
+`.opencode/bin/` — native CLIs (25)
+`.opencode/plugins/` — local plugins
 
 ## Domain Map
 <!-- auto: detect from top-level dirs and their contents; one-line per module/area -->
 
-- **agents**: 72 sub-agents (reviewers, resolvers, planners, specialists)
-- **commands**: 65 slash commands (workflows + dispatchers)
-- **skills**: 21 knowledge skills (patterns, processes, security)
-- **bin**: 15 native CLIs (zero deps, CommonJS, cross-platform)
-- **plugins**: local `hookify.ts` (API V2, auto-cargado); sin plugins npm
-
-<!-- conditional:dependencies -->
-## Dependencies
-<!-- auto: top 10 from package.json/requirements.txt/Cargo.toml, with rationale from README or comments -->
-- Sin dependencias npm: los plugins del pack son locales (API V2) y `node_modules/` no hace falta.
+- **agents**: 90 sub-agents (reviewers, resolvers, planners, specialists)
+- **commands**: 75 slash commands (workflows + dispatchers)
+- **skills**: 62 knowledge skills (patterns, processes, security)
+- **bin**: 25 native CLIs (zero deps, CommonJS, cross-platform)
+- **plugins**: plugins (npm + local hookify.ts + redactor)
 
 ## Glossary
 <!-- manual: domain-specific terms. Helps sub-agents disambiguate "user" vs "account" vs "tenant" without re-deriving. -->
 
-- **{term}**: {definition in this project's context}
-- **{term}**: {definition}
+- **router**: tabla de despacho (triggers -> destino) que se carga en cada tarea; decide agente/skill/comando. Presupuesto congelado en E12.
+- **router-detail**: protocolo de decision on-demand (when-NOT, empates, anti-patrones); se carga solo si la tabla empata. Presupuesto en E13.
+- **boot**: tokens pagados antes de la primera tarea (AGENTS.md + descripciones de skills/agents + MCPs activos).
+- **dispatch cost**: `alwaysOnTokens + routerTokens`; lo que cuesta arrancar una tarea.
 
 ## Non-Negotiables
 <!-- manual: things that MUST stay true. Preserved across refreshes. -->
@@ -102,7 +118,8 @@
 ## Architecture Notes
 <!-- manual: ADRs, rationale, key decisions. Preserved across refreshes. -->
 
-- **{decision}**: {rationale}
+- **Router partido en 2 artefactos (2026-12-04)**: `router` = tabla de despacho compacta (9.655 B, E12 <=10.000 B) y `router-detail` = protocolo on-demand (5.870 B, E13 <=6.000 B). El detalle no se paga en cada despacho y `/route` queda fuera de la metrica de despacho.
+- **Baseline de tokens congelada**: `measure-tokens` no reescribe la baseline del PRD 2026-08-12; hacerlo volveria la meta auto-cumplible.
 
 ## Open Questions
 <!-- manual: things to resolve later. Preserved across refreshes. -->
@@ -121,8 +138,15 @@
 ## Recent Activity
 <!-- auto-managed: appended by project-init.js. Do not edit by hand. -->
 
-
 - 2026-07-27 — [plan](plans/2026-07-27_1122-pack-1.1-polish.plan.md): "pack 1.1 polish.plan"
 - 2026-07-27 — [audit](audits/2026-07-27_1530-pack-1.1-audit.audit.md): "pack 1.1 audit.audit"
 - 2026-07-14 — [audit](audits/2026-07-14_1530-pack-thorough-audit.audit.md): "pack thorough audit.audit"
 - 2026-07-14 — [session](sessions/README.md): "README"
+- 2026-12-04 — [prd](prds/2026-12-04_1845-router-token-diet.prd.md): "router token diet.prd"
+- 2026-12-04 — [plan](plans/2026-12-04_1900-router-token-diet.plan.md): "router token diet.plan"
+- 2026-12-04 — [session](sessions/2026-12-04-pack-pending-audit.md): "2026 12 04 pack pending audit"
+- 2026-11-09 — [report](reports/2026-11-04_0932-port-verification.report.md): "port verification.report"
+- 2026-10-19 — [plan](plans/2026-10-19_1100-redactor.plan.md): "redactor.plan"
+- 2026-10-07 — [report](reports/2026-10-07_1313-ecc-vs-open.report.md): "ecc vs open.report"
+- 2026-08-12 — [prd](prds/2026-08-12-optimize-pack-token-consumption.prd.md): "2026 08 12 optimize pack token consumption.prd"
+- 2026-12-04 — [prd](prds/2026-12-04_2052-eval-live-compare.prd.md): "eval live compare.prd"

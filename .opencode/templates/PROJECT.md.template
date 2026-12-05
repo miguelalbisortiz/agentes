@@ -26,7 +26,7 @@
 ---
 
 ## Identity
-<!-- auto: name from package.json/pubspec/pyproject/Cargo/go.mod, type inferred from stack, desc from README -->
+<!-- auto+manual: name from package.json/pubspec/pyproject/Cargo/go.mod, type inferred from stack, desc from README -->
 
 - **Name**: {name}
 - **Type**: {web-app | api-service | cli | library | monorepo | opencode-pack | ...}
