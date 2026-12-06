@@ -212,7 +212,7 @@ $StackKeep = @{
 }
 
 # --- Skills filtrados por stack ---
-# Solo 3 de 40 skills son estrictamente del ecosistema JS/TS: se descartan en
+# Solo 3 skills son estrictamente del ecosistema JS/TS: se descartan en
 # cualquier stack que no sea node. Los demas se copian SIEMPRE porque son
 # multi-stack (docker, github-actions) o estan referenciados por agentes:
 #   devops-deploy.md -> vercel-deploy / railway-deploy
@@ -654,10 +654,10 @@ if ($AgentsToDrop.Count -gt 0) {
 # ============================================================
 Write-Host ""
 Write-Host "----------------------------------------------------" -ForegroundColor DarkGray
-Write-Host "[3/7] Carpeta .agents/ (40 skills)..." -ForegroundColor Yellow
+Write-Host "[3/7] Carpeta .agents/ (skills)..." -ForegroundColor Yellow
 Write-Host "----------------------------------------------------" -ForegroundColor DarkGray
 
-Copy-ItemSafe -Source (Join-Path $PackPath ".agents") -Destination (Join-Path $ProjectPath ".agents") -Description ".agents/ (40 skills incluyendo: stripe, clerk, supabase, firebase, docker, github-actions, vercel, railway, turso, drizzle)"
+Copy-ItemSafe -Source (Join-Path $PackPath ".agents") -Destination (Join-Path $ProjectPath ".agents") -Description ".agents/ (skills + router)"
 
 # --- Poda de skills que no aplican al stack ---
 # 1) se borra la carpeta del skill

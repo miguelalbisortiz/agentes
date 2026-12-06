@@ -844,11 +844,11 @@ function main() {
   // ============================================================
   console.log('');
   console.log(DASH);
-  console.log('[3/7] Carpeta .agents/ (40 skills)...');
+  console.log('[3/7] Carpeta .agents/ (skills)...');
   console.log(DASH);
 
   copyItemSafe(path.join(packPath, '.agents'), path.join(projectPath, '.agents'),
-    '.agents/ (40 skills incluyendo: stripe, clerk, supabase, firebase, docker, github-actions, vercel, railway, turso, drizzle)');
+    '.agents/ (skills + router)');
 
   // --- Poda de skills que no aplican al stack ---
   // 1) se borra la carpeta del skill
