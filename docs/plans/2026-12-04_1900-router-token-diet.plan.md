@@ -70,14 +70,14 @@ Baseline medido (2026-12-04, `measure-tokens.js --json`): `routerTokens 8,697` �
 
 **Resultado Fase 5:** README (`router-detail` ×2, 13/13 y 23/23), `evals/README.md` (E12/E13), `CHANGELOG.md` y `pack-reference` (sección «Router de despacho») nombran el detalle y las cifras medidas (9.655 B / 2.414 tok / 14.011 tok de coste por despacho). `lint-docs` R1–R7 = 0.
 
-## Fase 6: Validación y cierre (API + estáticos) — PENDIENTE POR CUOTA
+## Fase 6: Validación y cierre (API + estáticos) — HECHA (2026-12-05)
 
-- Step 6.1 — L01–L06 después, comparar contra Fase 1 con `eval-live --compare` (exit 0) → sirve a: AC-6
-- Step 6.2 — Si un caso baja: revertir triggers de esa fila, re-medir, registrar → sirve a: AC-6
-- Step 6.3 — `counts --check`, `validate-frontmatter`, `smoke-test`, `lint-docs`, `eval-static`, `battery-meta-test` → sirve a: AC-8
-- Step 6.4 — `/verify` y report en `docs/reports/` → sirve a: AC-8
+- Step 6.1 — L01–L06 después, comparar contra Fase 1 con `eval-live --compare` (exit 0) → sirve a: AC-6 ✅
+- Step 6.2 — Si un caso baja: revertir triggers de esa fila, re-medir, registrar → sirve a: AC-6 ✅ (no aplicó: 0 regresiones)
+- Step 6.3 — `counts --check`, `validate-frontmatter`, `smoke-test`, `lint-docs`, `eval-static`, `battery-meta-test` → sirve a: AC-8 ✅
+- Step 6.4 — `/verify` y report en `docs/reports/` → sirve a: AC-8 ✅
 
-**Estado (2026-12-04):** bloqueada por `provider.free-limit` (429). Se cierra lo estático en verde y la validación de routing (L01–L06 antes/después) queda pendiente sin declarar el ahorro verificado por comportamiento.
+**Estado (2026-12-05):** cerrada. «Después» 6/6 PASS con `opencode/mimo-v2.6-flash-free` (mismo modelo que la baseline del 02-dic). `eval-live --compare` = exit 0, 0 regresiones (6 iguales, 47 ausentes esperados por `--only`). Reporte: `docs/reports/2026-12-05_2114-router-token-diet-ac6.report.md`.
 
 **Baseline "antes" ya existe y está protegida:** `evals/results/baselines/node__opencode__mimo-v2.6-flash-free.json` — 2026-12-02, `opencode/mimo-v2.6-flash-free`, 53/53 PASS, L01–L06 6/6 PASS. Importada con `eval-live --save-baseline` (0 API), así que una corrida nueva ya no la pisa. Su `ranAt` es **anterior** al commit del recorte (`5a2e2a4`, 2026-12-04 16:01), así que es un «antes» real. La corrida "después" debe usar el mismo modelo y se compara con `eval-live --compare` (exit 0 = sin regresiones; exit 4 = no comparable).
 
