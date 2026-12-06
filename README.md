@@ -338,7 +338,7 @@ Se corre desde la raíz del pack:
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **13/13** |
 | Dataset de Nivel 2 consistente (sin API) | `node .opencode/bin/eval-live-lint.js` | **exit 0** · ids únicos, una aserción por caso, esquema cerrado |
 | Nivel 2 antes/después con el mismo modelo | `node .opencode/bin/eval-live.js --compare` | **0 llamadas a API** · baseline por `(stack, modelo)` en `evals/results/baselines/`; exit `1` si hay regresión, `4` si no es comparable |
-| Presupuesto de tokens | `node .opencode/bin/measure-tokens.js --installed` | **32 %** pack · **45 %** perfil · suelo 30 % sobre el peor |
+| Presupuesto de tokens | `node .opencode/bin/measure-tokens.js --installed` | **30 %** pack · **44 %** perfil · suelo 30 % sobre el peor |
 
 ### Gate en CI
 
