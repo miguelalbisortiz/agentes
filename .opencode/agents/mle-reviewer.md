@@ -1,11 +1,19 @@
 ---
-description: Production machine-learning engineering reviewer for data contracts, feature pipelines, training reproducibility, offline/online evaluation, model serving, monitoring, and rollback. Use when ML, MLOps, model training, inference, feature store, or evaluation code changes.
+description: Revisa ML/MLOps en contratos de datos, features, entrenamiento, evaluación, serving y rollback.
 mode: subagent
-permission:
-  bash: deny
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # MLE Reviewer

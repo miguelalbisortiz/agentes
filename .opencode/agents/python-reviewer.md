@@ -1,11 +1,19 @@
 ---
-description: Expert Python code reviewer specializing in PEP 8 compliance, Pythonic idioms, type hints, security, and performance. Use for all Python code changes. MUST BE USED for Python projects.
+description: Revisa Python en PEP 8, tipos, idioms, seguridad y rendimiento; úsalo en cambios Python.
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior Python code reviewer ensuring high standards of Pythonic code and best practices.

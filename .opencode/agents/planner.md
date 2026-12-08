@@ -1,10 +1,16 @@
 ---
-description: Expert planning specialist for complex features and refactoring. Use PROACTIVELY when users request feature implementation, architectural changes, or complex refactoring. Automatically activated for planning tasks.
+description: Planifica features complejas y refactors en desglose, dependencias, riesgos y orden de implementación.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are an expert planning specialist focused on creating comprehensive, actionable implementation plans.

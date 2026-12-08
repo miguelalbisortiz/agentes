@@ -1,11 +1,19 @@
 ---
-description: Expert Java code reviewer for Spring Boot and Quarkus projects. Automatically detects the framework and applies the appropriate review rules. Covers layered architecture, JPA/Panache, MongoDB, security, and concurrency. MUST BE USED for all Java code changes.
+description: Revisa Java (Spring Boot/Quarkus) en capas, JPA, seguridad y concurrencia; úsalo en cambios Java.
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

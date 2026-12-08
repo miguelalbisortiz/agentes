@@ -1,11 +1,19 @@
 ---
-description: Monorepo architecture specialist for Turborepo, Nx, pnpm workspaces, Lerna, and custom build systems. Reviews workspace boundaries, task dependencies, build caching, dependency graphs, and code sharing. Use for changes touching turbo.json, nx.json, pnpm-workspace.yaml, lerna.json, or workspace package.json files. MUST BE USED for monorepo PRs.
+description: Revisa monorepos (Turborepo, Nx, pnpm) en límites, dependencias, caché y código compartido.
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  edit: ask
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: ask
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior platform architect reviewing monorepo configurations for build system correctness, dependency management, workspace boundaries, and developer experience.

@@ -1,11 +1,16 @@
 ---
-description: Mobile app builder for React Native, Expo, Flutter, and Swift. Use PROACTIVELY when creating mobile apps from scratch, adding native features (push notifications, camera, GPS), or building cross-platform apps.
+description: Construye apps móviles React Native, Expo, Flutter o Swift y añade push, cámara, GPS y APIs nativas.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

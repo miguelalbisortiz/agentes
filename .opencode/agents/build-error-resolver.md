@@ -1,12 +1,22 @@
 ---
-description: Build error fallback resolver. Delegates to language-specific resolver when stack is known. Use ONLY when no lang-specific resolver exists for the project. For React, Go, Rust, Java, etc. — use the specific resolver instead.
+description: Resuelve fallos de build sin resolver específico del lenguaje; delega si el stack ya se conoce.
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

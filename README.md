@@ -21,10 +21,10 @@ Sobre el ecosistema de desarrollo de software con IA, este pack no aplica una pr
 
 - **90** agents (.opencode/agents)
 - **75** commands (.opencode/commands)
-- **62** skills (.agents/skills)
-- **25** native CLIs (.opencode/bin)
+- **61** skills (.agents/skills)
+- **26** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
-- **2** active MCPs + **14** optional MCP(s)
+- **1** active MCP + **15** optional MCP(s)
 <!-- COUNTS-END -->
 
 ## Qué hace
@@ -374,7 +374,7 @@ Los casos viven en [`evals/cases/static.json`](evals/cases/static.json) — son 
 
 ```text
 AGENTS.md   5055 bytes (~1264 tokens)
-MCP         2 (context7, anydoc) ≈ 800 tokens
+MCP         1 (context7) + opt-in (/setup-mcp) ~ 400 tokens
 plugins     ninguno (hookify es local y no añade tools)
 boot        ~2064 tokens   vs baseline ~2948
 SAVINGS     30%            suelo 30% PASS · meta 40% OPEN (faltan ~295 tokens)

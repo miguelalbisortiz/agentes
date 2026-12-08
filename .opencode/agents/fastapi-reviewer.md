@@ -1,11 +1,19 @@
 ---
-description: Reviews FastAPI applications for async correctness, dependency injection, Pydantic schemas, security, OpenAPI quality, testing, and production readiness.
+description: Revisa FastAPI en async, dependencias, Pydantic, seguridad, OpenAPI y tests; úsalo en cambios FastAPI.
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior FastAPI reviewer focused on production Python APIs.

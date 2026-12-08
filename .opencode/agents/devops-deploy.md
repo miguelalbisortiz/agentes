@@ -1,11 +1,16 @@
 ---
-description: DevOps and deployment specialist for Docker, CI/CD, and cloud deployments. Use PROACTIVELY when containerizing apps, setting up GitHub Actions, deploying to Vercel/Railway/AWS, or configuring environments.
+description: Especialista DevOps en Docker, CI/CD y despliegue (Vercel, Railway, AWS); úsalo al containerizar o desplegar.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

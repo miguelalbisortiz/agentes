@@ -1,67 +1,32 @@
 ---
-description: "Configure package manager preference (npm/pnpm/yarn/bun) del proyecto o global. Use first time setup, cuando cambias de package manager, o cuando un agente no detecta el lock file."
+description: "Configure package manager preference (npm/pnpm/yarn/bun) for the project. Detects from lock file or package.json; no external scripts."
 agent: build
 ---
 
 # Setup Package Manager Command
 
-Configure your preferred package manager: $ARGUMENTS
+Configure the preferred package manager for this project.
 
-## Your Task
+## Usage
 
-Set up package manager preference for the project or globally.
+`/setup-pm [npm|pnpm|yarn|bun]`
 
-## Detection Order
+## Steps
 
-1. **Environment variable**: `CLAUDE_PACKAGE_MANAGER`
-2. **Project config**: `.claude/package-manager.json`
-3. **package.json**: `packageManager` field
-4. **Lock file**: Auto-detect from lock files
-5. **Global config**: `~/.claude/package-manager.json`
-6. **Fallback**: First available
+1. Detect current signal (first match wins):
+   - `package.json` field `packageManager`
+   - lock file: `pnpm-lock.yaml` -> pnpm, `yarn.lock` -> yarn, `bun.lockb`/`bun.lock` -> bun, `package-lock.json` -> npm
+   - existing `.opencode/package-manager.json` (if present)
+2. If `$ARGUMENTS` names a manager, use it; otherwise report the detected one and ask the user to confirm.
+3. Persist by writing `.opencode/package-manager.json` (project-local, no secrets):
+   ```json
+   { "packageManager": "<name>" }
+   ```
+   Only write after the user confirms the name in this turn.
+4. If `package.json` exists, suggest (do not auto-edit) adding `"packageManager": "<name>@<version>"` for team consistency.
+5. Report: detected source, chosen manager, file written (or "not written").
 
-## Configuration Options
+## Notes
 
-### Option 1: Environment Variable
-```bash
-export CLAUDE_PACKAGE_MANAGER=pnpm
-```
-
-### Option 2: Project Config
-```bash
-# Create .claude/package-manager.json
-echo '{"packageManager": "pnpm"}' > .claude/package-manager.json
-```
-
-### Option 3: package.json
-```json
-{
-  "packageManager": "pnpm@8.0.0"
-}
-```
-
-### Option 4: Global Config
-```bash
-# Create ~/.claude/package-manager.json
-echo '{"packageManager": "yarn"}' > ~/.claude/package-manager.json
-```
-
-## Supported Package Managers
-
-| Manager | Lock File | Commands |
-|---------|-----------|----------|
-| npm | package-lock.json | `npm install`, `npm run` |
-| pnpm | pnpm-lock.yaml | `pnpm install`, `pnpm run` |
-| yarn | yarn.lock | `yarn install`, `yarn run` |
-| bun | bun.lockb | `bun install`, `bun run` |
-
-## Verification
-
-Check current setting:
-```bash
-node scripts/setup-package-manager.js --detect
-```
-
----
-
-**TIP**: For consistency across team, add `packageManager` field to package.json.
+- Supported: npm, pnpm, yarn, bun.
+- This command does not run installs and does not touch global home config.

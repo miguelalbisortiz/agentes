@@ -84,7 +84,7 @@ Cada sub-agente puede declarar su propio bloque `permission` en el frontmatter:
 ---
 description: Revisor de código read-only
 mode: subagent
-permission:
+permissions:
   edit: deny          # no puede modificar archivos
   bash:               # acceso a shell restringido
     "git log": allow
@@ -171,8 +171,6 @@ El `permission.skill: "allow"` global en `opencode.json` permite a cada agente c
     │   ├── EXAMPLES.md              6 flujos completos
     │   ├── ARCH.md                  este archivo
     │   └── SURFACES.md              regla vs skill vs MCP vs agente vs CLI
-    ├── agent → agents               junction (backwards compat opencode 1.17.x)
-    └── skill → ../.agents/skills    junction (skills viven en .agents/, junction preserva 1.17.x compat)
 # CI recomendado: smoke-test + validate-frontmatter (workflow no incluido en el pack)
 # package.json (root) intencionalmente ausente (regla cero-deps)
 ```

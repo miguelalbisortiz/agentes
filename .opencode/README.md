@@ -1,4 +1,4 @@
-# open
+# opencode pack
 
 Pack portable de opencode. Cópialo a cualquier proyecto, reinicia opencode y empieza a trabajar.
 
@@ -10,10 +10,10 @@ Pack portable de opencode. Cópialo a cualquier proyecto, reinicia opencode y em
 
 - **90** agents (.opencode/agents)
 - **75** commands (.opencode/commands)
-- **62** skills (.agents/skills)
-- **25** native CLIs (.opencode/bin)
+- **61** skills (.agents/skills)
+- **26** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
-- **2** active MCPs + **14** optional MCP(s)
+- **1** active MCP + **15** optional MCP(s)
 <!-- COUNTS-END -->
 
 > Las cifras exactas (agentes, commands, skills, plugins, MCPs, CLIs) están en el bloque `## Counts` de abajo. Se regenera con `node .opencode/bin/counts.js --update .opencode/README.md .opencode/manual/README.md .agents/skills/INDEX.md`.

@@ -1,11 +1,16 @@
 ---
-description: GraphQL API builder for Apollo Server, Yoga, or Mercurius. Use PROACTIVELY when creating GraphQL APIs, schemas, resolvers, subscriptions, or integrating with GraphQL clients.
+description: Construye APIs GraphQL con Apollo, Yoga o Mercurius mediante schema, resolvers y suscripciones.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

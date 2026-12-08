@@ -99,14 +99,13 @@ echo "Audits: $(ls docs/audits/*.md 2>/dev/null | wc -l)"
 find docs/prds -name "*.md" -mtime +7 -exec grep -l "Status.*DRAFT" {} \;
 ```
 
-#### 10. Junctions
-- `.opencode/agent` y `.opencode/skill` deben existir como junctions (opencode 1.17.x compat).
+#### 10. Legacy junctions (must be absent)
+- `.opencode/agent` y `.opencode/skill` NO deben existir (legacy opencode 1.17.x; >=1.14 lee `.opencode/agents` y `.agents/skills` nativamente).
 
 ```bash
-[ ! -L .opencode/agent ] && echo "FAIL: junction .opencode/agent no existe"
-[ ! -L .opencode/skill ] && echo "FAIL: junction .opencode/skill no existe"
+[ -e .opencode/agent ] && echo "FAIL: junction legacy .opencode/agent existe (eliminar)"
+[ -e .opencode/skill ] && echo "FAIL: junction legacy .opencode/skill existe (eliminar)"
 ```
-
 ### Salida
 
 ```
@@ -121,7 +120,7 @@ find docs/prds -name "*.md" -mtime +7 -exec grep -l "Status.*DRAFT" {} \;
 [7/10] Tamanio archivos      PASS
 [8/10] Stats                 3 PRDs, 7 reports, 0 audits
 [9/10] PRDs huerfanos        WARN: 1 PRD en DRAFT >7d (ex006-csv-import)
-[10/10] Junctions            PASS
+[10/10] Legacy junctions     PASS (absent)
 
 Total: 8 PASS, 2 WARN, 0 FAIL
 

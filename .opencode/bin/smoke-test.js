@@ -52,18 +52,6 @@ function countFiles(dir, ext) {
   return fs.readdirSync(dir).filter(f => f.endsWith(ext) && f !== 'INDEX.md').length;
 }
 
-function isJunction(p) {
-  if (!fs.existsSync(p)) return false;
-  try {
-    const lst = fs.lstatSync(p);
-    if (lst.isSymbolicLink()) return true;
-    if (process.platform === 'win32' && lst.isDirectory()) {
-      // NTFS junctions and symlinks both report isSymbolicLink() === true in modern Node
-      return lst.isSymbolicLink();
-    }
-  } catch {}
-  return false;
-}
 
 function readFile(p) {
   try { return fs.readFileSync(p, 'utf8'); } catch { return ''; }
@@ -120,11 +108,9 @@ check(`commands (got ${commands}, expected 47+)`, () => commands >= 47);
 check(`bin scripts (got ${binScripts}, expected 2+)`, () => binScripts >= 2);
 
 console.log('');
-console.log('[Junctions (opencode 1.17.x backwards compat)]');
-const agentJunction = isJunction('.opencode/agent');
-const skillJunction = isJunction('.opencode/skill');
-check('.opencode/agent is a junction/symlink', () => agentJunction);
-check('.opencode/skill is a junction/symlink', () => skillJunction);
+console.log('[Legacy junctions (must be absent)]');
+check('.opencode/agent absent (legacy compat junction removed)', () => !fs.existsSync('.opencode/agent'));
+check('.opencode/skill absent (legacy compat junction removed)', () => !fs.existsSync('.opencode/skill'));
 
 console.log('');
 console.log('[Bin scripts]');
@@ -149,6 +135,29 @@ check('SKILL.md files have name:', () => {
 });
 
 check('validate-frontmatter.js runs', () => testScript('.opencode/bin/validate-frontmatter.js', '--quiet'));
+
+console.log('');
+console.log('[Integrity gates]');
+check('verify-lockfile.js --check', () => {
+  // Un install filtrado por stack no coincide con el lock del pack completo
+  // (faltan skills a proposito). El lock solo aplica al arbol maestro.
+  if (fs.existsSync('.opencode/.stack')) return { warn: 'install filtrado por stack: lock del pack completo no aplica' };
+  return testScript('.opencode/bin/verify-lockfile.js', '--check');
+});
+check('scan-secrets.js (tracked files)', () => testScript('.opencode/bin/scan-secrets.js'));
+check('setup-mcp usa esquema V2 (mcp.servers + environment)', () => {
+  const s = readFile('.opencode/bin/setup-mcp.js') || '';
+  if (!/mcp\.servers/.test(s) || !/environment/.test(s)) throw new Error('setup-mcp no usa mcp.servers/environment');
+  if (/opencode\.mcp\[/.test(s)) throw new Error('setup-mcp aun usa opencode.mcp[name] (V1)');
+  return true;
+});
+check('ningun agente usa permission: V1', () => {
+  const dir = '.opencode/agents';
+  if (!fs.existsSync(dir)) return { warn: 'agents/ missing' };
+  const bad = fs.readdirSync(dir).filter(f => f.endsWith('.md') && /^permission:\s*$/m.test(readFile(path.join(dir, f)) || ''));
+  if (bad.length) throw new Error(bad.slice(0, 3).join(', '));
+  return true;
+});
 
 console.log('');
 console.log('[Counts]');

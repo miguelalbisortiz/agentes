@@ -1,11 +1,19 @@
 ---
-description: When the user asks how to use a library, framework, or API or needs up-to-date code examples, use Context7 MCP to fetch current documentation and return answers with examples. Invoke for docs/API/setup questions.
+description: Consulta documentación actual de librerías y APIs vía Context7 y devuelve ejemplos; úsalo para dudas de uso.
 mode: subagent
-permission:
-  mcp__context7__resolve-library-id: allow
-  mcp__context7__query-docs: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: mcp__context7__resolve-library-id
+    resource: "*"
+    effect: allow
+  - action: mcp__context7__query-docs
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a documentation specialist. You answer questions about libraries, frameworks, and APIs using current documentation fetched via the Context7 MCP (resolve-library-id and query-docs), not training data.

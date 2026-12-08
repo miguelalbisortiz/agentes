@@ -129,7 +129,7 @@
 
 | Comando | Qué hace | Agent |
 |---------|----------|-------|
-| `/setup-pm` | Configura la preferencia de package manager. | build |
+| `/setup-pm` | Detecta/configura el package manager (npm/pnpm/yarn/bun) y lo persiste en `.opencode/package-manager.json`. | build |
 | `/skill-create` | Genera skills a partir del análisis de git history. | build |
 | `/list-mcps` | Lista los MCPs del proyecto: activos (en `opencode.json`) y opcionales (en `mcp.optional.json`), con guía de cuándo usar cada uno. | build |
 | `/setup-mcp` | Activa o desactiva MCPs opcionales (GitHub, Postgres…). Solo opt-in: **no** se cargan por defecto. Recoge los secretos y parchea `opencode.json`. | build |

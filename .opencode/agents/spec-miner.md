@@ -1,12 +1,22 @@
 ---
-description: Use when onboarding a brownfield project to spec-driven development: the code already exists but no spec does, and Phase 0 must not invent behavior the codebase already guarantees. Mines targeted modules into flat Requirement and Invariant blocks anchored to the enforcing code (entities, enforced, test anchors, Last verified + commit) and writes `docs/specs/{capability}.spec.md`. Run before `prd-agent` when the task touches inherited code.
+description: Extrae specs de un proyecto brownfield sin inventar conducta; escribe requirements anclados al código.
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
-  write: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: write
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

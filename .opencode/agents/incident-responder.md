@@ -1,12 +1,22 @@
 ---
-description: On-call incident response specialist. Reads logs and stacktraces (from Sentry/Datadog/CloudWatch if MCP available), finds the regression that caused the incident, suggests a minimal fix, and drafts a postmortem. Use PROACTIVELY for production incidents, paged alerts, user reports of broken behavior, and post-deploy verification.
+description: Responde a incidentes leyendo logs y stacktraces, hallando la regresión y proponiendo fix mínimo y postmortem.
 mode: subagent
-permission:
-  bash: allow
-  edit: ask
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: ask
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Incident Responder

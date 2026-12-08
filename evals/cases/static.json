@@ -168,5 +168,175 @@
     "maxBytes": 6000,
     "title": "router-detail respeta su presupuesto de 6.000 B",
     "why": "router-detail contiene el protocolo completo on-demand; si crece sin gate, el ahorro del router se evapora cuando se carga (mismo defecto que E12)"
+  },
+  {
+    "id": "E14",
+    "kind": "absent",
+    "title": "setup-mcp no escribe el esquema MCP legacy (mcp[name]/env)",
+    "files": [
+      ".opencode/bin/setup-mcp.js"
+    ],
+    "pattern": "opencode\\\\.mcp\\\\[name\\\\]\\\\s*=|opencode\\\\.mcp\\\\[name\\\\]|delete opencode\\\\.mcp\\\\[name\\\\]|(?<!mcp\\\\.)\\\\benv\\\\b\\\\s*[:}]",
+    "flags": "m",
+    "why": "A-01: setup-mcp debe escribir mcp.servers.<name> + environment (schema V2), no la forma legacy root-level ni clave env."
+  },
+  {
+    "id": "E15",
+    "kind": "files",
+    "title": "Herramientas de integridad del pack existen (scan-secrets + verify-lockfile)",
+    "files": [
+      ".opencode/bin/scan-secrets.js",
+      ".opencode/bin/verify-lockfile.js"
+    ],
+    "why": "A-09/A-10: el pack debe poder detectar secretos y drift del lockfile."
+  },
+  {
+    "id": "E16",
+    "kind": "present",
+    "title": "setup-mcp usa mcp.servers + environment (schema V2)",
+    "files": [
+      ".opencode/bin/setup-mcp.js"
+    ],
+    "pattern": "mcp\\.servers|entry\\.environment\\s*=|environment:\\s*env|getMcpServers",
+    "flags": "m",
+    "min": 3,
+    "why": "A-01: confirmacion positiva de escritura/lectura V2."
+  },
+  {
+    "id": "E17",
+    "kind": "present",
+    "title": "opencode.json define policies nativas de permiso (defensa en profundidad)",
+    "files": [
+      "opencode.json"
+    ],
+    "pattern": "\"permissions\"\\s*:\\s*\\[|\"action\"\\s*:\\s*\"edit\"|\"action\"\\s*:\\s*\"bash\"|\"external_directory\"",
+    "flags": "m",
+    "min": 4,
+    "why": "A-11: hookify no es la unica barrera; policies nativas deben bloquear/ask para secretos y comandos destructivos."
+  },
+  {
+    "id": "E18",
+    "kind": "present",
+    "title": "opencode.json habilita snapshots para undo/revert",
+    "files": [
+      "opencode.json"
+    ],
+    "pattern": "\"snapshots\"\\s*:\\s*true",
+    "min": 1,
+    "why": "A-11: snapshots habilitados para poder revertir cambios destructivos."
+  },
+  {
+    "id": "E19",
+    "kind": "present",
+    "title": "CI ejecuta scan-secrets y verify-lockfile",
+    "files": [
+      ".github/workflows/ci.yml"
+    ],
+    "pattern": "scan-secrets\\.js|verify-lockfile\\.js",
+    "flags": "m",
+    "min": 2,
+    "why": "A-09/A-10: los gates de secretos y lockfile deben correr en CI."
+  },
+  {
+    "id": "E20",
+    "kind": "present",
+    "title": "comando /route se declara read-only",
+    "files": [
+      ".opencode/commands/route.md"
+    ],
+    "pattern": "read-only|No file modifications",
+    "flags": "i",
+    "min": 1,
+    "why": "A-13: /route no debe escribir archivos."
+  },
+  {
+    "id": "E21",
+    "kind": "every",
+    "title": "Todo agente usa permissions: V2 (no permission: singular)",
+    "dir": ".opencode/agents",
+    "glob": "*.md",
+    "pattern": "^permissions:",
+    "flags": "m",
+    "why": "A-06: migracion V1->V2; un agente con permission: singular queda en formato legacy."
+  },
+  {
+    "id": "E22",
+    "kind": "absent",
+    "title": "Ningun comando activo referencia ~/.claude/* ni scripts/legacy/*",
+    "dir": ".opencode/commands",
+    "glob": "*.md",
+    "pattern": "~\\/[.]claude/|scripts/legacy/",
+    "flags": "i",
+    "why": "A-02/A-03/A-13: comandos no deben depender de rutas Claude Code ni scripts legacy."
+  },
+  {
+    "id": "E23",
+    "kind": "absent",
+    "title": "opencode.json no activa anydoc por defecto",
+    "files": [
+      "opencode.json"
+    ],
+    "pattern": "\"anydoc\"\\s*:",
+    "flags": "m",
+    "why": "A-15: anydoc es opt-in para ahorrar tokens de boot."
+  },
+  {
+    "id": "E24",
+    "kind": "present",
+    "title": "opencode.json mantiene tool_output.max_lines >= 60",
+    "files": [
+      "opencode.json"
+    ],
+    "pattern": "\"max_lines\"\\s*:\\s*(?:[6-9]\\d|[1-9]\\d{2,})",
+    "flags": "m",
+    "min": 1,
+    "why": "A-15: truncado bajo pierde fallos de tests/build; floor 60."
+  },
+  {
+    "id": "E25",
+    "kind": "present",
+    "title": "anydoc existe como MCP opcional",
+    "files": [
+      ".opencode/mcp.optional.json"
+    ],
+    "pattern": "\"name\"\\s*:\\s*\"anydoc\"",
+    "flags": "m",
+    "min": 1,
+    "why": "A-15: anydoc debe seguir disponible como opt-in."
+  },
+  {
+    "id": "E26",
+    "kind": "present",
+    "title": "setup-mcp usa esquema V2 (mcp.servers + environment)",
+    "files": [
+      ".opencode/bin/setup-mcp.js"
+    ],
+    "pattern": "mcp\\.servers|\\.environment",
+    "flags": "m",
+    "min": 2,
+    "why": "A-01/A-17: setup-mcp no debe volver a esquema V1."
+  },
+  {
+    "id": "E27",
+    "kind": "absent",
+    "title": "setup-mcp no usa forma V1 opencode.mcp[name]",
+    "files": [
+      ".opencode/bin/setup-mcp.js"
+    ],
+    "pattern": "opencode\\.mcp\\[",
+    "flags": "m",
+    "why": "A-01: regresion a esquema V1."
+  },
+  {
+    "id": "E28",
+    "kind": "present",
+    "title": "opencode.json declara mcp.servers.context7 (V2)",
+    "files": [
+      "opencode.json"
+    ],
+    "pattern": "\"servers\"\\s*:\\s*\\{|\"context7\"\\s*:",
+    "flags": "m",
+    "min": 2,
+    "why": "A-01/A-15: config MCP en forma V2."
   }
 ]

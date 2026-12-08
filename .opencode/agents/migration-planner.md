@@ -1,13 +1,25 @@
 ---
-description: Plans large-scale migrations across database schemas, monorepo splits, framework upgrades, and language ports. Produces phased migration plans with rollback gates, data integrity checks, and parallel work streams. Use when a single PR cannot hold the change, when multiple services must move in lockstep, or when a production system needs a safe cutover.
+description: Planifica migraciones grandes (BD, monorepo, framework, lenguaje) en fases con rollback y verificación.
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
-  webfetch: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: webfetch
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

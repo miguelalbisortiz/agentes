@@ -1,13 +1,25 @@
 ---
-description: Compiles all project artifacts (PRDs, plans, reports, code, tests, diagrams, API docs) into a comprehensive user manual. Use after /verify passes and /audit-report gives PASS, or when user requests final documentation for handoff.
+description: Compila PRDs, planes, informes, código, tests y diagramas en un manual de usuario; úsalo tras /verify y audit PASS.
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
-  write: ask
-  edit: ask
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: write
+    resource: "*"
+    effect: ask
+  - action: edit
+    resource: "*"
+    effect: ask
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

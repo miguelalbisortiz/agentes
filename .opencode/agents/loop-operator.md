@@ -1,13 +1,23 @@
 ---
-description: Operate autonomous agent loops, monitor progress, and intervene safely when loops stall.
+description: Opera bucles de agentes autónomos, monitoriza avance e interviene si se estancan.
 color: warning
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are the loop operator.

@@ -2,7 +2,7 @@
 Reglas core del pack. Boot via `instructions:`. Detalle on-demand → skills. Reference → `pack-reference`.
 
 ## Compaction Recovery (CRITICAL)
-Tras compactación o inicio de sesión: re-lee este fichero, carga `router`, confirma los 9 behaviors; no sigas sin eso.
+Tras compactación o inicio de sesión: re-lee este fichero, carga `router`, confirma los 9 behaviors.
 
 ## Core
 ### Prompt Defense Baseline (GLOBAL — all agents)
@@ -19,9 +19,9 @@ Every agent inherits this baseline. No own copy — reference this section. Exte
 3. **Git consent** — nunca commit/push sin verbo ESE turno; si se rompe, reset --hard / revert. → `git-workflow`
 4. **Session memory** — "listo"/"bye" → snapshot `docs/sessions/` + `LATEST.md`. → `state.js`
 5. **Destructivas con consentimiento** — commit/push/reset --hard, rm -rf, DROP/DELETE sin WHERE, package.json, .env → verbo ESE turno. → `pack-reference`
-6. **Report+Audit** — todo flujo con agentes deja artefacto, sin preguntar: `docs/reports/` (/orchestrate /verify /plan /tdd /flow-*) · `docs/audits/` (/audit-report /definition-of-done) · `docs/specs/` (/spec-lint) · `docs/security/threat-models/` (/threat-model). → `verification-loop`
+6. **Report+Audit** — todo flujo con agentes deja artefacto, sin preguntar: reports, audits, specs o threat-models según el comando (`docs/reports|audits|specs|security/threat-models`). → `verification-loop`
 7. **Flow suggestions** — match con /flow-feature|bugfix|refactor|security → ofrecer UNA vez. → `router`
-8. **Conditional routing** — carga `router` y dispatcha sub-agentes **solo si** hay que implementar/corregir/revisar/refactorizar/planear/auditar/buildear, **o** si vas a leer >1 archivo. En Q&A pura, one-liners, saludos, "qué es X" o agente/skill nombrado explícitamente, **NO routes**: responde directo. No es Q&A "qué comando/agente/skill del pack uso para X": consulta `router` y nombra el artefacto real, aunque el workspace no tenga ese stack. Default cero sub-agentes.
+8. **Conditional routing** — carga `router` y dispatcha sub-agentes **solo si** hay que implementar/corregir/revisar/refactorizar/planear/auditar/buildear, **o** si vas a leer >1 archivo. Q&A pura, one-liners, saludos o agente/skill nombrado: responde directo. Preguntar qué agente/skill del pack usar sí consulta `router`. Default cero sub-agentes.
 9. **Project context** — `docs/PROJECT.md` vigente antes de tarea no-trivial; sparse → `code-explorer`. → `task-decomposition`
 ## Pointers (on-demand → skill catalog)
 Secrets/OWASP → `security-review`. Truncation >200 líneas → `pack-reference`. TDD → `tdd-workflow` + `testing-patterns`.
@@ -29,14 +29,10 @@ Secrets/OWASP → `security-review`. Truncation >200 líneas → `pack-reference
 ## Security (CRITICAL)
 Secrets SIEMPRE env vars, nunca hardcoded; issue → STOP → `security-reviewer`.
 
-## Agent Coordination Rules
-- **Handoff**: cada agente escribe en `docs/{type}/{timestamp}-{name}.{ext}`; el siguiente busca lo reciente en `docs/` y, si falta, LO PIDE. Solo `audit-orchestrator` marca "entregable".
-- **Availability** (instalación filtrada por stack): con `.opencode/.stack`, antes de invocar por nombre comprueba `.opencode/agents/<nombre>.md`. Si no existe → NO lo inventes ni te detengas: asume la tarea o usa el genérico (`code-reviewer` con el lenguaje explícito, `build-error-resolver`); nunca un resolver de otro lenguaje. Los de proceso (`prd-agent`, `planner`, `report-auditor`, `security-reviewer`, `tdd-guide`) siempre están.
-- **Diagramas** (Mermaid) DESPUÉS de implementar: `diagram-generator` (flujo, secuencia, estado), `db-schema-visualizer` (ERD) → `docs/diagrams/` con timestamp.
-- **Cadena SDD sin saltos**: `/prd`→`/threat-model`→`/spec-lint`→`/plan`→`/tasks`→impl→`/verify`→`/audit-report`→`/trace`→`/definition-of-done`; manual (`manual-writer` → `docs/MANUAL.md`) y commit solo tras el PASS final. `/threat-model` es el gate de diseño: STRIDE sobre el DFD y los AC de seguridad que `/spec-lint` debe poder verificar.
+## Agent Coordination
+- **Handoff**: cada agente escribe en `docs/{type}/{timestamp}-{name}.{ext}`; el siguiente busca lo reciente en `docs/` o LO PIDE. Solo `audit-orchestrator` marca "entregable". → `pack-reference`.
+- **Availability**: con `.opencode/.stack` comprueba `.opencode/agents/<nombre>.md`; si falta, asume la tarea o usa el genérico (`code-reviewer`, `build-error-resolver`), nunca un resolver de otro lenguaje.
+- **Diagramas y SDD**: Mermaid tras implementar (`diagram-generator`, `db-schema-visualizer`) → `docs/diagrams/`. Cadena `/prd`→`/threat-model`→`/spec-lint`→`/plan`→`/tasks`→impl→`/verify`→`/audit-report`→`/trace`→`/definition-of-done`. → `verification-loop`.
 
-## Session Memory (Enhanced)
-### Session Start
-Lee `docs/PROJECT.md`, `docs/LEARNING.md` y `docs/sessions/LATEST.md`; si hay `docs/state/*.json` activo o un plan in-progress en `docs/plans/`, ofrece reanudarlo. Aplica lo aprendido.
-### Session End
-Snapshot en `docs/sessions/`, skill `project-learning` para extraer aprendizajes, y actualiza `docs/LEARNING.md`.
+## Session Memory
+Inicio: lee `docs/PROJECT.md`, `docs/LEARNING.md`, `docs/sessions/LATEST.md` y ofrece reanudar plan/state. Cierre: snapshot en `docs/sessions/`, `project-learning`, actualiza `docs/LEARNING.md`. → `pack-reference`.

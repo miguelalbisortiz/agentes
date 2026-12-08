@@ -4,17 +4,16 @@
  *
  * WHY THIS EXISTS
  *   init-opencode.ps1 only runs on Windows PowerShell: backslash path
- *   fragments, PS-only cmdlets (Select-String, ConvertTo-Json,
- *   Get-ChildItem -Directory) and `New-Item -ItemType Junction`. Anyone on
- *   Linux/macOS could not install the pack at all. This file is a faithful
- *   port of that script: the same 7 phases, the same stack filters, the
- *   same conservative merges, the same messages - zero dependencies, Node
- *   stdlib only, path.join everywhere (never backslash fragments).
+ *   fragments and PS-only cmdlets (Select-String, ConvertTo-Json,
+ *   Get-ChildItem -Directory). Anyone on Linux/macOS could not install the
+ *   pack at all. This file is a faithful port of that script: the same 7
+ *   phases, the same stack filters, the same conservative merges, the same
+ *   messages - zero dependencies, Node stdlib only, path.join everywhere
+ *   (never backslash fragments).
  *
- *   The NTFS junctions of the PowerShell version become junctions on
- *   Windows and symlinks elsewhere (fs.symlinkSync type 'junction'/'dir').
- *   They stay gitignored: indexing them makes `git add -A` traverse the
- *   link and duplicate the whole agents/skills tree.
+ *   Legacy compat junctions (.opencode/agent, .opencode/skill) are removed
+ *   on install/update; OpenCode >=1.14 reads .opencode/agents and .agents/skills
+ *   natively, so no junction/symlink is created.
  *
  * Usage:
  *   node init-opencode.js [--project-path <dir>] [--pack-path <dir>]
@@ -323,9 +322,8 @@ function detectStack(p) {
  *   contra el padre. El destino existe siempre en una actualizacion.
  *
  * Extra guards (equivalentes al resultado final del .ps1):
- *   - symlink/junction children are skipped: they are re-created by
- *     ensureLink() below, and copying them verbatim would make the project
- *     link point back into the PACK;
+ *   - symlink/junction children are skipped: they are legacy residues and
+ *     are removed by cleanLegacyJunctions() below;
  *   - src === dest (installer run against the pack itself) is a no-op
  *     instead of a "same file" error per file.
  */
@@ -460,38 +458,35 @@ function mergeJsonConservative(src, dest, description) {
 // Windows: NTFS junction. resto: symlink de directorio. No se trackean en git.
 // ---------------------------------------------------------------------------
 
-function readLinkNormalized(link) {
-  try {
-    let t = fs.readlinkSync(link);
-    if (process.platform === 'win32') {
-      if (t.startsWith('\\\\?\\')) t = t.slice(4);
-      return path.resolve(t.replace(/\//g, '\\')).toLowerCase();
+function removeLegacyJunction(linkPath) {
+  let st = null;
+  try { st = fs.lstatSync(linkPath); } catch { return 'absent'; }
+  // Only remove symlink/junction reparse points; never delete a real directory.
+  if (st.isSymbolicLink()) {
+    try {
+      if (process.platform === 'win32' && st.isDirectory()) fs.rmdirSync(linkPath);
+      else fs.unlinkSync(linkPath);
+      return 'removed';
+    } catch (e) {
+      try { fs.rmSync(linkPath, { recursive: false, force: true }); return 'removed'; } catch { /* fallthrough */ }
+      console.log('  [WARN] No pude eliminar junction legacy ' + linkPath + ' -> ' + firstLine(e.message));
+      return 'error';
     }
-    return path.resolve(path.dirname(link), t);
-  } catch { return null; }
+  }
+  console.log('  [WARN] ' + linkPath + ' existe como directorio real (no junction); no se elimina automaticamente.');
+  return 'real-dir';
 }
 
-function ensureLink(linkPath, targetPath) {
-  if (!fs.existsSync(targetPath)) return false;
-  let st = null;
-  try { st = fs.lstatSync(linkPath); } catch { /* no existe */ }
-
-  const want = process.platform === 'win32'
-    ? path.resolve(targetPath).toLowerCase()
-    : path.resolve(targetPath);
-
-  if (st) {
-    if (st.isSymbolicLink() && readLinkNormalized(linkPath) === want) return true; // ya apunta bien
-    // o es un directorio de verdad, o apunta a otra cosa: se recrea
-    try { fs.rmSync(linkPath, { recursive: true, force: true }); } catch { /* best effort */ }
-  }
-  try {
-    fs.symlinkSync(targetPath, linkPath, process.platform === 'win32' ? 'junction' : 'dir');
-    return true;
-  } catch (e) {
-    console.log('  [WARN] No pude crear junction ' + linkPath + ' -> ' + firstLine(e.message));
-    return false;
-  }
+function cleanLegacyJunctions(projectPath) {
+  const targets = [
+    path.join(projectPath, '.opencode', 'agent'),
+    path.join(projectPath, '.opencode', 'skill')
+  ];
+  for (const t of targets) removeLegacyJunction(t);
+  const agentLeft = fs.existsSync(path.join(projectPath, '.opencode', 'agent'));
+  const skillLeft = fs.existsSync(path.join(projectPath, '.opencode', 'skill'));
+  if (!agentLeft && !skillLeft) console.log('  [OK] Junctions legacy ausentes (.opencode/agent, .opencode/skill)');
+  else console.log('  [WARN] Junctions legacy aun presentes: agent=' + (agentLeft ? 'si' : 'no') + ' skill=' + (skillLeft ? 'si' : 'no'));
 }
 
 /** Lanza node en silencio. Devuelve el Error SOLO si no pudo arrancar:
@@ -960,13 +955,9 @@ function main() {
     }
   }
 
-  // --- Junctions de compatibilidad (opencode 1.17.x) ---
-  // Se crean DESPUES de copiar .agents/ porque .opencode/skill apunta ahi.
-  const okAgent = ensureLink(path.join(projectPath, '.opencode', 'agent'), path.join(projectPath, '.opencode', 'agents'));
-  const okSkill = ensureLink(path.join(projectPath, '.opencode', 'skill'), path.join(projectPath, '.agents', 'skills'));
-  const bothOk = okAgent && okSkill;
-  console.log('  [' + (bothOk ? 'OK' : 'WARN') + '] Junctions compat 1.17.x: agent=' +
-    (okAgent ? 'ok' : 'no') + ' skill=' + (okSkill ? 'ok' : 'no'));
+  // --- Limpieza de junctions legacy (opencode 1.17.x) ---
+  // Ya no se crean: OpenCode >=1.14 lee .opencode/agents y .agents/skills nativamente.
+  cleanLegacyJunctions(projectPath);
 
   // ============================================================
   // FASE 4: ESTRUCTURA DOCS

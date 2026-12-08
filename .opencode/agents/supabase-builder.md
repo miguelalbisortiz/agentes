@@ -1,11 +1,16 @@
 ---
-description: Supabase builder that implements schema, migrations, Row Level Security, Edge Functions, Storage, Realtime and data access layers. Use PROACTIVELY when working with Supabase tables, RLS policies, SQL migrations, edge functions, storage buckets, channels/realtime, or Postgres queries. Pairs with the supabase MCP and the supabase-patterns skill.
+description: Implementa Supabase con esquema, migraciones, RLS, Edge Functions, Storage y realtime.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

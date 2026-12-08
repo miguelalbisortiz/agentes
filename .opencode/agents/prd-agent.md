@@ -1,17 +1,34 @@
 ---
-description: MANDATORY FIRST STEP for any non-trivial task. Product Requirements specialist. The primary agent MUST delegate to this agent before any planning, design, or implementation when the user requests a new feature, task, project, or system. Reads/creates `docs/PROJECT.md` for project context, runs an Understanding Protocol (active listening, intention map, ambiguity resolution, explicit confirmation), and produces a date+time-stamped `docs/prds/{YYYY-MM-DD_HHMM}-{name}.prd.md` artifact. Auto-triggers on: "build X", "create Y", "agregar Z", "implementar W", "hazme una app", "necesito una funcionalidad que...", "/plan" without prior PRD, or any non-trivial implementation request. DO NOT skip unless: pure Q&A, one-liner fix, bug report with repro, code review of existing changes, or user explicitly says "skip PRD" / "implementa directo".
+description: Convierte una petición no trivial en PRD con objetivos, alcance, criterios de aceptación y dudas resueltas.
 mode: subagent
-permission:
-  read: allow
-  glob: allow
-  grep: allow
-  write: allow
-  edit: allow
-  bash:
-    "ls *": allow
-    "cat *": allow
-    "test *": ask
-    "*": deny
+permissions:
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: write
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "ls *"
+    effect: allow
+  - action: shell
+    resource: "cat *"
+    effect: allow
+  - action: shell
+    resource: "test *"
+    effect: ask
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

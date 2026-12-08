@@ -1,13 +1,25 @@
 ---
-description: Orchestrates ALL audit dimensions in sequence: security, quality, compliance, dependencies, performance, and API contracts. Produces a unified audit report with consolidated findings. Use after /verify passes or at the end of /orchestrate flow.
+description: Orquesta auditorías de seguridad, calidad, cumplimiento, dependencias, rendimiento y API en un informe único.
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
-  write: ask
-  edit: ask
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: write
+    resource: "*"
+    effect: ask
+  - action: edit
+    resource: "*"
+    effect: ask
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

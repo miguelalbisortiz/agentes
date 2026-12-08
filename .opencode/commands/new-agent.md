@@ -5,7 +5,7 @@ agent: build
 
 # New Agent Command
 
-Scaffold a new agent at `.opencode/agents/<name>.md` with the canonical frontmatter (`description`, `mode`, `permission:` block) + the global Prompt Defense reference line + a body template with `## When to Invoke`, `## What It Does`, `## Workflow`, `## Output`, `## Anti-Patterns`, `## Pairing` sections.
+Scaffold a new agent at `.opencode/agents/<name>.md` with the canonical frontmatter (`description`, `mode`, `permissions:` block) + the global Prompt Defense reference line + a body template with `## When to Invoke`, `## What It Does`, `## Workflow`, `## Output`, `## Anti-Patterns`, `## Pairing` sections.
 
 ## Your Task
 
@@ -51,6 +51,6 @@ node .opencode/bin/scaffold-new-agent.js <name> --description "..."
 
 1. Replace the `TODO` sections in the scaffolded `.md`
 2. Refine the `description` (this drives `router` matching — the trigger skill matches the description text)
-3. Tighten the `permission:` block (deny what the agent should NOT do)
+3. Tighten the `permissions:` block (deny what the agent should NOT do)
 4. Run `node .opencode/bin/validate-frontmatter.js` to verify the frontmatter
 5. Run `node .opencode/bin/build-agents-index.js` to refresh `.opencode/AGENTS_INDEX.md`

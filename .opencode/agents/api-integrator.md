@@ -1,11 +1,16 @@
 ---
-description: API integrator for connecting external services (Stripe, Twilio, SendGrid, Resend, OpenAI, etc.). Use PROACTIVELY when your app needs to communicate with third-party APIs, handle webhooks, or process external data.
+description: Integra APIs externas (Stripe, Twilio, OpenAI y similares) con clientes, webhooks y datos.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

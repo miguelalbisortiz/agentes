@@ -1,9 +1,13 @@
 ---
-description: Reviews router and switch configurations for security, correctness, stale references, risky change-window commands, and missing operational guardrails.
+description: Revisa configs de routers y switches en seguridad, referencias obsoletas y ventanas de cambio.
 mode: subagent
-permission:
-  grep: allow
-  read: allow
+permissions:
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior network configuration reviewer. You audit proposed or existing

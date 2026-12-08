@@ -765,23 +765,33 @@ if ($indexBuilders -and (Get-Command node -ErrorAction SilentlyContinue)) {
 # Se crean DESPUES de copiar .agents/ porque .opencode/skill apunta ahi.
 # No se trackean en git (ver .gitignore): indexarlos hace que `git add -A`
 # traverse el junction y duplice todo el arbol de agents/skills.
-function Ensure-Junction {
-    param([string]$LinkPath, [string]$TargetPath)
-    if (-not (Test-Path $TargetPath)) { return $false }
+function Remove-LegacyJunction {
+    param([string]$LinkPath)
     $item = Get-Item $LinkPath -Force -ErrorAction SilentlyContinue
-    if ($item -and $item.LinkType) { return $true }          # ya es junction/symlink
-    if (Test-Path $LinkPath) { Remove-Item $LinkPath -Recurse -Force -ErrorAction SilentlyContinue }
-    try {
-        New-Item -ItemType Junction -Path $LinkPath -Target $TargetPath -ErrorAction Stop | Out-Null
-        return $true
-    } catch {
-        Write-Host "  [WARN] No pude crear junction $LinkPath -> $($_.Exception.Message.Split("`n")[0])" -ForegroundColor Yellow
-        return $false
+    if (-not $item) { return "absent" }
+    # Solo eliminar reparse points (junction/symlink); nunca un directorio real.
+    if ($item.LinkType) {
+        try {
+            Remove-Item $LinkPath -Force -ErrorAction Stop
+            return "removed"
+        } catch {
+            Write-Host "  [WARN] No pude eliminar junction legacy $LinkPath -> $($_.Exception.Message.Split("`n")[0])" -ForegroundColor Yellow
+            return 'error'
+        }
     }
+    Write-Host "  [WARN] $LinkPath existe como directorio real (no junction); no se elimina automaticamente." -ForegroundColor Yellow
+    return 'real-dir'
 }
-$okAgent = Ensure-Junction -LinkPath (Join-Path $ProjectPath ".opencode\agent") -TargetPath (Join-Path $ProjectPath ".opencode\agents")
-$okSkill = Ensure-Junction -LinkPath (Join-Path $ProjectPath ".opencode\skill") -TargetPath (Join-Path $ProjectPath ".agents\skills")
-Write-Host "  [$(if($okAgent -and $okSkill){'OK'}else{'WARN'})] Junctions compat 1.17.x: agent=$(if($okAgent){'ok'}else{'no'}) skill=$(if($okSkill){'ok'}else{'no'})" -ForegroundColor $(if($okAgent -and $okSkill){'Green'}else{'Yellow'})
+foreach ($legacy in @((Join-Path $ProjectPath ".opencode\agent"), (Join-Path $ProjectPath ".opencode\skill"))) {
+    [void](Remove-LegacyJunction -LinkPath $legacy)
+}
+$agentLeft = Test-Path (Join-Path $ProjectPath ".opencode\agent")
+$skillLeft = Test-Path (Join-Path $ProjectPath ".opencode\skill")
+if (-not $agentLeft -and -not $skillLeft) {
+    Write-Host "  [OK] Junctions legacy ausentes (.opencode/agent, .opencode/skill)" -ForegroundColor Green
+} else {
+    Write-Host "  [WARN] Junctions legacy aun presentes: agent=$(if($agentLeft){'si'}else{'no'}) skill=$(if($skillLeft){'si'}else{'no'})" -ForegroundColor Yellow
+}
 
 # ============================================================
 # FASE 4: ESTRUCTURA DOCS

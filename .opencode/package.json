@@ -4,6 +4,6 @@
   "private": true,
   "description": "Sin plugins npm: el pack trae plugins locales de la API V2 en .opencode/plugins/ (auto-cargados). El archivo queda por si algun dia hace falta una dependencia npm.",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   }
 }

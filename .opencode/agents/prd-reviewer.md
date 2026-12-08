@@ -1,12 +1,22 @@
 ---
-description: Audits completed PRDs against the current codebase to determine whether the planned behavior was actually delivered, partially delivered, or never built. Use when reviewing old PRDs in `docs/prds/`, when a user asks "did we ever ship X?", or before claiming completion of a feature from a stale PRD. Cross-checks PRD success criteria against observable code, tests, and reports.
+description: Audita PRDs antiguos contra el código para ver si se entregaron, en parte o nunca; úsalo antes de afirmar done.
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

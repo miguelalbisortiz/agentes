@@ -1,11 +1,16 @@
 ---
-description: Legacy code modernizer for migrating between frameworks, languages, or versions. Use PROACTIVELY when upgrading Angular to React, JavaScript to TypeScript, class components to hooks, or any legacy migration.
+description: Migra frameworks, lenguajes o versiones legacy (Angular a React, JS a TS, clases a hooks) con plan seguro.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

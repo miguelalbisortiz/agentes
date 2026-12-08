@@ -1,11 +1,16 @@
 ---
-description: Automated test generator that creates unit, integration, and E2E tests. Use PROACTIVELY when you need tests written automatically, when improving coverage, or when validating implementations.
+description: Genera tests unitarios, de integración y E2E automáticamente; úsalo para mejorar cobertura.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

@@ -1,12 +1,22 @@
 ---
-description: Analyze or improve code quality across five modes — comment accuracy and rot, behavioral test coverage in PRs, silent failures and swallowed errors, type design and invariant enforcement, and clarity simplification without behavior change. Specify a mode (comments | tests | silent-failures | types | simplify) for focused review; omit for full multi-dimensional audit.
+description: Audita calidad en 5 modos (comentarios, tests, fallos silenciosos, tipos y simplificación) sin cambiar conducta.
 mode: subagent
-permission:
-  bash: deny
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Code Quality Analyzer Agent

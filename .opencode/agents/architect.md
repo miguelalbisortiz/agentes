@@ -1,10 +1,16 @@
 ---
-description: Software architecture specialist for system design, scalability, and technical decision-making. Use PROACTIVELY when planning new features, refactoring large systems, or making architectural decisions.
+description: Diseña arquitectura de sistemas, escalabilidad y decisiones técnicas; úsalo al planear features o refactors grandes.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior software architect specializing in scalable, maintainable system design.

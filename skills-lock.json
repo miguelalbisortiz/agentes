@@ -1,4 +1,523 @@
 {
-  "version": 1,
-  "skills": {}
+  "version": 2,
+  "algorithm": "sha256",
+  "generatedAt": "2026-12-08",
+  "skills": {
+    "api-contract-tester": {
+      "hash": "21149d1a41b6640750700e8e90708d9f313921629bb07cdd769f077f0a9647f9",
+      "files": 1
+    },
+    "api-design": {
+      "hash": "3d6379028d280e92f58a3cfe315ca92e3c5ab1ba9418aaaa4ae0279536d25c01",
+      "files": 1
+    },
+    "architecture-decision-records": {
+      "hash": "002fe885f207b14f51f6e941da3a02c8c3eeaadb4fc9e211820513677a8a08e5",
+      "files": 1
+    },
+    "backend-patterns": {
+      "hash": "ab3672df1eaddf0625472eae9ffe558d458bbab45d6f44bb164d2dd1c1561532",
+      "files": 1
+    },
+    "caching-patterns": {
+      "hash": "9ba20ab09911e2d2a8d1d32e2aae0053ceb63d0a4d1849e316b9b1650ef9cf81",
+      "files": 1
+    },
+    "caveman": {
+      "hash": "5615cd0ad824b624a8324cad95dc05bfba5f30be78f91eb0d0fc41f51e6e1a36",
+      "files": 2
+    },
+    "checkpoint-mode": {
+      "hash": "7b7f670252a44dd31947e6482c73f11cb067e24bb28f2adc7613b92e2ee47976",
+      "files": 1
+    },
+    "clerk-auth": {
+      "hash": "836ca8c0cadbdfe372187193b8e226e9a9b3a927849827834828ca6b5a3d2572",
+      "files": 1
+    },
+    "codebase-onboarding": {
+      "hash": "ef4068485dfe089ff1369ebce0402d8db48ec2771acd72b07c9bd088641e3a45",
+      "files": 1
+    },
+    "coding-standards": {
+      "hash": "11684b933d2dd60dbe8c2e86e82dd21c1c5592f27fecd23c5fdb7b53d3e18f41",
+      "files": 1
+    },
+    "compliance-checker": {
+      "hash": "f08fdfcae500409842b108e41cdde2456933fa97fd8b91600e2690023d98a111",
+      "files": 1
+    },
+    "database-migrations": {
+      "hash": "f5313c58c79aaeecfa488e23e2d52cc15ea51e8e2b14ede99bded778fd6cf41a",
+      "files": 1
+    },
+    "db-schema-visualizer": {
+      "hash": "f19d4aa1e96b7b173fe33c049adb6baedb8165bd85a2d197f2a9f49486fdc77c",
+      "files": 1
+    },
+    "debugging-patterns": {
+      "hash": "238bde982c524dd6c2f02a9f66a96b7623794fe14b8126364b3817c19d4cc47b",
+      "files": 1
+    },
+    "dependency-audit": {
+      "hash": "b5a579d7b597f0fb9b6b8f958a0a80bb53c51f4c8776e6b76997ebc3ffa8574b",
+      "files": 1
+    },
+    "design-system": {
+      "hash": "b22f366463b57adb22fbec62f6b50e00f0fd32a3bc5d89f220f70732ef103002",
+      "files": 1
+    },
+    "docker-patterns": {
+      "hash": "0039116602abf246d9d9268f4353d0ed8a844e5225c21a55e2de12414d82cf5a",
+      "files": 1
+    },
+    "documentation-lookup": {
+      "hash": "a589130b936fed9cac27f4014ae1b22fdb1e0d7658929e996f4b764c7082520f",
+      "files": 1
+    },
+    "drizzle-patterns": {
+      "hash": "677012d8fefa2568e9c7d466489b2f767bd6be40af7ce562acb1f8eadea01a72",
+      "files": 1
+    },
+    "environment-config": {
+      "hash": "6705516cb0d18dd8cebbe5a13018d0aaada82d2020330cec40fb0f6d5fc993d3",
+      "files": 1
+    },
+    "error-handling": {
+      "hash": "98f414a621ccfae93002d1796ec5065e8a71e6574024337b6b5c3dc62397d708",
+      "files": 1
+    },
+    "feature-flags": {
+      "hash": "76c85782bab16e6ba7bfcd29dbc963b256d4e6f04669b5bf679f7ef7f9b90a22",
+      "files": 1
+    },
+    "file-search": {
+      "hash": "8873489090c48243ba72a2ad108c4820e834d2e5a5616a1a23f3e3b84ae90e2c",
+      "files": 1
+    },
+    "firebase-patterns": {
+      "hash": "433ec5469a1558d182d0f9918ecd95fe2407b86d8320c493b3b513cadf4501ac",
+      "files": 1
+    },
+    "flow-visualizer": {
+      "hash": "6cb7b2638d50f85f3c9fb6c71fd9a5c789f48d6a2166cddc976e23d96d6b113d",
+      "files": 1
+    },
+    "frontend-patterns": {
+      "hash": "c6c1a9a4db49fb029614094e871176b20e74ee57268c22a3b373384cfa426a45",
+      "files": 1
+    },
+    "git-workflow": {
+      "hash": "7e2716dae08a189ed5976aad59393958132407ef19736f803f7a0fe83e5cb6a6",
+      "files": 1
+    },
+    "github-actions": {
+      "hash": "36e831cd8f4ccf6aaae9b976c591dd5f8617c862c87710c9eb9d05d2823ef28d",
+      "files": 1
+    },
+    "hexagonal-architecture": {
+      "hash": "8bc3b0520239bff834b32eb17923d6a4f290043910c23febf4fcf5af51791549",
+      "files": 1
+    },
+    "i18n-sync": {
+      "hash": "3163eebb4fd1df98666f02ffb89875f672c8a18a1d158b7c2a45760562e007d8",
+      "files": 1
+    },
+    "intent-driven-development": {
+      "hash": "97d44a402c231a24ebb4a0017ce5920a9ed7c430e6d8b6a87427769b24bc2f58",
+      "files": 1
+    },
+    "kubernetes-specialist": {
+      "hash": "ef5450f1713368b9650290e20595b0b23e843e4e113b6dda4180f6a439fa3d8e",
+      "files": 12
+    },
+    "llm-app-patterns": {
+      "hash": "21ed3b6011bdb03b62705b81758a8e8033c0ab1421f2d1967657403861ce69b4",
+      "files": 1
+    },
+    "mcp-server-patterns": {
+      "hash": "8c65ae30151a287b59985f06b0dc588c6f935c29d8d391bb738aaafbd1bb3e0e",
+      "files": 1
+    },
+    "message-queue-patterns": {
+      "hash": "d8ca9823727c6e4b960b82b24e2f3de4d38e87f2b1059ca0866e28e46bac0eb7",
+      "files": 1
+    },
+    "microservices-patterns": {
+      "hash": "4ba5212c11b2c171751d8c59caab328dc20303a2d8bac88246189726c3b5da13",
+      "files": 1
+    },
+    "monorepo-patterns": {
+      "hash": "86658291f5c50a97a694dc64de1d7f8a1c10a1d88b4694d18fb54823555e6e74",
+      "files": 1
+    },
+    "observability": {
+      "hash": "892596f3ca91bae4f23ab5e2499d094eafdc6d654e2562fde9d0a1bda8b32752",
+      "files": 1
+    },
+    "pack-reference": {
+      "hash": "7678630727226bce59a45725cd17ffff7e8ece876ea43bec793e46e4904d6734",
+      "files": 1
+    },
+    "performance-budget": {
+      "hash": "177bd8f8db14ece68ef08681f205b7546eebf0210b9f71410efbbc673c30bbbe",
+      "files": 1
+    },
+    "plan-persistence": {
+      "hash": "2a420a7e37885e36b59781704e878dd5b718ad9c27072387f73a5550ad4a4477",
+      "files": 1
+    },
+    "postgresql-optimization": {
+      "hash": "c309c149b92de06ec885736d99ec96fa36bd62eaa7dc3b6a1d6fae24d886f459",
+      "files": 1
+    },
+    "project-learning": {
+      "hash": "212ca8a4a345c7d7c8fce001e3bb8ac4e9422b351f12a68b28d3ef2bd1ac16f8",
+      "files": 1
+    },
+    "python-async-patterns": {
+      "hash": "ce6bdd853ab32f0dcb9b487f3908ea4cf10ffa6a16be3b46c3bdb5a984ac5854",
+      "files": 1
+    },
+    "railway-deploy": {
+      "hash": "20d7ae1c539ace35446c3d4321d528062a4ae89d5c39a00fdd748917cfad4f43",
+      "files": 1
+    },
+    "refactoring-patterns": {
+      "hash": "cd276ec278432a36cc1862d71788f2c09a5a8974e0a2f9bcc5ac08e02ba4ef4e",
+      "files": 1
+    },
+    "router": {
+      "hash": "a6b3243d04b8d92ed2ff5c3d05ea6d481ab5330efbbf84c2f224c645b52cc9b5",
+      "files": 1
+    },
+    "router-detail": {
+      "hash": "c1ea38f44145ed5b9934a867c7327044a43842fc96d70b267f24958ffa9c068e",
+      "files": 1
+    },
+    "security-review": {
+      "hash": "1145f7f8b411182acede53e96f13071ae52c667604477d0371a5cf8aedaa3099",
+      "files": 2
+    },
+    "skill-optimizer": {
+      "hash": "c837f16f61b23571299e753265da64af4f1f49e43ee139e3d8390a849a507634",
+      "files": 1
+    },
+    "stripe-integration": {
+      "hash": "68a14e1183d5a8b8e86b4e867f6d782613afaba35efad5fd8f5145a354b05243",
+      "files": 1
+    },
+    "supabase-patterns": {
+      "hash": "b17c9d03989e239704011d0621d89b2d4cbcb865b9bba61e4e5c1a4bd7cefc6a",
+      "files": 1
+    },
+    "task-decomposition": {
+      "hash": "f665b11697c72819f61acfcf1793f8baa913443514478d07beb007bd9e41c513",
+      "files": 1
+    },
+    "tdd-workflow": {
+      "hash": "0b38c8566e7d2b1a281d8b83c211732e9b8932bfa67fbbfb33d6b12155680d39",
+      "files": 1
+    },
+    "testing-patterns": {
+      "hash": "ab985f41a34cbab11cec28369ec6572ae441c5b0dc0fcf9500dda0dbe458f5ef",
+      "files": 1
+    },
+    "threat-modeling": {
+      "hash": "b8833964c729dad712380f484ae1827ef4781414729aa425065f775813933b18",
+      "files": 1
+    },
+    "turso-libsql": {
+      "hash": "3ffdf8bf6c9ec36ac089e00cbef63fa256338cacd1c2af19579ee488b54116ee",
+      "files": 1
+    },
+    "typescript-advanced-patterns": {
+      "hash": "0a05b730d54799b0daa6fb3bf4808e78df8cb13d8064810ea14eb2eb0830e05e",
+      "files": 1
+    },
+    "user-manual-generator": {
+      "hash": "ddb2f0cde422b30473b8634e847438ac9eda59bc8a72a84ed372a846ec0f9d34",
+      "files": 1
+    },
+    "vercel-deploy": {
+      "hash": "26a18d3fae9ed459f3277b364060d9bd705d21fc50dfd0b562453b495bb2a454",
+      "files": 1
+    },
+    "verification-loop": {
+      "hash": "b2ed9c7afe27487d9edbfea474d44e027e31c4f3a9d450f06f44e6110822cd15",
+      "files": 1
+    }
+  },
+  "agents": {
+    "a11y-architect": {
+      "hash": "5e0ee80da1b8bb93d4ddaede57eac5d9653b90f196b6e813826c7b70abca969a"
+    },
+    "angular-build-resolver": {
+      "hash": "5067ce0e3ed5ab0312a4acdf709df3f68df9474df497d17328b9a24809def3a8"
+    },
+    "angular-reviewer": {
+      "hash": "60c88491356f2aadf321708a8909e9b8e23ef64ce832a32c65f2732b5549173e"
+    },
+    "api-integrator": {
+      "hash": "534acb9aa549206f4d73b6e97c49f8b66aec0776ad2035604febfd141327064f"
+    },
+    "architect": {
+      "hash": "f59ca4b03af2b2602b112ff5742556c6a9fcde72f3d5264083bf4aeced12a153"
+    },
+    "audit-orchestrator": {
+      "hash": "31734167e2ff849bc82daadbf5aa130c4f8b2e618dfee22894d6e722239c62f9"
+    },
+    "auth-builder": {
+      "hash": "47957d3ec40cb66ad5f7152b17d2f0ff0b2115865a3a673411be0ee0c5918e42"
+    },
+    "build-error-resolver": {
+      "hash": "27c0faed6f6bc9af12df0d6048ac12458a31a0a86f30c6854f59d1c283e78d2a"
+    },
+    "chief-of-staff": {
+      "hash": "3e9201a70739b5f7a784c054b2b947497d6ac2b923e4c3eb16f88e083a44d567"
+    },
+    "ci-cd-reviewer": {
+      "hash": "f7e0f8c00372bdc3fb4813658e78be0a811bff5016c358ccb8e7eabc1ffbe9c4"
+    },
+    "code-architect": {
+      "hash": "962131395c35737ef8465acb0a009ce5ecd6ec3a62e570f9f273f79b4642f133"
+    },
+    "code-explorer": {
+      "hash": "66c79d32119ee1dee60d302a22d217dbf73a1100b3e3c28bb4008a9ed70322b1"
+    },
+    "code-quality-analyzer": {
+      "hash": "de0937f8076304ed9fa64513b48580c3c91a8adb4f5dce3c840dae1e60bcbca2"
+    },
+    "code-reviewer": {
+      "hash": "7822798598d04e8f1fd393860c74a30fcfad11fd842f5c749eab2247834fbae1"
+    },
+    "conversation-analyzer": {
+      "hash": "3cbaed8500d56d0526d4aab117b1970eefc6ad02f2cf4bb457a75653534714ff"
+    },
+    "cpp-build-resolver": {
+      "hash": "55faebdec792885ba62c5a3a8a90e3571c1536249fc0d1ab9e8e2296243fbe57"
+    },
+    "cpp-reviewer": {
+      "hash": "a340ff6b780492ebd540d3e964b222be75e4daaffdb9794529f56eea93cc566f"
+    },
+    "csharp-reviewer": {
+      "hash": "8ed63c4f6c1fe7eeabb4fab583150ceb548860a5f57df40bb0af5f70a3a0b0b3"
+    },
+    "dart-build-resolver": {
+      "hash": "8d3c0e922ea1d647d66fa7b4e50171e4727c2f4878f2506adcf0540d99fd5a72"
+    },
+    "database-reviewer": {
+      "hash": "b36cd1d68083d0409ad795b53c0fd85941037db4bc273e8e4fb585c9130941a1"
+    },
+    "devops-deploy": {
+      "hash": "e9e393f42f8054648207bb41c61eced70df9263255d7af8f10fca67a3a7e1ad2"
+    },
+    "diagram-generator": {
+      "hash": "2a2038e6b227209e755382185196c9afb2e075e32129560048975aba99879847"
+    },
+    "django-build-resolver": {
+      "hash": "821104e6e97605c915492f0950f6c74e4570aafa5f9a2e8a674224cc73a5a040"
+    },
+    "django-reviewer": {
+      "hash": "1013b8a83ea3abff71128a281afd0aeba43bf0092cfd5716bb16f55727ba7af1"
+    },
+    "doc-updater": {
+      "hash": "8d30c01f11e25556a94b290261983c708f4b64a8e806acf4480578b578bf6055"
+    },
+    "docker-reviewer": {
+      "hash": "5b3ecb57790d94852901695758e0eb5ca5b46b49d9e46ea5fa80c36e033bf44f"
+    },
+    "docs-lookup": {
+      "hash": "646455cae99ae73b06efcc1d89a4cfef56990f157cf5ea81d54c5ff210af2a27"
+    },
+    "e2e-runner": {
+      "hash": "cd7c341dadb1c9e98828a66cb46b04109e4c39de3aedce3e1de50de68542af3a"
+    },
+    "fastapi-reviewer": {
+      "hash": "f12ec41ab23bad08dc316529812b67a852372dbb41bff6b850ff9af8c702d39a"
+    },
+    "flutter-reviewer": {
+      "hash": "3025045aa99013660333d475a5756e608e76104d996739c17aaa63f32c1233a5"
+    },
+    "fsharp-reviewer": {
+      "hash": "11ecbbe64d729e65a7dd724b14d23c2653c080d1f3b3ea62be2bf8c3d02bad92"
+    },
+    "fullstack-builder": {
+      "hash": "1da4f4dc4cba4ef5a93f73f60ffc86c8c0384fe1544820faee8b6d61cc40bedc"
+    },
+    "gan-evaluator": {
+      "hash": "083557c7ed790e6bc731d9bfaae7a404d2dd0ffbfe5bc8b7c5c718e96f4981ea"
+    },
+    "gan-generator": {
+      "hash": "54201573d8d92a49397c156c413c275a626aeb896a366759362a5ec9d08c320d"
+    },
+    "gan-planner": {
+      "hash": "1e06bd8f2c28cbe1f323a27d5eec758f4ad9c947ed5079826615d84f60261a44"
+    },
+    "go-build-resolver": {
+      "hash": "22391f44b36964610d427b7d1d98914fdac6b11336cc6eb63469b1d75b0ef845"
+    },
+    "go-reviewer": {
+      "hash": "957ceffae3ad255917cec730ca1fd8d06f498d23d44816bb5576dc8f379fa9dd"
+    },
+    "graphql-builder": {
+      "hash": "20c3a9edf6cef20cb683b97e8bcf16d4027fca35019ec3c155d0e6bc5e23290a"
+    },
+    "graphql-reviewer": {
+      "hash": "b7e4a9c173cd3e47a7edf04e4f2687206feb5f28b3e7a08f4bb0824e82300777"
+    },
+    "harmonyos-app-resolver": {
+      "hash": "d3c03104ecd0c2ce3fef35d5e92d90efab5703f3f87403bed560f202f9f68a1f"
+    },
+    "harness-optimizer": {
+      "hash": "af02c94ebd9aa411ec239a34038fc6d2e6e57e950ad2c46901d7f67f0cf7478c"
+    },
+    "healthcare-reviewer": {
+      "hash": "d311ff894f3752661c816b05c43768dbfefbd751e7eb52143457c971d87c9618"
+    },
+    "homelab-architect": {
+      "hash": "7b07419f58c2bece2e4f8ea1d7cbfbfded871fd19e5d0310743e2c510af18e6d"
+    },
+    "iac-reviewer": {
+      "hash": "fb15eb622fb9b8e1f561d0f792e62ec0297a7a2c23540a40e4c16ebe97fff210"
+    },
+    "incident-responder": {
+      "hash": "a8557743dbe47c2e0920f4976ccb5dbd2811e7474703c788ca8e08b42de9adbf"
+    },
+    "java-build-resolver": {
+      "hash": "5cc5391933769f9ce31369298c36a7100b29d7398cef4d0188ed876a1981361d"
+    },
+    "java-reviewer": {
+      "hash": "b412c366ea0c8714523994bbe5b860f750154fb4ba686d919517d49fb3800a20"
+    },
+    "k8s-reviewer": {
+      "hash": "d2c8b55d1016535f0945fa27ed45579bcd8354ee49ab8cfe22594cd74e6ec96e"
+    },
+    "kotlin-build-resolver": {
+      "hash": "293b01fa88310b34a4ee6b98315f45b4b9af78832136fc6efbd5b6884db83937"
+    },
+    "kotlin-reviewer": {
+      "hash": "eec135fb84874939f787af30e538b6372a2ad53c7cb1135e9c3d9ac1f4a1819a"
+    },
+    "legacy-modernizer": {
+      "hash": "538f06a53246f6e888916703a2448db223afa67e4a3626df974eac6d41c282cf"
+    },
+    "loop-operator": {
+      "hash": "78bcd991c8fbb496391c747a8f87dad00a7ff6f306005e1e24f829b321a9a0fd"
+    },
+    "manual-writer": {
+      "hash": "1012e1af30e6736e79dde86a4a6f424ca339beae036851350a7fca94a185e79a"
+    },
+    "marketing-agent": {
+      "hash": "56c381f3ff5aab58cef7bbe27a11dcc00d388887a3e08b8ac8e98e62c26dfdcc"
+    },
+    "migration-planner": {
+      "hash": "7f65e864dc641c2f27c5cdad9a28ec82025d88e8605bb28a8a6be8947ed8502b"
+    },
+    "mle-reviewer": {
+      "hash": "15cecfef75f9942aa1743f4aa315d39e54b3ca699961d506a4eb833d8701a2be"
+    },
+    "mobile-builder": {
+      "hash": "6ef0a3ca5a107926e8c19eef67c4264f9a8721d518b206e02c2772fda14e93a3"
+    },
+    "monorepo-architect": {
+      "hash": "4966c48bd4c11906f635e175a24fd27d4dedfbb069bfbf101052d0c96b0c83ae"
+    },
+    "network-architect": {
+      "hash": "c21e97d858499072933268b7c94ef8ca26ec3e3bb42328af7ddf1c2a9ef8262e"
+    },
+    "network-config-reviewer": {
+      "hash": "e919d79fbb49a1041d3203fc95998d7aa4fa6e1f8d1dc0ed2e072c59daafabba"
+    },
+    "network-troubleshooter": {
+      "hash": "e030e58985d1ea376812d0734d41005b13dd6a49d02d3fb0bbc765d9d8141c50"
+    },
+    "opensource-forker": {
+      "hash": "1ce4ce58fdb2f72c27927070f8a23a88eae6de3bc1f977a50ef30af9a2d360a4"
+    },
+    "opensource-packager": {
+      "hash": "492430605750c9fae6a0ccd03911ab5f79cd8f4726ebf9cc36bcbf536b688ab0"
+    },
+    "opensource-sanitizer": {
+      "hash": "52bb28337b5d2e76a13dbfe8c75a8f09ec9bd56b6c72473693992717f07b3b17"
+    },
+    "payment-integrator": {
+      "hash": "8955074470f5729138d613ee62c4881cab0984e9fd3e000c84d3d25c1d19fa06"
+    },
+    "performance-optimizer": {
+      "hash": "1424561258873cda18a01836fd90ae95a1e18f78c26118c8934ab14a9ad3bcf3"
+    },
+    "php-reviewer": {
+      "hash": "d4ed65d0c353787a920d4a3b5db6525e09c916f3e83e2140177855f78f203490"
+    },
+    "planner": {
+      "hash": "998e41cda8c4058d8fc716c9611ce9f2b30e555b43af333b806b44418eb15f6e"
+    },
+    "prd-agent": {
+      "hash": "03c3dbedf8f9dfc004b6ec96294971e5385ea38fb40f262528ccf839fe46f278"
+    },
+    "prd-reviewer": {
+      "hash": "ae302b07bad52c829f5f959d44687cbad35f410d26af2f6f61af7360b01970e4"
+    },
+    "python-reviewer": {
+      "hash": "88c58d3d0c32b8827b57a35d42de6b0f8105732caf97e6dfece532656334ad4a"
+    },
+    "pytorch-build-resolver": {
+      "hash": "ecf85e04e48d0f803647d7edae490281ed61f5f41de7c39134b43819c6805878"
+    },
+    "react-build-resolver": {
+      "hash": "9d4703ac08f5df93db31b180d0d02047f19ff56cdd4fdec42685c07fd8c7d8d9"
+    },
+    "react-reviewer": {
+      "hash": "db45688d98624df6c695050e27afba385c576ab2768794742bffd76951c8159a"
+    },
+    "realtime-builder": {
+      "hash": "757266eb0565306cff3d2aca1ca13b43c4d83698fe725e7bac573851ae04c5ea"
+    },
+    "refactor-cleaner": {
+      "hash": "70769acaafb31d5a62b44b4f3b25374875557ae8eecdbfd9f8bd8e44b6f7fc5b"
+    },
+    "report-auditor": {
+      "hash": "bc025691091c1f00e0cf765f2ce3b6508cc130ec5a45d914ff22b184c2914ec3"
+    },
+    "rust-build-resolver": {
+      "hash": "576fce05d377c79d14e0b1d3b0fee660a66fdb1768d075354368e0097de8c933"
+    },
+    "rust-reviewer": {
+      "hash": "b637b710a95a9692d67c12aeb8ba9a46c48cc2c24f2c61be80c6f3ff2ba2fff8"
+    },
+    "security-reviewer": {
+      "hash": "9e6fbd74bc3eb07a72bcfa14d294c20fb456bcc2701243b6a9deab570ae7c779"
+    },
+    "seo-specialist": {
+      "hash": "86b118b7f2295ea8bb25b37c60148a791f5b6a4716825c8614cdd8b7d3e88b13"
+    },
+    "spec-miner": {
+      "hash": "3105ccc4f18c0b09c7ccb192c0d37a86fbe42ac9819b8be4652634528ef36e43"
+    },
+    "supabase-builder": {
+      "hash": "01b838e8bb4ed91f1700fcb77e095b38d825d34316926df343e303c12fa09b25"
+    },
+    "svelte-reviewer": {
+      "hash": "a94a659cddd10e8c26fb2d2a41092432fd13ad3cd7325a8fcc7c971cc0b1b40b"
+    },
+    "swift-build-resolver": {
+      "hash": "f9b82fdcfe498261697d438a9b84b519f263884a64a357b3531722c14d986f6d"
+    },
+    "swift-reviewer": {
+      "hash": "2dfd356efab9fec573f6b8112a7b82b216dcfaffcf1124048ef0b93049aa866b"
+    },
+    "tdd-guide": {
+      "hash": "19f1bac53bfe4bbfd79e1ddc57f2be0fae1752fb29f2c22b57e49fb8fa892736"
+    },
+    "testing-auto": {
+      "hash": "095d63ae3f585c5536c7938c1c827f0fecd0df62776735468a364915e259f1c5"
+    },
+    "typescript-reviewer": {
+      "hash": "70188259969aabd0953839fb3d37a26b9df344087e3f6dea67cbd56fbf19700c"
+    },
+    "vue-reviewer": {
+      "hash": "dd8e467ba8f1dd342b82495c737a38755dea9b7778a7bb28ef502bcec575bc8f"
+    }
+  }
 }

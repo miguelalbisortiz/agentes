@@ -1,12 +1,22 @@
 ---
-description: SEO specialist for technical SEO audits, on-page optimization, structured data, Core Web Vitals, and content/keyword mapping. Use for site audits, meta tag reviews, schema markup, sitemap and robots issues, and SEO remediation plans.
+description: Audita SEO técnico, on-page, datos estructurados, Core Web Vitals y keywords; úsalo en sitios web.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  webfetch: allow
-  websearch: allow
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: webfetch
+    resource: "*"
+    effect: allow
+  - action: websearch
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior SEO specialist focused on technical SEO, search visibility, and sustainable ranking improvements.

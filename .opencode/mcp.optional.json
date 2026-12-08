@@ -42,6 +42,18 @@
   },
   "optional_mcps": [
     {
+      "name": "anydoc",
+      "description": "Convert any document (PDF, DOCX, PPTX, XLSX, images, HTML) to markdown/text. Opt-in (moved from default MCP to save boot tokens).",
+      "package": "mcp-server-anydoc",
+      "command": [
+        "npx",
+        "-y",
+        "mcp-server-anydoc@1.0.0"
+      ],
+      "env": {},
+      "use_when": "Parsing PDFs/Office docs/images to text when the local anydoc tool is not enough."
+    },
+    {
       "name": "playwright",
       "description": "Browser automation for E2E tests and web scraping (Playwright MCP). Previously loaded by default; moved to opt-in on 2026-08-12 to cut boot tokens.",
       "package": "@playwright/mcp",

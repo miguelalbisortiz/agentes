@@ -1,10 +1,16 @@
 ---
-description: Deeply analyzes existing codebase features by tracing execution paths, mapping architecture layers, and documenting dependencies to inform new development.
+description: Analiza una feature del código trazando rutas de ejecución, capas y dependencias; úsalo antes de implementar.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Code Explorer Agent

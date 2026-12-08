@@ -110,7 +110,7 @@ system prompt y permisos (revisión de código, auditoría de seguridad, plannin
 **Reglas de frontmatter** (las aplica `validate-frontmatter.js`):
 - `description` (requerido, tercera persona, qué + cuándo)
 - `mode: subagent` (requerido)
-- `permission:` (recomendado)
+- `permissions:` (recomendado)
 
 ## Ejemplos de ruteo
 

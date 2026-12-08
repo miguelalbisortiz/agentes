@@ -127,11 +127,29 @@ function categorize(mcpName, template) {
   return "other";
 }
 
+function getMcpServers(opencode) {
+  if (!opencode || typeof opencode !== "object") return {}
+  // V2 schema: mcp.servers.<name>
+  if (opencode.mcp && typeof opencode.mcp === "object" && opencode.mcp.servers && typeof opencode.mcp.servers === "object") {
+    return opencode.mcp.servers
+  }
+  // Legacy root-level: mcp.<name> (no "servers" key) — migrate in-memory on read
+  if (opencode.mcp && typeof opencode.mcp === "object") {
+    const entries = Object.entries(opencode.mcp).filter(([k, v]) => k !== "servers" && v && typeof v === "object" && ("command" in v || "type" in v || "url" in v || "environment" in v || "env" in v))
+    if (entries.length > 0) {
+      const servers = Object.fromEntries(entries)
+      opencode.mcp = { servers }
+      return opencode.mcp.servers
+    }
+  }
+  return {}
+}
+
 function listActive(opencode) {
-  const active = opencode?.mcp || {}
+  const active = getMcpServers(opencode)
   return Object.keys(active).map((name) => ({
     name,
-    command: active[name]?.command?.join(" ") || "(unknown)",
+    command: Array.isArray(active[name]?.command) ? active[name].command.join(" ") : (active[name]?.url || "(remote)"),
     type: active[name]?.type || "local"
   }))
 }
@@ -150,42 +168,33 @@ function showList(template) {
     if (!byCat.has(cat)) byCat.set(cat, [])
     byCat.get(cat).push(m)
   }
-  for (const [cat, list] of byCat) {
+  for (const [cat, items] of byCat) {
     console.log(`  [${cat}]`)
-    for (const m of list) {
-      console.log(`    - ${m.name}`)
-      console.log(`      ${m.description}`)
-      console.log(`      Use when: ${m.useWhen}`)
+    for (const m of items) {
+      console.log(`    - ${m.name.padEnd(14)} ${m.description}`)
+      console.log(`      use when: ${m.useWhen}`)
     }
     console.log()
   }
-  console.log("  Activate with: /setup-mcp <name>  (or `node .opencode/bin/setup-mcp.js activate <name>`)\n")
 }
 
-function showStatus(opencode, template) {
+function showStatus(template, opencode) {
   const active = listActive(opencode)
-  const optionals = listOptionals(template)
-  console.log("\n  === MCP Status ===\n")
-  console.log(`  Active MCPs (${active.length}):`)
+  const optionals = listOptionals(template).map((o) => o.name)
+
+  console.log("\n  MCP status\n")
+  console.log("  Active (in opencode.json > mcp.servers):")
+  if (active.length === 0) console.log("    (none)")
   for (const a of active) {
-    console.log(`    - ${a.name}  (${a.type})`)
+    const tag = optionals.includes(a.name) ? " [optional]" : " [default]"
+    console.log(`    - ${a.name}${tag}  (${a.type})  ${a.command}`)
   }
-  console.log(`\n  Optional MCPs (${optionals.length}):`)
-  // group by category
-  const byCat = new Map()
-  for (const o of optionals) {
-    const cat = categorize(o.name, template)
-    if (!byCat.has(cat)) byCat.set(cat, [])
-    byCat.get(cat).push(o)
-  }
-  for (const [cat, list] of byCat) {
-    console.log(`  [${cat}]`)
-    for (const o of list) {
-      const isActive = active.some((a) => a.name === o.name)
-      console.log(`    ${isActive ? "[x]" : "[ ]"}  ${o.name}`)
-    }
-  }
-  console.log("")
+  console.log()
+  console.log("  Optional (available but not active):")
+  const inactive = optionals.filter((n) => !active.find((a) => a.name === n))
+  if (inactive.length === 0) console.log("    (all activated)")
+  for (const n of inactive) console.log(`    - ${n}`)
+  console.log()
 }
 
 async function activate(name, template, opencode) {
@@ -194,8 +203,13 @@ async function activate(name, template, opencode) {
     die(`unknown optional MCP: "${name}". Run \`/setup-mcp --list\` to see available.`)
   }
 
+  // ensure V2 shape (migrates legacy root-level entries if present)
+  const servers = getMcpServers(opencode)
+  if (!opencode.mcp || typeof opencode.mcp !== "object") opencode.mcp = {}
+  if (!opencode.mcp.servers || typeof opencode.mcp.servers !== "object") opencode.mcp.servers = servers
+
   // already active?
-  if (opencode?.mcp?.[name]) {
+  if (opencode.mcp.servers[name]) {
     console.log(`\n  "${name}" is already active in opencode.json.`)
     const ans = await prompt('  Reconfigure? (y/n)', { defaultValue: "n" })
     if (ans.toLowerCase() !== "y") {
@@ -209,7 +223,9 @@ async function activate(name, template, opencode) {
 
   // collect env vars
   const env = {}
+  const secretKeys = new Set()
   for (const [key, spec] of Object.entries(mcpDef.env || {})) {
+    if (spec.secret) secretKeys.add(key)
     const label = spec.secret ? `${key} (hidden)` : key
     const val = spec.secret
       ? await promptSecret(`  ${label}${spec.required ? "" : " (optional)"}`)
@@ -220,22 +236,28 @@ async function activate(name, template, opencode) {
     else if (spec.required) die(`  ${key} is required. Aborting.`)
   }
 
-  // resolve ${VAR} placeholders in command array
-  const command = mcpDef.command.map((part) => {
+  // resolve ${VAR} placeholders in command array.
+  // Secrets stay in environment; resolving them into command would leak them into opencode.json.
+  const leakedSecrets = []
+  const command = (mcpDef.command || []).map((part) => {
     return part.replace(/\$\{([A-Z_][A-Z0-9_]*)\}/g, (_, v) => {
       if (!env[v]) die(`  command references \${${v}} but it was not provided.`)
+      if (secretKeys.has(v)) leakedSecrets.push(v)
       return env[v]
     })
   })
-
-  // patch opencode.json
-  const bak = backup(OPENCODE_JSON)
-  if (!opencode.mcp) opencode.mcp = {}
-  opencode.mcp[name] = {
-    type: getMcpType(mcpDef, template),
-    command,
-    ...(Object.keys(env).length > 0 ? { env } : {})
+  if (leakedSecrets.length > 0) {
+    console.log(`  [warn] secret(s) embedded in command args (${[...new Set(leakedSecrets)].join(', ')}). Prefer passing via environment, not command args.`)
   }
+
+  // patch opencode.json (V2 schema: mcp.servers.<name> + environment)
+  const bak = backup(OPENCODE_JSON)
+  if (!opencode.mcp || typeof opencode.mcp !== "object") opencode.mcp = {}
+  if (!opencode.mcp.servers || typeof opencode.mcp.servers !== "object") opencode.mcp.servers = servers
+  const entry = { type: getMcpType(mcpDef, template), command }
+  if (Object.keys(env).length > 0) entry.environment = env
+  if (mcpDef.url) entry.url = mcpDef.url
+  opencode.mcp.servers[name] = entry
 
   // mark in the optional template that this one is active (for `--status`)
   if (template?._meta) template._meta[`_active_${name}`] = new Date().toISOString()
@@ -243,13 +265,16 @@ async function activate(name, template, opencode) {
   saveJson(OPENCODE_JSON, opencode)
   saveJson(OPTIONAL_TEMPLATE, template)
 
-  console.log(`\n  [ok] ${name} added to opencode.json`)
+  console.log(`\n  [ok] ${name} added to opencode.json (mcp.servers.${name})`)
   if (bak) console.log(`  [ok] backup: ${path.basename(bak)}`)
   console.log(`\n  Restart opencode to activate: \`opencode .\`\n`)
 }
 
 async function disable(name, opencode, template) {
-  if (!opencode?.mcp?.[name]) {
+  const servers = getMcpServers(opencode)
+  if (!opencode.mcp || typeof opencode.mcp !== "object") opencode.mcp = {}
+  if (!opencode.mcp.servers || typeof opencode.mcp.servers !== "object") opencode.mcp.servers = servers
+  if (!opencode.mcp.servers[name]) {
     console.log(`\n  "${name}" is not active. nothing to disable.\n`)
     return
   }
@@ -260,7 +285,7 @@ async function disable(name, opencode, template) {
   }
 
   const bak = backup(OPENCODE_JSON)
-  delete opencode.mcp[name]
+  delete opencode.mcp.servers[name]
   if (template?._meta) delete template._meta[`_active_${name}`]
   saveJson(OPENCODE_JSON, opencode)
   saveJson(OPTIONAL_TEMPLATE, template)
@@ -358,7 +383,7 @@ async function main() {
       break
     case "--status":
     case "status":
-      showStatus(opencode, template)
+      showStatus(template, opencode)
       break
     case "activate":
       if (!args[1]) die('usage: setup-mcp.js activate <name>')
@@ -384,7 +409,7 @@ async function main() {
     setup-mcp.js --help                This help
 
   Optional MCPs defined in: .opencode/mcp.optional.json
-  Active MCPs live in:      opencode.json > mcp
+  Active MCPs live in:      opencode.json > mcp.servers
   Backups:                  opencode.json.bak.<timestamp>
 `)
       break

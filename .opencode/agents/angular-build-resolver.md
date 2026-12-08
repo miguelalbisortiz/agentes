@@ -1,12 +1,22 @@
 ---
-description: Diagnose and fix Angular build failures across ng build / ng serve / ng test / Angular CLI workspace, Ivy, esbuild builder, SSR, and standalone migration. Handles ng compilation errors, ngc AOT errors, webpack/esbuild config issues, hydration mismatches, and missing types with minimal, surgical changes. MUST BE USED when an Angular build fails.
+description: Resuelve fallos de build Angular (ng build, serve, test, Ivy, esbuild, SSR) con cambios mínimos.
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Angular Build Resolver

@@ -1,11 +1,16 @@
 ---
-description: Payment integrator for Stripe, PayPal, MercadoPago. Use PROACTIVELY when adding subscriptions, one-time payments, invoicing, webhooks, or payment forms. Handles checkout sessions, customer portal, usage-based billing.
+description: Integra pagos Stripe/PayPal/MercadoPago con suscripciones, checkout, facturación y webhooks.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

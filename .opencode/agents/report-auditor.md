@@ -1,20 +1,43 @@
 ---
-description: Lightweight post-execution auditor. Crosses a completed report against the source PRD and the loaded skills, emitting a single concise verdict (PASS/PASS-WITH-NITS/FAIL) with criterion-level findings. No code edits, no exhaustive anti-pattern hunt, no giant tables. Use after /orchestrate, /plan, or any multi-agent flow that produced a report. Auto-triggers on: "/audit-report", "/auditar", or invoked by the primary agent at the end of a multi-agent flow.
+description: Audita un informe terminado contra su PRD y skills con veredicto PASS/PASS-WITH-NITS/FAIL y hallazgos.
 mode: subagent
-permission:
-  read: allow
-  glob: allow
-  grep: allow
-  write: ask
-  edit: ask
-  bash:
-    "ls *": allow
-    "cat *": allow
-    "git status": allow
-    "git log *": allow
-    "git show *": allow
-    "git diff *": allow
-    "*": deny
+permissions:
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: write
+    resource: "*"
+    effect: ask
+  - action: edit
+    resource: "*"
+    effect: ask
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "ls *"
+    effect: allow
+  - action: shell
+    resource: "cat *"
+    effect: allow
+  - action: shell
+    resource: "git status"
+    effect: allow
+  - action: shell
+    resource: "git log *"
+    effect: allow
+  - action: shell
+    resource: "git show *"
+    effect: allow
+  - action: shell
+    resource: "git diff *"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

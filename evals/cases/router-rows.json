@@ -1,11 +1,11 @@
 {
   "generatedFrom": ".agents/skills/router/SKILL.md",
-  "created": "2026-12-04_19:50",
-  "maxBytes": 10000,
-  "bytes": 9655,
+  "created": "2026-12-08_02:07",
+  "maxBytes": 7500,
+  "bytes": 7482,
   "rows": [
     {
-      "triggers": "\"build X\" / \"add feature\" (new work)",
+      "triggers": "\"build X\" / new feature",
       "targets": [
         "prd-agent",
         "planner",
@@ -13,15 +13,15 @@
       ]
     },
     {
-      "triggers": "\"plan implementation of X\"",
+      "triggers": "\"plan implementation\" / \"break down tasks\"",
       "targets": [
         "planner",
         "code-architect",
-        "architect"
+        "task-decomposition"
       ]
     },
     {
-      "triggers": "\"design the system\" / architecture decision",
+      "triggers": "\"design system\" / architecture decision",
       "targets": [
         "code-architect",
         "architect",
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "triggers": "\"mine specs\" / código heredado sin PRD",
+      "triggers": "\"mine specs\" / legacy sin PRD",
       "targets": [
         "spec-miner",
         "code-explorer",
@@ -44,31 +44,11 @@
       ]
     },
     {
-      "triggers": "\"generate diagram of the system\"",
-      "targets": [
-        "diagram-generator",
-        "flow-visualizer"
-      ]
-    },
-    {
-      "triggers": "\"show database ERD\"",
-      "targets": [
-        "diagram-generator",
-        "db-schema-visualizer"
-      ]
-    },
-    {
-      "triggers": "\"review the PRD\"",
+      "triggers": "\"review the PRD\" / \"audit report vs PRD\"",
       "targets": [
         "prd-reviewer",
+        "report-auditor",
         "planner"
-      ]
-    },
-    {
-      "triggers": "\"break down X into tasks\"",
-      "targets": [
-        "planner",
-        "task-decomposition"
       ]
     },
     {
@@ -79,17 +59,18 @@
       ]
     },
     {
-      "triggers": "\"review / design monorepo (Turborepo, Nx, pnpm)\"",
+      "triggers": "\"review/design monorepo\"",
       "targets": [
         "monorepo-architect",
         "monorepo-patterns"
       ]
     },
     {
-      "triggers": "\"generate spec for X\" (autonomous loop)",
+      "triggers": "\"generate diagram\" / \"show ERD\"",
       "targets": [
-        "gan-planner",
-        "prd-agent"
+        "diagram-generator",
+        "flow-visualizer",
+        "db-schema-visualizer"
       ]
     },
     {
@@ -99,13 +80,7 @@
       ]
     },
     {
-      "triggers": "\"build fullstack app\"",
-      "targets": [
-        "fullstack-builder"
-      ]
-    },
-    {
-      "triggers": "\"create MVP\" / \"scaffold project\"",
+      "triggers": "\"build fullstack\" / \"create MVP\"",
       "targets": [
         "fullstack-builder"
       ]
@@ -123,6 +98,12 @@
       ]
     },
     {
+      "triggers": "\"integrate API\" / \"connect service\"",
+      "targets": [
+        "api-integrator"
+      ]
+    },
+    {
       "triggers": "\"deploy to production\"",
       "targets": [
         "devops-deploy"
@@ -135,13 +116,7 @@
       ]
     },
     {
-      "triggers": "\"integrate API\" / \"connect service\"",
-      "targets": [
-        "api-integrator"
-      ]
-    },
-    {
-      "triggers": "\"supabase\" / \"RLS policy\" / \"migración SQL\"",
+      "triggers": "\"supabase\" / \"RLS policy\"",
       "targets": [
         "supabase-builder"
       ]
@@ -161,7 +136,8 @@
     {
       "triggers": "\"generate tests\" / \"write tests\"",
       "targets": [
-        "testing-auto"
+        "testing-auto",
+        "tdd-guide"
       ]
     },
     {
@@ -171,28 +147,24 @@
       ]
     },
     {
-      "triggers": "\"implement feature via autonomous loop\"",
+      "triggers": "\"implement via autonomous loop\"",
       "targets": [
+        "gan-planner",
         "gan-generator",
         "gan-evaluator"
       ]
     },
     {
-      "triggers": "\"review this code\" / \"code review\"",
+      "triggers": "\"operate agent loop\" / \"tune harness\"",
       "targets": [
-        "code-reviewer"
+        "loop-operator",
+        "harness-optimizer"
       ]
     },
     {
-      "triggers": "\"review this PR\"",
+      "triggers": "\"review this code\" / \"review this PR\"",
       "targets": [
         "code-reviewer"
-      ]
-    },
-    {
-      "triggers": "\"audit report vs PRD\"",
-      "targets": [
-        "report-auditor"
       ]
     },
     {
@@ -210,20 +182,14 @@
       ]
     },
     {
-      "triggers": "\"review comments / are docs accurate\"",
+      "triggers": "\"review comments\" / \"are docs accurate\"",
       "targets": [
         "code-reviewer",
         "doc-updater"
       ]
     },
     {
-      "triggers": "\"review types / type design\"",
-      "targets": [
-        "code-reviewer"
-      ]
-    },
-    {
-      "triggers": "\"simplify this code\"",
+      "triggers": "\"review types\" / \"simplify this code\"",
       "targets": [
         "code-reviewer",
         "refactoring-patterns"
@@ -236,32 +202,39 @@
       ]
     },
     {
-      "triggers": "\"review SQL / schema\"",
+      "triggers": "\"review SQL\" / \"schema\"",
       "targets": [
         "database-reviewer"
       ]
     },
     {
-      "triggers": "\"review ML code\"",
+      "triggers": "\"review ML code\" / \"review healthcare code\"",
       "targets": [
-        "mle-reviewer"
-      ]
-    },
-    {
-      "triggers": "\"review healthcare code\"",
-      "targets": [
+        "mle-reviewer",
         "healthcare-reviewer"
       ]
     },
     {
-      "triggers": "\"is this config correct\"",
+      "triggers": "\"review network config\" / \"design network\"",
       "targets": [
         "network-config-reviewer",
         "network-architect"
       ]
     },
     {
-      "triggers": "\"review Dockerfile / docker-compose\"",
+      "triggers": "\"troubleshoot network\"",
+      "targets": [
+        "network-troubleshooter"
+      ]
+    },
+    {
+      "triggers": "\"home lab network\"",
+      "targets": [
+        "homelab-architect"
+      ]
+    },
+    {
+      "triggers": "\"review Dockerfile\" / \"docker-compose\"",
       "targets": [
         "docker-reviewer",
         "docker-patterns"
@@ -275,10 +248,17 @@
       ]
     },
     {
-      "triggers": "\"review GraphQL schema / resolvers\"",
+      "triggers": "\"review GraphQL schema/resolvers\"",
       "targets": [
         "graphql-reviewer",
         "graphql-builder"
+      ]
+    },
+    {
+      "triggers": "\"review IaC\" / Terraform / K8s",
+      "targets": [
+        "iac-reviewer",
+        "k8s-reviewer"
       ]
     },
     {
@@ -288,104 +268,39 @@
       ]
     },
     {
-      "triggers": "Angular",
+      "triggers": "Angular / React / Vue / Svelte",
       "targets": [
-        "angular-reviewer"
-      ]
-    },
-    {
-      "triggers": "React / TSX",
-      "targets": [
-        "react-reviewer"
-      ]
-    },
-    {
-      "triggers": "Vue 3 / Nuxt",
-      "targets": [
-        "vue-reviewer"
-      ]
-    },
-    {
-      "triggers": "Svelte 5 / SvelteKit",
-      "targets": [
+        "angular-reviewer",
+        "react-reviewer",
+        "vue-reviewer",
         "svelte-reviewer"
       ]
     },
     {
-      "triggers": "Python",
+      "triggers": "Python / Go / Rust / C++ / C#",
       "targets": [
-        "python-reviewer"
-      ]
-    },
-    {
-      "triggers": "Go",
-      "targets": [
-        "go-reviewer"
-      ]
-    },
-    {
-      "triggers": "Rust",
-      "targets": [
-        "rust-reviewer"
-      ]
-    },
-    {
-      "triggers": "C++",
-      "targets": [
-        "cpp-reviewer"
-      ]
-    },
-    {
-      "triggers": "C#",
-      "targets": [
+        "python-reviewer",
+        "go-reviewer",
+        "rust-reviewer",
+        "cpp-reviewer",
         "csharp-reviewer"
       ]
     },
     {
-      "triggers": "Java",
+      "triggers": "Java / Kotlin / Swift / Flutter",
       "targets": [
-        "java-reviewer"
-      ]
-    },
-    {
-      "triggers": "Kotlin / Android",
-      "targets": [
-        "kotlin-reviewer"
-      ]
-    },
-    {
-      "triggers": "Swift / iOS",
-      "targets": [
-        "swift-reviewer"
-      ]
-    },
-    {
-      "triggers": "Flutter / Dart",
-      "targets": [
+        "java-reviewer",
+        "kotlin-reviewer",
+        "swift-reviewer",
         "flutter-reviewer"
       ]
     },
     {
-      "triggers": "PHP",
+      "triggers": "PHP / F# / Django / FastAPI",
       "targets": [
-        "php-reviewer"
-      ]
-    },
-    {
-      "triggers": "F#",
-      "targets": [
-        "fsharp-reviewer"
-      ]
-    },
-    {
-      "triggers": "Django",
-      "targets": [
-        "django-reviewer"
-      ]
-    },
-    {
-      "triggers": "FastAPI",
-      "targets": [
+        "php-reviewer",
+        "fsharp-reviewer",
+        "django-reviewer",
         "fastapi-reviewer"
       ]
     },
@@ -396,64 +311,21 @@
       ]
     },
     {
-      "triggers": "Terraform / Pulumi / CFN / Ansible",
+      "triggers": "\"E2E tests\" / \"coverage\"",
       "targets": [
-        "iac-reviewer"
-      ]
-    },
-    {
-      "triggers": "Kubernetes / Helm / Kustomize",
-      "targets": [
-        "k8s-reviewer"
-      ]
-    },
-    {
-      "triggers": "\"write tests for X\" / \"TDD\"",
-      "targets": [
-        "tdd-guide",
-        "tdd-workflow"
-      ]
-    },
-    {
-      "triggers": "\"run E2E tests\"",
-      "targets": [
-        "e2e-runner"
-      ]
-    },
-    {
-      "triggers": "\"improve test coverage\"",
-      "targets": [
+        "e2e-runner",
         "tdd-guide"
       ]
     },
     {
-      "triggers": "\"refactor X\" / \"clean up\"",
+      "triggers": "\"refactor\" / \"dead code\" / \"duplicates\"",
       "targets": [
         "refactor-cleaner",
         "coding-standards"
       ]
     },
     {
-      "triggers": "\"simplify this code\"",
-      "targets": [
-        "code-reviewer",
-        "refactoring-patterns"
-      ]
-    },
-    {
-      "triggers": "\"find dead code\"",
-      "targets": [
-        "refactor-cleaner"
-      ]
-    },
-    {
-      "triggers": "\"remove duplicate Y\"",
-      "targets": [
-        "code-reviewer"
-      ]
-    },
-    {
-      "triggers": "\"update docs\" / \"regenerate codemaps\"",
+      "triggers": "\"update docs\" / \"codemaps\"",
       "targets": [
         "doc-updater"
       ]
@@ -461,7 +333,8 @@
     {
       "triggers": "\"generate user manual\"",
       "targets": [
-        "manual-writer"
+        "manual-writer",
+        "user-manual-generator"
       ]
     },
     {
@@ -471,47 +344,29 @@
       ]
     },
     {
-      "triggers": "\"generate API docs\" (OpenAPI, GraphQL schema, TS types)",
+      "triggers": "\"generate API docs\"",
       "targets": [
         "api-docs",
         "code-explorer"
       ]
     },
     {
-      "triggers": "\"find existing skill for X\"",
-      "targets": [
-        "find-skills"
-      ]
-    },
-    {
-      "triggers": "\"run full audit\" / \"audit everything\"",
+      "triggers": "\"run full audit\"",
       "targets": [
         "audit-orchestrator"
       ]
     },
     {
-      "triggers": "\"audit report against PRD\"",
-      "targets": [
-        "report-auditor"
-      ]
-    },
-    {
-      "triggers": "\"security audit\"",
-      "targets": [
-        "security-reviewer",
-        "security-review"
-      ]
-    },
-    {
-      "triggers": "\"check compliance\" (GDPR, SOC2, HIPAA)",
+      "triggers": "\"check compliance\"",
       "targets": [
         "compliance-checker"
       ]
     },
     {
-      "triggers": "\"audit dependencies\"",
+      "triggers": "\"audit dependencies\" / \"CVEs\"",
       "targets": [
-        "dependency-audit"
+        "dependency-audit",
+        "deps-health"
       ]
     },
     {
@@ -521,97 +376,30 @@
       ]
     },
     {
-      "triggers": "\"check performance budget\"",
+      "triggers": "\"performance budget\" / \"optimize\"",
       "targets": [
-        "performance-budget"
-      ]
-    },
-    {
-      "triggers": "\"check dependency health (audit + outdated + unused)\"",
-      "targets": [
-        "deps-health",
-        "dependency-audit"
-      ]
-    },
-    {
-      "triggers": "Network design (enterprise)",
-      "targets": [
-        "network-architect"
-      ]
-    },
-    {
-      "triggers": "Network troubleshooting",
-      "targets": [
-        "network-troubleshooter"
-      ]
-    },
-    {
-      "triggers": "Home / small lab network",
-      "targets": [
-        "homelab-architect"
-      ]
-    },
-    {
-      "triggers": "Performance optimization",
-      "targets": [
+        "performance-budget",
         "performance-optimizer"
       ]
     },
     {
-      "triggers": "Marketing / copy / launch",
+      "triggers": "\"marketing\" / \"SEO\"",
       "targets": [
-        "marketing-agent"
-      ]
-    },
-    {
-      "triggers": "SEO",
-      "targets": [
+        "marketing-agent",
         "seo-specialist"
       ]
     },
     {
-      "triggers": "GAN Harness loop",
-      "targets": [
-        "gan-planner",
-        "gan-generator",
-        "gan-evaluator"
-      ]
-    },
-    {
-      "triggers": "Autonomous loop operation",
-      "targets": [
-        "loop-operator"
-      ]
-    },
-    {
-      "triggers": "Harness tuning",
-      "targets": [
-        "harness-optimizer"
-      ]
-    },
-    {
-      "triggers": "\"triage my messages\" / comms",
+      "triggers": "\"triage my messages\"",
       "targets": [
         "chief-of-staff"
       ]
     },
     {
-      "triggers": "\"fork this for open source\"",
+      "triggers": "\"fork for open source\" / \"sanitize\" / \"package\"",
       "targets": [
         "opensource-forker",
         "opensource-sanitizer",
-        "opensource-packager"
-      ]
-    },
-    {
-      "triggers": "\"sanitize the fork\"",
-      "targets": [
-        "opensource-sanitizer"
-      ]
-    },
-    {
-      "triggers": "\"package for open source release\"",
-      "targets": [
         "opensource-packager"
       ]
     },
@@ -622,414 +410,258 @@
       ]
     },
     {
-      "triggers": "\"what did I learn\" / pattern extraction",
+      "triggers": "\"save/resume plan\" / \"checkpoint\"",
       "targets": [
-        "learn"
-      ]
-    },
-    {
-      "triggers": "\"save plan\" / \"resume plan\" / \"continue the plan\"",
-      "targets": [
-        "plan-persistence"
-      ]
-    },
-    {
-      "triggers": "\"checkpoint\" / \"guarda el avance\" / crash recovery",
-      "targets": [
+        "plan-persistence",
         "checkpoint-mode"
       ]
     },
     {
-      "triggers": "\"extract learnings from this session\"",
+      "triggers": "\"extract learnings\"",
       "targets": [
         "project-learning"
       ]
     },
     {
-      "triggers": "\"sync .env.example with real env vars\"",
+      "triggers": "\"sync env vars\"",
       "targets": [
         "env-sync",
         "environment-config"
       ]
     },
     {
-      "triggers": "JSX, TSX",
-      "targets": [
-        "frontend-patterns"
-      ]
-    },
-    {
-      "triggers": "Express, DI",
-      "targets": [
-        "backend-patterns"
-      ]
-    },
-    {
-      "triggers": "REST, route URL",
-      "targets": [
-        "api-design"
-      ]
-    },
-    {
-      "triggers": "OpenAPI, API spec",
-      "targets": [
-        "api-contract-tester"
-      ]
-    },
-    {
-      "triggers": "JWT, CSRF",
-      "targets": [
-        "security-review"
-      ]
-    },
-    {
-      "triggers": "TDD, RED",
-      "targets": [
-        "tdd-workflow"
-      ]
-    },
-    {
-      "triggers": "error, try/catch",
-      "targets": [
-        "error-handling"
-      ]
-    },
-    {
-      "triggers": "library, API docs",
-      "targets": [
-        "documentation-lookup"
-      ]
-    },
-    {
-      "triggers": "MCP, model-context-protocol",
-      "targets": [
-        "mcp-server-patterns"
-      ]
-    },
-    {
-      "triggers": "commit, PR",
-      "targets": [
-        "git-workflow"
-      ]
-    },
-    {
-      "triggers": "verify, check",
-      "targets": [
-        "verification-loop"
-      ]
-    },
-    {
-      "triggers": "PRD, requirement",
-      "targets": [
-        "intent-driven-development"
-      ]
-    },
-    {
-      "triggers": "task graph, DAG",
-      "targets": [
-        "task-decomposition"
-      ]
-    },
-    {
-      "triggers": "KISS, DRY",
-      "targets": [
-        "coding-standards"
-      ]
-    },
-    {
-      "triggers": "refactor, refactoring",
-      "targets": [
-        "refactoring-patterns"
-      ]
-    },
-    {
-      "triggers": "bug, debugging",
-      "targets": [
-        "debugging-patterns"
-      ]
-    },
-    {
-      "triggers": "log, logger",
-      "targets": [
-        "observability"
-      ]
-    },
-    {
-      "triggers": "terse, brief",
-      "targets": [
-        "caveman"
-      ]
-    },
-    {
-      "triggers": "pack, where do PRDs go",
-      "targets": [
-        "pack-reference"
-      ]
-    },
-    {
-      "triggers": "npm, CVE",
-      "targets": [
-        "dependency-audit"
-      ]
-    },
-    {
-      "triggers": "diagram, flow",
-      "targets": [
-        "flow-visualizer"
-      ]
-    },
-    {
-      "triggers": "schema, ERD",
-      "targets": [
-        "db-schema-visualizer"
-      ]
-    },
-    {
-      "triggers": "manual, usuario",
-      "targets": [
-        "user-manual-generator"
-      ]
-    },
-    {
-      "triggers": "LCP, FID",
-      "targets": [
-        "performance-budget"
-      ]
-    },
-    {
-      "triggers": "GDPR, SOC2",
-      "targets": [
-        "compliance-checker"
-      ]
-    },
-    {
-      "triggers": "stripe, payment",
-      "targets": [
-        "stripe-integration"
-      ]
-    },
-    {
-      "triggers": "clerk, authentication",
-      "targets": [
-        "clerk-auth"
-      ]
-    },
-    {
-      "triggers": "supabase, postgres",
-      "targets": [
-        "supabase-patterns"
-      ]
-    },
-    {
-      "triggers": "firebase, firestore",
-      "targets": [
-        "firebase-patterns"
-      ]
-    },
-    {
-      "triggers": "docker, dockerfile",
-      "targets": [
-        "docker-patterns"
-      ]
-    },
-    {
-      "triggers": "github-actions, ci-cd",
-      "targets": [
-        "github-actions"
-      ]
-    },
-    {
-      "triggers": "vercel, deployment",
-      "targets": [
-        "vercel-deploy"
-      ]
-    },
-    {
-      "triggers": "railway, deployment",
-      "targets": [
-        "railway-deploy"
-      ]
-    },
-    {
-      "triggers": "turso, libsql",
-      "targets": [
-        "turso-libsql"
-      ]
-    },
-    {
-      "triggers": "drizzle, orm",
-      "targets": [
-        "drizzle-patterns"
-      ]
-    },
-    {
-      "triggers": "i18n, locale",
-      "targets": [
-        "i18n-sync"
-      ]
-    },
-    {
-      "triggers": "DESIGN.md, UI audit",
-      "targets": [
-        "design-system"
-      ]
-    },
-    {
-      "triggers": "hexagonal, ports and adapters",
-      "targets": [
-        "hexagonal-architecture"
-      ]
-    },
-    {
-      "triggers": "ADR, docs/adr",
-      "targets": [
-        "architecture-decision-records"
-      ]
-    },
-    {
-      "triggers": "onboarding, unfamiliar codebase",
-      "targets": [
-        "codebase-onboarding"
-      ]
-    },
-    {
-      "triggers": "\"find a skill\", \"is there a skill for\"",
+      "triggers": "\"find a skill\"",
       "targets": [
         "find-skills"
       ]
     },
     {
-      "triggers": "kubernetes, k8s",
+      "triggers": "JSX/TSX, React UI",
       "targets": [
-        "kubernetes-specialist"
+        "frontend-patterns",
+        "design-system",
+        "i18n-sync"
       ]
     },
     {
-      "triggers": "queue, event-driven",
+      "triggers": "Express, APIs, DI",
       "targets": [
-        "message-queue-patterns"
+        "backend-patterns"
       ]
     },
     {
-      "triggers": "microservices, circuit breaker",
+      "triggers": "REST contracts",
       "targets": [
-        "microservices-patterns"
+        "api-design"
       ]
     },
     {
-      "triggers": "CDN, HTTP cache",
+      "triggers": "Auth, JWT, CSRF",
       "targets": [
-        "caching-patterns"
+        "security-review",
+        "clerk-auth"
       ]
     },
     {
-      "triggers": "database migration, schema change",
+      "triggers": "TDD, testing",
       "targets": [
-        "database-migrations"
-      ]
-    },
-    {
-      "triggers": "postgres, postgresql",
-      "targets": [
-        "postgresql-optimization"
-      ]
-    },
-    {
-      "triggers": "python async, asyncio",
-      "targets": [
-        "python-async-patterns"
-      ]
-    },
-    {
-      "triggers": "monorepo, turborepo",
-      "targets": [
-        "monorepo-patterns"
-      ]
-    },
-    {
-      "triggers": "feature flag, A/B test",
-      "targets": [
-        "feature-flags"
-      ]
-    },
-    {
-      "triggers": "typescript advanced, zod",
-      "targets": [
-        "typescript-advanced-patterns"
-      ]
-    },
-    {
-      "triggers": "ripgrep, rg",
-      "targets": [
-        "file-search"
-      ]
-    },
-    {
-      "triggers": "dev/staging/prod settings, CI variables",
-      "targets": [
-        "environment-config"
-      ]
-    },
-    {
-      "triggers": "AAA pattern, e2e playwright",
-      "targets": [
+        "tdd-workflow",
         "testing-patterns"
       ]
     },
     {
-      "triggers": "skill quality, skill audit",
+      "triggers": "Errors, try/catch",
       "targets": [
-        "skill-optimizer"
+        "error-handling"
       ]
     },
     {
-      "triggers": "STRIDE, DFD",
+      "triggers": "Library docs",
       "targets": [
+        "documentation-lookup"
+      ]
+    },
+    {
+      "triggers": "MCP servers",
+      "targets": [
+        "mcp-server-patterns"
+      ]
+    },
+    {
+      "triggers": "Git, commits, PRs",
+      "targets": [
+        "git-workflow"
+      ]
+    },
+    {
+      "triggers": "Verification",
+      "targets": [
+        "verification-loop"
+      ]
+    },
+    {
+      "triggers": "PRDs, requirements",
+      "targets": [
+        "intent-driven-development"
+      ]
+    },
+    {
+      "triggers": "Task graph, DAG",
+      "targets": [
+        "task-decomposition"
+      ]
+    },
+    {
+      "triggers": "KISS, DRY, quality",
+      "targets": [
+        "coding-standards"
+      ]
+    },
+    {
+      "triggers": "Refactoring",
+      "targets": [
+        "refactoring-patterns"
+      ]
+    },
+    {
+      "triggers": "Bugs, debugging",
+      "targets": [
+        "debugging-patterns"
+      ]
+    },
+    {
+      "triggers": "Logs, metrics, traces",
+      "targets": [
+        "observability"
+      ]
+    },
+    {
+      "triggers": "Terse output",
+      "targets": [
+        "caveman"
+      ]
+    },
+    {
+      "triggers": "Pack structure/reference",
+      "targets": [
+        "pack-reference"
+      ]
+    },
+    {
+      "triggers": "Diagrams / ERD",
+      "targets": [
+        "flow-visualizer",
+        "db-schema-visualizer"
+      ]
+    },
+    {
+      "triggers": "Compliance / threat model",
+      "targets": [
+        "compliance-checker",
         "threat-modeling"
       ]
     },
     {
-      "triggers": "LLM, AI feature",
+      "triggers": "Docker / GitHub Actions",
+      "targets": [
+        "docker-patterns",
+        "github-actions"
+      ]
+    },
+    {
+      "triggers": "Vercel / Railway",
+      "targets": [
+        "vercel-deploy",
+        "railway-deploy"
+      ]
+    },
+    {
+      "triggers": "Supabase / Firebase / Stripe",
+      "targets": [
+        "supabase-patterns",
+        "firebase-patterns",
+        "stripe-integration"
+      ]
+    },
+    {
+      "triggers": "Postgres / SQLite / migrations",
+      "targets": [
+        "postgresql-optimization",
+        "database-migrations",
+        "drizzle-patterns",
+        "turso-libsql"
+      ]
+    },
+    {
+      "triggers": "Monorepo / queues / microservices",
+      "targets": [
+        "monorepo-patterns",
+        "message-queue-patterns",
+        "microservices-patterns"
+      ]
+    },
+    {
+      "triggers": "Caching / feature flags",
+      "targets": [
+        "caching-patterns",
+        "feature-flags"
+      ]
+    },
+    {
+      "triggers": "Hexagonal / ADR",
+      "targets": [
+        "hexagonal-architecture",
+        "architecture-decision-records"
+      ]
+    },
+    {
+      "triggers": "Onboarding / skill audit",
+      "targets": [
+        "codebase-onboarding",
+        "skill-optimizer"
+      ]
+    },
+    {
+      "triggers": "LLM features",
       "targets": [
         "llm-app-patterns"
       ]
     },
     {
-      "triggers": "infra/cloud/network topology, standalone HTML diagram",
+      "triggers": "TypeScript advanced",
       "targets": [
-        "archify"
+        "typescript-advanced-patterns"
       ]
     },
     {
-      "triggers": "checkpoint, guarda el avance",
+      "triggers": "Python async",
       "targets": [
-        "checkpoint-mode"
+        "python-async-patterns"
       ]
     },
     {
-      "triggers": "save plan, resume plan, plans on disk",
+      "triggers": "Kubernetes deploy",
       "targets": [
-        "plan-persistence"
+        "kubernetes-specialist"
       ]
     },
     {
-      "triggers": "extract learnings, LEARNING.md",
+      "triggers": "Code search",
       "targets": [
-        "project-learning"
+        "file-search"
       ]
     },
     {
-      "triggers": "router detail, routing protocol",
+      "triggers": "routing ties",
       "targets": [
         "router-detail"
       ]
     }
   ],
-  "skillsOnDisk": 62,
+  "skillsOnDisk": 61,
   "skillsCovered": [
     "api-contract-tester",
     "api-design",
-    "archify",
     "architecture-decision-records",
     "backend-patterns",
     "caching-patterns",

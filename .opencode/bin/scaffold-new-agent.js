@@ -40,13 +40,13 @@ const MODE = arg('--mode', 'subagent');
 // write / webfetch / task se piden a mano con --permission. Antes el default eran
 // los 9 tools en allow, lo que hacia que todo agent nuevo naciera permisivo
 // mientras los 85 agents del pack son de menos privilegio (0 con los 9 allow).
-const PERMISSION = arg('--permission', 'glob: allow, grep: allow, read: allow');
+const PERMISSION = arg('--permission', 'glob, grep, read');
 const DESCRIPTION = arg('--description', 'Use when <describe the request patterns that should route to this agent>.');
 
 if (HELP || !AGENT_NAME) {
   console.log(`Usage: node .opencode/bin/scaffold-new-agent.js <name> [--mode MODE] [--permission "..."] [--force] [--dry-run]
 
-Creates .opencode/agents/<name>.md with proper frontmatter + permission block.
+Creates .opencode/agents/<name>.md with proper frontmatter + permissions: V2 block.
 
 Name rules:
   - lowercase letters, digits, hyphens
@@ -88,8 +88,10 @@ const FRONTMATTER = `---
 description: >
   ${DESCRIPTION}
 mode: ${MODE}
-permission:
-  ${PERMISSION.split(',').map(p => p.trim()).join('\n  ')}
+permissions:
+${PERMISSION.split(',').map(p => p.trim()).filter(Boolean).map(a => `  - action: ${a}
+    resource: "*"
+    effect: allow`).join('\r\n')}
 ---`;
 
 const BODY = `<!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->

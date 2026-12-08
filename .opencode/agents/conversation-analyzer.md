@@ -1,9 +1,13 @@
 ---
-description: Use this agent when analyzing conversation transcripts to find behaviors worth preventing with hooks. Triggered by /hookify without arguments.
+description: Analiza transcripciones para detectar conductas que conviene bloquear con hooks; dispara /hookify sin argumentos.
 mode: subagent
-permission:
-  grep: allow
-  read: allow
+permissions:
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Conversation Analyzer Agent

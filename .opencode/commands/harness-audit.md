@@ -1,85 +1,59 @@
 ---
-description: "Run a deterministic repository harness audit and return a prioritized scorecard (12 categories: tool coverage, context efficiency, quality gates, security, etc). Use pre-commit o pre-release como health check."
+description: "Run a deterministic repository harness audit and return a prioritized scorecard. Use pre-commit or pre-release as a health check."
 agent: build
 ---
 
 # Harness Audit Command
 
-Run a deterministic repository harness audit and return a prioritized scorecard.
+Run a deterministic repository harness audit using the pack's real validators (no ad-hoc scoring).
 
 ## Usage
 
-`/harness-audit [scope] [--format text|json] [--root path]`
+`/harness-audit [--json]`
 
-- `scope` (optional): `repo` (default), `hooks`, `skills`, `commands`, `agents`
-- `--format`: output style (`text` default, `json` for automation)
-- `--root`: audit a specific path instead of the current working directory
+- default: human-readable summary
+- `--json`: include raw JSON from counts where useful
 
-## Deterministic Engine
+## Deterministic checks (source of truth)
 
-Always run:
+Run these from the repo root and report PASS/FAIL with the exact command output summary:
 
 ```bash
-node scripts/harness-audit.js <scope> --format <text|json> [--root <path>]
+node .opencode/bin/validate-frontmatter.js
+node .opencode/bin/lint-docs.js
+node .opencode/bin/counts.js --check
+node .opencode/bin/wiring-test.js
+node .opencode/bin/smoke-test.js
+node .opencode/bin/scan-secrets.js
+node .opencode/bin/eval-static.js
 ```
 
-This script is the source of truth for scoring and checks. Do not invent additional dimensions or ad-hoc points.
+## Scorecard (report)
 
-Rubric version: `2026-05-19`.
+Report a simple scorecard:
+- Frontmatter: PASS/FAIL (validate-frontmatter)
+- Docs lint (R1-R7): PASS/FAIL (lint-docs)
+- Counts drift: PASS/FAIL (counts --check)
+- Wiring: PASS/FAIL (wiring-test)
+- Smoke: PASS/FAIL (smoke-test)
+- Secrets: PASS/FAIL (scan-secrets)
+- Eval static: PASS/FAIL (eval-static)
 
-The script computes up to 12 fixed categories (`0-10` normalized each). The first seven are always applicable; GitHub Integration is always applicable; deploy-target categories are applicable only when a matching marker is detected.
+Overall = number of PASS categories / 7.
 
-1. Tool Coverage
-2. Context Efficiency
-3. Quality Gates
-4. Memory Persistence
-5. Eval Coverage
-6. Security Guardrails
-7. Cost Efficiency
-8. GitHub Integration
-9. Vercel Integration *(when `vercel.json` or `.vercel/` is present)*
-10. Netlify Integration *(when `netlify.toml` or `.netlify/` is present)*
-11. Cloudflare Integration *(when `wrangler.toml` or `wrangler.jsonc` is present)*
-12. Fly Integration *(when `fly.toml` is present)*
+## Output format
 
-Scores are derived from explicit file/rule checks and are reproducible for the same commit.
-The script audits the current working directory by default and auto-detects whether the target is the starter pack itself or a consumer project using it.
+1. Overall score (`N/7 PASS`).
+2. Failing categories with the exact failing lines/paths.
+3. Top 3 actions (smallest fixes first), citing file paths.
 
-## Output Contract
+## Rules
 
-Return:
-
-1. `overall_score` out of `max_score`. `max_score` depends on which categories are applicable to the target; never assume a fixed total.
-2. `applicable_categories[]` and `category_count` describing which categories contributed.
-3. Category scores and concrete findings.
-4. Failed checks with exact file paths.
-5. Top 3 actions from the deterministic output (`top_actions`).
-6. Suggested starter-pack skills to apply next.
-
-## Checklist
-
-- Use script output directly; do not rescore manually.
-- If `--format json` is requested, return the script JSON unchanged.
-- If text is requested, summarize failing checks and top actions.
-- Include exact file paths from `checks[]` and `top_actions[]`.
-
-## Example Result
-
-```text
-Harness Audit (repo, repo): 71/80
-- Tool Coverage: 10/10 (10/10 pts)
-- Context Efficiency: 9/10 (9/10 pts)
-- Quality Gates: 10/10 (10/10 pts)
-- GitHub Integration: 2/10 (2/10 pts)
-
-Top 3 Actions:
-1) [GitHub Integration] Add at least one workflow under .github/workflows/. (.github/workflows/)
-2) [Security Guardrails] Add prompt/tool preflight security guards in hooks/hooks.json. (hooks/hooks.json)
-3) [Eval Coverage] Increase automated test coverage across scripts/hooks/lib. (tests/)
-```
+- Use script output directly; do not invent checks or scores.
+- Do not write files. This command is read-only/reporting.
+- If a script is missing, report it as FAIL with the missing path.
 
 ## Arguments
 
 $ARGUMENTS:
-- `repo|hooks|skills|commands|agents` (optional scope)
-- `--format text|json` (optional output format)
+- `--json` (optional)

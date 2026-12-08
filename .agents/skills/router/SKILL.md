@@ -8,174 +8,120 @@ triggers: [build, create, add, implement, fix, refactor, review, audit, test, de
 
 - Route non-Q&A requests needing >1 file read; greetings and single-file lookups go direct.
 - Top 1-3 destinations, never 5+; `planner` before implementation, stack-specific reviewer over generic.
-- Quota-limited: zero subagents unless the work is unmistakably multi-file.
-- Antes de despachar, confirma que el destino existe: el pack se instala con filtro de stack (`.opencode/.stack`) y varios agentes pueden no estar. Si no existe, usa `code-reviewer` o `build-error-resolver`.
+- Con `.opencode/.stack` verifica que el destino exista; fallback `code-reviewer` o `build-error-resolver`.
+
+## Agents
 
 | Triggers | Destination |
 |---|---|
-| "build X" / "add feature" (new work) | `prd-agent` `planner` `code-architect` |
-| "plan implementation of X" | `planner` `code-architect` `architect` |
-| "design the system" / architecture decision | `code-architect` `architect` `network-architect` |
+| "build X" / new feature | `prd-agent` `planner` `code-architect` |
+| "plan implementation" / "break down tasks" | `planner` `code-architect` `task-decomposition` |
+| "design system" / architecture decision | `code-architect` `architect` `network-architect` |
 | "explore how Y works" / map codebase | `code-explorer` `code-architect` |
-| "mine specs" / código heredado sin PRD | `spec-miner` `code-explorer` `prd-agent` |
-| "generate diagram of the system" | `diagram-generator` `flow-visualizer` |
-| "show database ERD" | `diagram-generator` `db-schema-visualizer` |
-| "review the PRD" | `prd-reviewer` `planner` |
-| "break down X into tasks" | `planner` `task-decomposition` |
+| "mine specs" / legacy sin PRD | `spec-miner` `code-explorer` `prd-agent` |
+| "review the PRD" / "audit report vs PRD" | `prd-reviewer` `report-auditor` `planner` |
 | "migrate X to Y" | `migration-planner` `planner` |
-| "review / design monorepo (Turborepo, Nx, pnpm)" | `monorepo-architect` `monorepo-patterns` |
-| "generate spec for X" (autonomous loop) | `gan-planner` `prd-agent` |
+| "review/design monorepo" | `monorepo-architect` `monorepo-patterns` |
+| "generate diagram" / "show ERD" | `diagram-generator` `flow-visualizer` `db-schema-visualizer` |
 | "implement X" (after PRD/plan) | `build` |
-| "build fullstack app" | `fullstack-builder` |
-| "create MVP" / "scaffold project" | `fullstack-builder` |
+| "build fullstack" / "create MVP" | `fullstack-builder` |
 | "add auth" / "login system" | `auth-builder` |
 | "integrate payments" / "stripe" | `payment-integrator` |
+| "integrate API" / "connect service" | `api-integrator` |
 | "deploy to production" | `devops-deploy` |
 | "create mobile app" | `mobile-builder` |
-| "integrate API" / "connect service" | `api-integrator` |
-| "supabase" / "RLS policy" / "migración SQL" | `supabase-builder` |
+| "supabase" / "RLS policy" | `supabase-builder` |
 | "graphql api" / "apollo server" | `graphql-builder` |
 | "realtime" / "chat" / "websockets" | `realtime-builder` |
-| "generate tests" / "write tests" | `testing-auto` |
+| "generate tests" / "write tests" | `testing-auto` `tdd-guide` |
 | "migrate framework" / "modernize" | `legacy-modernizer` |
-| "fix this build error" | `build-error-resolver` `/build-fix` |
-| Language-specific build error | `/react-build` `react-build-resolver` `/go-build` `/rust-build` |
-| "implement feature via autonomous loop" | `gan-generator` `gan-evaluator` |
-| "review this code" / "code review" | `code-reviewer` |
-| "review this PR" | `code-reviewer` |
-| "audit report vs PRD" | `report-auditor` |
+| "fix build error" (sin stack) | `build-error-resolver` `/build-fix` |
+| "fix build error" (stack conocido) | `{stack}-build-resolver` `/react-build` `/go-build` `/rust-build` |
+| "implement via autonomous loop" | `gan-planner` `gan-generator` `gan-evaluator` |
+| "operate agent loop" / "tune harness" | `loop-operator` `harness-optimizer` |
+| "review this code" / "review this PR" | `code-reviewer` |
 | "security review" / "is this secure" | `security-reviewer` `security-review` |
 | "silent failures" / "error handling review" | `code-reviewer` `error-handling` |
-| "review comments / are docs accurate" | `code-reviewer` `doc-updater` |
-| "review types / type design" | `code-reviewer` |
-| "simplify this code" | `code-reviewer` `refactoring-patterns` |
+| "review comments" / "are docs accurate" | `code-reviewer` `doc-updater` |
+| "review types" / "simplify this code" | `code-reviewer` `refactoring-patterns` |
 | "is this accessible" | `a11y-architect` |
-| "review SQL / schema" | `database-reviewer` |
-| "review ML code" | `mle-reviewer` |
-| "review healthcare code" | `healthcare-reviewer` |
-| "is this config correct" | `network-config-reviewer` `network-architect` |
-| "review Dockerfile / docker-compose" | `docker-reviewer` `docker-patterns` |
+| "review SQL" / "schema" | `database-reviewer` |
+| "review ML code" / "review healthcare code" | `mle-reviewer` `healthcare-reviewer` |
+| "review network config" / "design network" | `network-config-reviewer` `network-architect` |
+| "troubleshoot network" | `network-troubleshooter` |
+| "home lab network" | `homelab-architect` |
+| "review Dockerfile" / "docker-compose" | `docker-reviewer` `docker-patterns` |
 | "review CI/CD pipeline" | `ci-cd-reviewer` `github-actions` |
-| "review GraphQL schema / resolvers" | `graphql-reviewer` `graphql-builder` |
+| "review GraphQL schema/resolvers" | `graphql-reviewer` `graphql-builder` |
+| "review IaC" / Terraform / K8s | `iac-reviewer` `k8s-reviewer` |
 | TypeScript / JS | `typescript-reviewer` |
-| Angular | `angular-reviewer` |
-| React / TSX | `react-reviewer` |
-| Vue 3 / Nuxt | `vue-reviewer` |
-| Svelte 5 / SvelteKit | `svelte-reviewer` |
-| Python | `python-reviewer` |
-| Go | `go-reviewer` |
-| Rust | `rust-reviewer` |
-| C++ | `cpp-reviewer` |
-| C# | `csharp-reviewer` |
-| Java | `java-reviewer` |
-| Kotlin / Android | `kotlin-reviewer` |
-| Swift / iOS | `swift-reviewer` |
-| Flutter / Dart | `flutter-reviewer` |
-| PHP | `php-reviewer` |
-| F# | `fsharp-reviewer` |
-| Django | `django-reviewer` |
-| FastAPI | `fastapi-reviewer` |
+| Angular / React / Vue / Svelte | `angular-reviewer` `react-reviewer` `vue-reviewer` `svelte-reviewer` |
+| Python / Go / Rust / C++ / C# | `python-reviewer` `go-reviewer` `rust-reviewer` `cpp-reviewer` `csharp-reviewer` |
+| Java / Kotlin / Swift / Flutter | `java-reviewer` `kotlin-reviewer` `swift-reviewer` `flutter-reviewer` |
+| PHP / F# / Django / FastAPI | `php-reviewer` `fsharp-reviewer` `django-reviewer` `fastapi-reviewer` |
 | HarmonyOS | `harmonyos-app-resolver` |
-| Terraform / Pulumi / CFN / Ansible | `iac-reviewer` |
-| Kubernetes / Helm / Kustomize | `k8s-reviewer` |
-| "write tests for X" / "TDD" | `tdd-guide` `tdd-workflow` |
-| "run E2E tests" | `e2e-runner` |
-| "improve test coverage" | `tdd-guide` |
-| "refactor X" / "clean up" | `refactor-cleaner` `coding-standards` |
-| "simplify this code" | `code-reviewer` `refactoring-patterns` |
-| "find dead code" | `refactor-cleaner` |
-| "remove duplicate Y" | `code-reviewer` |
-| "update docs" / "regenerate codemaps" | `doc-updater` |
-| "generate user manual" | `manual-writer` |
+| "E2E tests" / "coverage" | `e2e-runner` `tdd-guide` |
+| "refactor" / "dead code" / "duplicates" | `refactor-cleaner` `coding-standards` |
+| "update docs" / "codemaps" | `doc-updater` |
+| "generate user manual" | `manual-writer` `user-manual-generator` |
 | "find docs for library X" | `docs-lookup` |
-| "generate API docs" (OpenAPI, GraphQL schema, TS types) | `api-docs` `code-explorer` |
-| "find existing skill for X" | `find-skills` |
-| "run full audit" / "audit everything" | `audit-orchestrator` |
-| "audit report against PRD" | `report-auditor` |
-| "security audit" | `security-reviewer` `security-review` |
-| "check compliance" (GDPR, SOC2, HIPAA) | `compliance-checker` |
-| "audit dependencies" | `dependency-audit` |
+| "generate API docs" | `api-docs` `code-explorer` |
+| "run full audit" | `audit-orchestrator` |
+| "check compliance" | `compliance-checker` |
+| "audit dependencies" / "CVEs" | `dependency-audit` `deps-health` |
 | "validate API contract" | `api-contract-tester` |
-| "check performance budget" | `performance-budget` |
-| "check dependency health (audit + outdated + unused)" | `deps-health` `dependency-audit` |
-| Network design (enterprise) | `network-architect` |
-| Network troubleshooting | `network-troubleshooter` |
-| Home / small lab network | `homelab-architect` |
-| Performance optimization | `performance-optimizer` |
-| Marketing / copy / launch | `marketing-agent` |
-| SEO | `seo-specialist` |
-| GAN Harness loop | `gan-planner` `gan-generator` `gan-evaluator` |
-| Autonomous loop operation | `loop-operator` |
-| Harness tuning | `harness-optimizer` |
-| "triage my messages" / comms | `chief-of-staff` |
-| "fork this for open source" | `opensource-forker` `opensource-sanitizer` `opensource-packager` |
-| "sanitize the fork" | `opensource-sanitizer` |
-| "package for open source release" | `opensource-packager` |
+| "performance budget" / "optimize" | `performance-budget` `performance-optimizer` |
+| "marketing" / "SEO" | `marketing-agent` `seo-specialist` |
+| "triage my messages" | `chief-of-staff` |
+| "fork for open source" / "sanitize" / "package" | `opensource-forker` `opensource-sanitizer` `opensource-packager` |
 | "analyze conversation for hooks" | `conversation-analyzer` |
-| "what did I learn" / pattern extraction | `learn` |
-| "save plan" / "resume plan" / "continue the plan" | `plan-persistence` |
-| "checkpoint" / "guarda el avance" / crash recovery | `checkpoint-mode` |
-| "extract learnings from this session" | `project-learning` |
-| "sync .env.example with real env vars" | `env-sync` `environment-config` |
-| JSX, TSX | `frontend-patterns` |
-| Express, DI | `backend-patterns` |
-| REST, route URL | `api-design` |
-| OpenAPI, API spec | `api-contract-tester` |
-| JWT, CSRF | `security-review` |
-| TDD, RED | `tdd-workflow` |
-| error, try/catch | `error-handling` |
-| library, API docs | `documentation-lookup` |
-| MCP, model-context-protocol | `mcp-server-patterns` |
-| commit, PR | `git-workflow` |
-| verify, check | `verification-loop` |
-| PRD, requirement | `intent-driven-development` |
-| task graph, DAG | `task-decomposition` |
-| KISS, DRY | `coding-standards` |
-| refactor, refactoring | `refactoring-patterns` |
-| bug, debugging | `debugging-patterns` |
-| log, logger | `observability` |
-| terse, brief | `caveman` |
-| pack, where do PRDs go | `pack-reference` |
-| npm, CVE | `dependency-audit` |
-| diagram, flow | `flow-visualizer` |
-| schema, ERD | `db-schema-visualizer` |
-| manual, usuario | `user-manual-generator` |
-| LCP, FID | `performance-budget` |
-| GDPR, SOC2 | `compliance-checker` |
-| stripe, payment | `stripe-integration` |
-| clerk, authentication | `clerk-auth` |
-| supabase, postgres | `supabase-patterns` |
-| firebase, firestore | `firebase-patterns` |
-| docker, dockerfile | `docker-patterns` |
-| github-actions, ci-cd | `github-actions` |
-| vercel, deployment | `vercel-deploy` |
-| railway, deployment | `railway-deploy` |
-| turso, libsql | `turso-libsql` |
-| drizzle, orm | `drizzle-patterns` |
-| i18n, locale | `i18n-sync` |
-| DESIGN.md, UI audit | `design-system` |
-| hexagonal, ports and adapters | `hexagonal-architecture` |
-| ADR, docs/adr | `architecture-decision-records` |
-| onboarding, unfamiliar codebase | `codebase-onboarding` |
-| "find a skill", "is there a skill for" | `find-skills` |
-| kubernetes, k8s | `kubernetes-specialist` |
-| queue, event-driven | `message-queue-patterns` |
-| microservices, circuit breaker | `microservices-patterns` |
-| CDN, HTTP cache | `caching-patterns` |
-| database migration, schema change | `database-migrations` |
-| postgres, postgresql | `postgresql-optimization` |
-| python async, asyncio | `python-async-patterns` |
-| monorepo, turborepo | `monorepo-patterns` |
-| feature flag, A/B test | `feature-flags` |
-| typescript advanced, zod | `typescript-advanced-patterns` |
-| ripgrep, rg | `file-search` |
-| dev/staging/prod settings, CI variables | `environment-config` |
-| AAA pattern, e2e playwright | `testing-patterns` |
-| skill quality, skill audit | `skill-optimizer` |
-| STRIDE, DFD | `threat-modeling` |
-| LLM, AI feature | `llm-app-patterns` |
-| infra/cloud/network topology, standalone HTML diagram | `archify` |
-| checkpoint, guarda el avance | `checkpoint-mode` |
-| save plan, resume plan, plans on disk | `plan-persistence` |
-| extract learnings, LEARNING.md | `project-learning` |
-| router detail, routing protocol | `router-detail` |
+| "save/resume plan" / "checkpoint" | `plan-persistence` `checkpoint-mode` |
+| "extract learnings" | `project-learning` |
+| "sync env vars" | `env-sync` `environment-config` |
+| "find a skill" | `find-skills` |
+
+## Skills
+
+| Topic | Skill |
+|---|---|
+| JSX/TSX, React UI | `frontend-patterns` `design-system` `i18n-sync` |
+| Express, APIs, DI | `backend-patterns` |
+| REST contracts | `api-design` |
+| Auth, JWT, CSRF | `security-review` `clerk-auth` |
+| TDD, testing | `tdd-workflow` `testing-patterns` |
+| Errors, try/catch | `error-handling` |
+| Library docs | `documentation-lookup` |
+| MCP servers | `mcp-server-patterns` |
+| Git, commits, PRs | `git-workflow` |
+| Verification | `verification-loop` |
+| PRDs, requirements | `intent-driven-development` |
+| Task graph, DAG | `task-decomposition` |
+| KISS, DRY, quality | `coding-standards` |
+| Refactoring | `refactoring-patterns` |
+| Bugs, debugging | `debugging-patterns` |
+| Logs, metrics, traces | `observability` |
+| Terse output | `caveman` |
+| Pack structure/reference | `pack-reference` |
+| Diagrams / ERD | `flow-visualizer` `db-schema-visualizer` |
+| Compliance / threat model | `compliance-checker` `threat-modeling` |
+| Docker / GitHub Actions | `docker-patterns` `github-actions` |
+| Vercel / Railway | `vercel-deploy` `railway-deploy` |
+| Supabase / Firebase / Stripe | `supabase-patterns` `firebase-patterns` `stripe-integration` |
+| Postgres / SQLite / migrations | `postgresql-optimization` `database-migrations` `drizzle-patterns` `turso-libsql` |
+| Monorepo / queues / microservices | `monorepo-patterns` `message-queue-patterns` `microservices-patterns` |
+| Caching / feature flags | `caching-patterns` `feature-flags` |
+| Hexagonal / ADR | `hexagonal-architecture` `architecture-decision-records` |
+| Onboarding / skill audit | `codebase-onboarding` `skill-optimizer` |
+| LLM features | `llm-app-patterns` |
+| TypeScript advanced | `typescript-advanced-patterns` |
+| Python async | `python-async-patterns` |
+| Kubernetes deploy | `kubernetes-specialist` |
+| Code search | `file-search` |
+| routing ties | `router-detail` |
+
+## Rules
+
+- No dispatch to a generic agent for implementation: `planner` + `tdd-guide` first.
+- Never >3 destinations; do not load every skill.
+- No routes para Q&A pura o si nombraste agente/skill.
+- Integration: `/route`, `/list-agents`, `/list-skills`, `AGENTS_INDEX.md`, `INDEX.md`.

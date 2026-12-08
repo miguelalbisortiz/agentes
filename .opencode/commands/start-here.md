@@ -88,7 +88,7 @@ When: "como esta el pack" / "que tengo disponible" / "se comporta raro"
 
 ```bash
 /pack-doctor
-# → 10 health checks (frontmatter, orphans, size, junctions)
+# → 10 health checks (frontmatter, orphans, size, legacy junctions absent)
 
 /list-agents
 # → agentes agrupados por categoria, con triggers

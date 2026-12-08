@@ -117,8 +117,20 @@ function kPresent(c) {
 }
 
 function kAbsent(c) {
-  const { text, missing } = readAll(c.files)
-  if (missing.length) return { ok: false, detail: 'faltan: ' + missing.join(', ') }
+  let text = ''
+  if (c.dir) {
+    const dir = path.join(ROOT, c.dir || '')
+    let names = []
+    try { names = fs.readdirSync(dir) } catch { return { ok: false, detail: 'no existe ' + c.dir } }
+    const globRe = newRegex('^' + (c.glob || '*').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$')
+    const targets = names.filter(n => globRe.test(n))
+    if (!targets.length) return { ok: false, detail: '0 ficheros en ' + c.dir }
+    text = targets.map(n => read(path.join(dir, n)) || '').join('\n')
+  } else {
+    const r = readAll(c.files)
+    if (r.missing.length) return { ok: false, detail: 'faltan: ' + r.missing.join(', ') }
+    text = r.text
+  }
   const re = newRegex(c.pattern, c.flags, true)
   if (re.invalid) return { ok: false, detail: 'regex invalida: ' + re.invalid }
   const n = countMatches(text, re)

@@ -24,13 +24,17 @@ Identify from the request:
 
 ### Step 2 — Match against the 3 catalogs
 
-Read these 3 indexes in order (auto-generated):
+Lee los índices pre-generados (read-only, no escriben nada):
 
 ```bash
-node .opencode/bin/build-agents-index.js    # .opencode/AGENTS_INDEX.md
-node .opencode/bin/build-skills-index.js    # .agents/skills/INDEX.md
-# commands have no INDEX but list them via ls + parse frontmatter
+node .opencode/bin/build-agents-index.js --json   # agentes en JSON
+node .opencode/bin/build-skills-index.js --json   # skills en JSON
+# o lee .opencode/AGENTS_INDEX.md y .agents/skills/INDEX.md si ya existen
+# commands no tienen índice: ls .opencode/commands + frontmatter
 ```
+
+Si los índices están stale, avisa y sugiere regenerarlos fuera de `/route`
+(`node .opencode/bin/build-agents-index.js` sin `--json`) — nunca mutar aquí.
 
 Score each match:
 - **HIGH**: explicit trigger word match (e.g., request says "React" → react-* matches)

@@ -1,13 +1,25 @@
 ---
-description: Generates Mermaid diagrams from codebase analysis. Reads architecture analysis from code-explorer and produces flowcharts, sequence diagrams, state diagrams, and ERDs. Use PROACTIVELY after major architectural changes or before handoff/delivery.
+description: Genera diagramas Mermaid (flujo, secuencia, estado, ERD) desde el código; úsalo tras cambios de arquitectura.
 mode: subagent
-permission:
-  bash: allow
-  glob: allow
-  grep: allow
-  read: allow
-  write: ask
-  edit: ask
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: write
+    resource: "*"
+    effect: ask
+  - action: edit
+    resource: "*"
+    effect: ask
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

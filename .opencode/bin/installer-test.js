@@ -457,8 +457,15 @@ function t7() {
   if (testCounts(t7)) ok('counts --check PASS (scaffolder refresco conteos)');
   else bad('counts --check FAIL: el scaffolder no refresco ## Counts');
 
-  if (testCounts(t7)) ok('counts --check PASS');
-  else bad('counts --check FAIL');
+  // Post-scaffold the tree legitimately drifts from the full-pack lock.
+  // Assert the verifier is wired and self-consistent: --fix re-pins, then
+  // --check must be CLEAN.
+  const vfFix = runNodeIn(t7, 'verify-lockfile.js', ['--fix']);
+  if (vfFix === 0) ok('verify-lockfile --fix re-pinea el lock post-scaffold');
+  else bad('verify-lockfile --fix FALLO (exit ' + vfFix + ')');
+  const vfLock = runNodeIn(t7, 'verify-lockfile.js', ['--check']);
+  if (vfLock === 0) ok('verify-lockfile --check PASS tras --fix');
+  else bad('verify-lockfile --check FALLO (exit ' + vfLock + ')');
 
   if (testSmoke(t7)) ok('smoke-test PASSED');
   else bad('smoke-test FAILED');

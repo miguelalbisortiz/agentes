@@ -1,11 +1,16 @@
 ---
-description: Full-stack builder that generates complete frontend + backend + database stacks. Use PROACTIVELY when building new apps from scratch, MVPs, or complete features. Generates Next.js/React/Vue + Node/Python/Go + PostgreSQL/Supabase/MongoDB.
+description: Construye apps full-stack (React/Next/Vue + Node/Python/Go + PostgreSQL/Supabase); úsalo desde cero o MVP.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

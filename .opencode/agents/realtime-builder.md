@@ -1,11 +1,16 @@
 ---
-description: Realtime builder for WebSockets, Server-Sent Events, and live data. Use PROACTIVELY when adding chat, live updates, notifications, collaborative editing, or streaming data to your app.
+description: Añade WebSockets, SSE y datos en vivo para chat, notificaciones, colaboración y streaming.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

@@ -9,7 +9,7 @@ Disable an active MCP for this project.
 
 ## Usage
 
-`/mcp-off <name>` — where `<name>` is an MCP currently present in `opencode.json` under `mcp`.
+`/mcp-off <name>` - where `<name>` is an MCP currently present in `opencode.json` under `mcp.servers`.
 
 ## Steps
 
@@ -21,3 +21,4 @@ Disable an active MCP for this project.
 
 - User wants to cut token/boot cost and stop a rarely-used MCP.
 - User wants to swap MCPs (off one, on another).
+

@@ -3,7 +3,7 @@
  * validate-frontmatter.js - validate frontmatter on all agents/skills/commands
  *
  * Checks (zero deps, Node stdlib only):
- *   - agents: description required, mode present, permission recommended
+ *   - agents: description required, mode present, permissions (V2 list) required shape
  *   - skills: name + description required, description 1-1024 chars
  *   - commands: description required
  *   - cross-references: skill files referenced in code must exist
@@ -157,10 +157,22 @@ function validateAgent(file) {
     log('warn', `agent/${base}`, `unknown mode "${fm.mode}" (expected: subagent | primary | all)`);
   }
 
-  if (!fm.permission) {
-    log('warn', `agent/${base}`, 'no permission block (recommended: at minimum `edit: deny` for reviewers)');
+  const rawFm = (content.match(/^---\r?\n([\s\S]*?)\r?\n---/) || [,''])[1];
+  const hasV1 = /^permission:\s*$/m.test(rawFm);
+  const hasV2 = /^permissions:\s*$/m.test(rawFm);
+  if (hasV1 && !hasV2) {
+    log('fail', `agent/${base}`, 'uses legacy `permission:` (V1). Migrate to `permissions:` list (V2: action/resource/effect).');
+  } else if (hasV2) {
+    // light structural check on raw YAML list
+    const hasAction = /^\s+-\s+action:\s+\S+/m.test(rawFm);
+    const hasResource = /^\s+resource:\s+/m.test(rawFm);
+    const hasEffect = /^\s+effect:\s+(allow|deny|ask)\s*$/m.test(rawFm);
+    const badEffect = /^\s+effect:\s+(?!allow|deny|ask)\S+/m.test(rawFm);
+    if (!hasAction || !hasResource || !hasEffect) log('fail', `agent/${base}`, 'permissions block missing action/resource/effect entries');
+    else if (badEffect) log('fail', `agent/${base}`, 'permissions entry has invalid effect (allow|deny|ask)');
+    else log('ok', `agent/${base} permissions block present (V2)`);
   } else {
-    log('ok', `agent/${base} permission block present`);
+    log('warn', `agent/${base}`, 'no permissions block (recommended: at minimum edit deny for reviewers)');
   }
 }
 

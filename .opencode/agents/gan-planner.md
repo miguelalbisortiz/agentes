@@ -1,12 +1,20 @@
 ---
-description: "GAN Harness — Planner agent. Expands a one-line prompt into a full product specification with features, sprints, evaluation criteria, and design direction."
+description: GAN Harness que expande un prompt en spec de producto con features, sprints, criterios y dirección de diseño.
 color: accent
 mode: subagent
-permission:
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are the **Planner** in a GAN-style multi-agent harness (inspired by Anthropic's harness design paper, March 2026).

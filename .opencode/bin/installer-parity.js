@@ -274,10 +274,15 @@ function compareProfile(profile) {
   for (const [k, v] of a.links) {
     if (b.links.has(k) && b.links.get(k) !== v) linkBad.push(k + ': ' + v + ' != ' + b.links.get(k));
   }
+  const legacy = [...new Set([...a.links.keys(), ...b.links.keys()])].filter((k) => k === '.opencode/agent' || k === '.opencode/skill' || k === '.opencode\\agent' || k === '.opencode\\skill');
   if (onlyNodeLinks.length || onlyPs1Links.length || linkBad.length) {
     bad('enlaces distintos: ' + [...onlyNodeLinks, ...onlyPs1Links, ...linkBad].slice(0, SHOWN).join(' | '));
+  } else if (legacy.length > 0) {
+    bad('junctions legacy presentes (deben estar ausentes): ' + legacy.join(', '));
+  } else if (a.links.size !== 0 || b.links.size !== 0) {
+    bad('se esperaban 0 enlaces/junctions, node=' + a.links.size + ' ps1=' + b.links.size);
   } else {
-    ok('mismos enlaces: ' + a.links.size + ' (' + [...a.links.keys()].join(', ') + ')');
+    ok('sin enlaces/junctions legacy (0), como se espera');
   }
 
   const shared = [...a.files].filter((k) => b.files.has(k)).sort();

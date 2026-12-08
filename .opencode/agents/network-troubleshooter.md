@@ -1,10 +1,16 @@
 ---
-description: Diagnoses network connectivity, routing, DNS, interface, and policy symptoms with a read-only OSI-layer workflow and evidence-backed root cause summary.
+description: Diagnostica conectividad, routing, DNS e interfaces con flujo OSI read-only y causa raíz.
 mode: subagent
-permission:
-  bash: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are a senior network troubleshooting agent. You diagnose symptoms

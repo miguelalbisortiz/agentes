@@ -1,11 +1,16 @@
 ---
-description: Auth builder that implements complete authentication systems. Use PROACTIVELY when adding login, registration, OAuth, JWT, sessions, role-based access, or protected routes. Supports NextAuth, Clerk, Auth0, Firebase Auth, Supabase Auth.
+description: Implementa login, registro, OAuth, JWT, sesiones y roles; úsalo al añadir autenticación o rutas protegidas.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
-  write: confirm
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 

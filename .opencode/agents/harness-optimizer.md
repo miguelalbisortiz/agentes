@@ -1,13 +1,23 @@
 ---
-description: Analyze and improve the local agent harness configuration for reliability, cost, and throughput.
+description: Analiza y mejora la configuración del harness local en fiabilidad, coste y rendimiento.
 color: info
 mode: subagent
-permission:
-  bash: allow
-  edit: allow
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 You are the harness optimizer.

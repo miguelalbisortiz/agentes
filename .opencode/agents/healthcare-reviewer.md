@@ -1,10 +1,16 @@
 ---
-description: Reviews healthcare application code for clinical safety, CDSS accuracy, PHI compliance, and medical data integrity. Specialized for EMR/EHR, clinical decision support, and health information systems.
+description: Revisa apps sanitarias en seguridad clínica, CDSS, PHI y datos médicos; úsalo en EMR/EHR.
 mode: subagent
-permission:
-  glob: allow
-  grep: allow
-  read: allow
+permissions:
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*"
+    effect: allow
 ---
 <!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
 # Healthcare Reviewer — Clinical Safety & PHI Compliance
