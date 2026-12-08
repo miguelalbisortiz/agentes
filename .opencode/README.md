@@ -1,6 +1,6 @@
-# opencode pack
+# agentes
 
-Pack portable de opencode. Cópialo a cualquier proyecto, reinicia opencode y empieza a trabajar.
+Pack portable de opencode (OpenCode >=2.x). Cópialo a cualquier proyecto, reinicia opencode y empieza a trabajar.
 
 <!-- COUNTS-START -->
 ## Counts

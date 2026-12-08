@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scan-secrets.js — zero-dep secret scanner for CI and local preflight.
+ * scan-secrets.js â€” zero-dep secret scanner for CI and local preflight.
  * Scans tracked files (default) for high-signal credential patterns.
  * Exit 0 = clean, 1 = findings or usage error.
  *
@@ -75,8 +75,20 @@ function walk(dir, acc) {
   }
   return acc;
 }
+function isGitRepo() {
+  try { execSync('git rev-parse --is-inside-work-tree', { cwd: ROOT, stdio: ['ignore','pipe','ignore'] }); return true; }
+  catch { return false; }
+}
 function listFiles() {
-  try { return ALL ? walk(ROOT, []) : gitFiles(); }
+  try {
+    if (ALL) return walk(ROOT, []);
+    // Fresh installs may not be git repos; fall back to file walk so smoke-test still works.
+    if (!STAGED && !isGitRepo()) {
+      if (!JSON_OUT) console.error('scan-secrets: not a git repo; falling back to --all scan');
+      return walk(ROOT, []);
+    }
+    return gitFiles();
+  }
   catch (e) { console.error('scan-secrets: cannot list files: ' + e.message); process.exit(2); }
 }
 function isBinary(file) {

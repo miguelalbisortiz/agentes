@@ -4,14 +4,14 @@
 
 ## What this is
 
-A portable, zero-deps starter pack for [opencode](https://opencode.ai):
+A portable starter pack for [opencode](https://opencode.ai) (Node.js 20+, stdlib-only CLIs):
 
 - **agents** — specialist roles (reviewers, builders, planners, domain experts)
 - **skills** — on-demand reference material (patterns, checklists, frameworks)
 - **commands** — slash-commands for common flows (`/plan`, `/prd`, `/code-review`, etc.)
 - **bin scripts** — local CLIs (`context.js`, `instinct.js`, `build-agents-index.js`)
 
-No `package.json` at the project root. No build step. Drop the `.opencode/` folder in any repo and it works.
+No root `package.json` or build step (`.opencode/package.json` only declares `engines`). Drop the `.opencode/` folder in any repo and it works.
 
 ## The 80/20: 6 things to know
 

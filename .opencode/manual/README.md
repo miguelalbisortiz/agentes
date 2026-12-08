@@ -23,8 +23,8 @@ Detalles:
 - Sub-agentes: revisores, planners, resolvers, especialistas por stack
 - Skills portables: patrones de API, TDD, seguridad, error handling, testing, refactoring, debugging, `router`, etc.
 - Slash commands: atajos recurrentes
-- MCPs: el pack trae `context7` + `anydoc`; el instalador enciende solo los que pide el perfil del proyecto (los que piden token se recomiendan con `/setup-mcp <name>`)
-- Plugins: solo locales de la API V2 (`.opencode/plugins/hookify.ts`); sin dependencias npm
+- MCPs: el pack activa `context7` por defecto; `anydoc` y el resto quedan opt-in en `.opencode/mcp.optional.json` (los que piden token se habilitan con `/setup-mcp <name>`)
+- Plugins: solo locales de la API V2 (`.opencode/plugins/hookify.ts`); sin dependencias npm de runtime
 - Plugin local: `.opencode/plugins/hookify.ts` con 2 hooks (SecretBlocker + DestructiveWarner). Auto-cargado, zero install
 - CLIs nativos: cero dependencias, solo Node stdlib (ver `node .opencode/bin/counts.js --json`)
 

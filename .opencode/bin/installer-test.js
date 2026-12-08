@@ -37,7 +37,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 
 const PACK = path.resolve(__dirname, '..', '..');
 const INIT = path.join(PACK, 'init-opencode.js');
@@ -130,8 +130,8 @@ function getOrphans(p) {
   return bad;
 }
 
-/** Entradas de dispatch (fila de tabla o viñeta) que siguen nombrando a un
- *  agente que el perfil NO instaló. Es la regresión del 2026-11-10: borrar el
+/** Entradas de dispatch (fila de tabla o viÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â±eta) que siguen nombrando a un
+ *  agente que el perfil NO instalÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â³. Es la regresiÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â³n del 2026-11-10: borrar el
  *  .md dejaba al router y a /pr-review apuntando a reviewers inexistentes. */
 function danglingAgentEntries(p, dropped) {
   const esc = (n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -156,18 +156,23 @@ function danglingAgentEntries(p, dropped) {
   return bad;
 }
 
-function testSmoke(p) {
-  let out = '';
-  try {
-    out = execFileSync(process.execPath, [path.join(p, '.opencode', 'bin', 'smoke-test.js')], {
-      cwd: p, encoding: 'utf8', stdio: 'pipe', maxBuffer: 16 * 1024 * 1024,
-    });
-  } catch (e) {
-    out = String(e.stdout || '') + String(e.stderr || '');
-  }
-  return out.indexOf('SMOKE TEST PASSED') !== -1;
+function ensureGitRepo(p) {
+  // scan-secrets.js uses `git ls-files`; temp fixture dirs from the installer test
+  // are not repos, which makes smoke-test fail for an unrelated reason.
+  if (fs.existsSync(path.join(p, '.git'))) return;
+  try { execFileSync('git', ['init', '-q'], { cwd: p, stdio: 'pipe' }); } catch { /* ignore */ }
 }
 
+function testSmoke(p) {
+  ensureGitRepo(p);
+  const r = spawnSync(process.execPath, [path.join(p, '.opencode', 'bin', 'smoke-test.js')], {
+    cwd: p, encoding: 'utf8', stdio: 'pipe', maxBuffer: 16 * 1024 * 1024,
+  });
+  const out = String(r.stdout || '') + String(r.stderr || '');
+  // Use exit code (ASCII-safe). Banner text can be mojibake on Windows cp1252 consoles.
+  if (typeof r.status === 'number') return r.status === 0;
+  return /SMOKE TEST PASSED/.test(out) || (/FAILED:\s*0\b/.test(out) && !/SMOKE TEST FAILED/.test(out));
+}
 function testCounts(p) {
   // counts.js --check solo es util si valida algo: exige que los bloques
   // ## Counts del proyecto coincidan con lo que realmente hay en disco.

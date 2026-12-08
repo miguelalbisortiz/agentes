@@ -385,7 +385,7 @@ SAVINGS     30%            suelo 30% PASS · meta 40% OPEN (faltan ~295 tokens)
 | Concepto | Coste | ¿Siempre? |
 |---|---:|---|
 | `AGENTS.md` + MCP + plugins | ~2 064 tok | ✅ sí (lo que mide el número de arriba) |
-| 62 descripciones de skills | ~3 945 tok | ✅ sí — se listan en cada paso |
+| 61 descripciones de skills | ~3 881 tok | ✅ sí — se listan en cada paso |
 | 90 descripciones de agents | ~5 588 tok | ✅ sí |
 | **boot real** | **~11 597 tok** | |
 | Cuerpos `SKILL.md` | — | ❌ bajo demanda |
