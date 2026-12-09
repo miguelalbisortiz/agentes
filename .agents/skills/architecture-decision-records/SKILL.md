@@ -1,6 +1,6 @@
 ---
 name: architecture-decision-records
-description: Use when the user says 'record this decision' or 'ADR this', chooses between frameworks or databases, discusses trade-offs, or asks why the codebase is shaped this way. Captures architectural decisions as numbered ADR markdown files in docs/adr/ with context, alternatives considered, consequences, and an index README.
+description: Use when recording an architecture decision or weighing trade-offs - numbered ADRs in docs/adr with alternatives and consequences.
 triggers: [ADR, architecture decision, trade-off, record this decision, alternatives, consequences, docs/adr]
 origin: ecc
 ---

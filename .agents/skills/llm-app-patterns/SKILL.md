@@ -1,6 +1,6 @@
 ---
 name: llm-app-patterns
-description: Use when building or changing an LLM feature in a product - chatbots, RAG over documents, summarization, extraction, classification, tool-calling agents, or prompt/model changes. Covers architecture choice (prompt vs RAG vs fine-tune), retrieval, structured output, tool safety, evals and golden sets, prompt-injection defense, token cost and latency budgets, streaming, and tracing.
+description: Use when building an LLM feature - RAG, agents, structured output, evals, prompt-injection defense, cost, latency, and tracing.
 triggers: [LLM, AI feature, chatbot, assistant, RAG, retrieval, embedding, vector search, rerank, prompt, prompt engineering, system prompt, structured output, tool calling, function calling, agent loop, eval, golden set, LLM judge, guardrails, prompt injection, hallucination, token cost, context window, streaming, fine-tune, model routing, fallback model, IA, modelo]
 origin: starter-pack
 ---

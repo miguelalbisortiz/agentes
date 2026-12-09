@@ -1,8 +1,8 @@
 {
   "generatedFrom": ".agents/skills/router/SKILL.md",
-  "created": "2026-12-09_15:03",
+  "created": "2026-12-09_15:24",
   "maxBytes": 7500,
-  "bytes": 7440,
+  "bytes": 7383,
   "rows": [
     {
       "triggers": "\"build X\" / new feature",

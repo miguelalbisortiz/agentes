@@ -1,6 +1,6 @@
 ---
 name: api-design
-description: Use this skill when designing, reviewing, or documenting REST APIs. Covers resource naming, status codes, pagination, filtering, error responses, versioning, and rate limiting for production APIs.
+description: Use when designing or reviewing REST APIs - resources, status codes, pagination, filtering, errors, versioning, and rate limits.
 triggers: [REST, GraphQL, endpoint, status code, pagination, API, rate limit, version]
 origin: starter-pack
 ---

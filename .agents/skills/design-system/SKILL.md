@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: Use when starting a design system, auditing visual consistency before a redesign, or reviewing a PR that touches styling. Extracts tokens (colors, typography, spacing, shadows) into design-tokens.json and CSS custom properties with a DESIGN.md rationale and an interactive HTML preview, scores the UI across 10 dimensions, and flags AI-slop patterns.
+description: Use when starting or auditing a design system - extract tokens, document rationale, preview components, and flag AI-slop UI.
 triggers: [design system, design tokens, DESIGN.md, visual consistency, UI audit, styling, AI slop]
 origin: ecc
 ---

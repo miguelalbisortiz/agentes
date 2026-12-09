@@ -1,6 +1,6 @@
 ---
 name: router-detail
-description: Use when the compact `router` table leaves two candidates tied or the request is meta-routing (which agent or skill for X). Holds the full routing protocol, trigger conditions, free-tier override, anti-patterns and stack-reviewer notes. Loads on demand, never in a normal dispatch.
+description: Use when the compact router table ties or the request is meta-routing - full protocol, anti-patterns, and stack notes, on demand.
 triggers: [router detail, routing protocol, anti-patterns, which agent, which skill, que agente uso, que skill uso, meta-routing]
 ---
 

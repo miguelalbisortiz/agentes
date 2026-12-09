@@ -1,6 +1,6 @@
 ---
 name: codebase-onboarding
-description: Use when joining a new project, onboarding into an unfamiliar repo, or asked to generate project instructions. Analyzes the codebase and produces a structured onboarding guide with architecture map, key entry points, conventions, and a starter AGENTS.md.
+description: Use when joining or mapping an unfamiliar repo - architecture, entry points, conventions, and a starter AGENTS.md.
 triggers: [onboarding, unfamiliar codebase, architecture map, entry points, project conventions, AGENTS.md, new repo]
 origin: ecc
 ---

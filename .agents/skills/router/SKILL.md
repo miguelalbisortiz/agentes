@@ -1,6 +1,6 @@
 ---
 name: router
-description: Use when a non-Q&A request must be dispatched to a subagent or knowledge skill. Compact dispatch table (triggers -> destination); the routing protocol and anti-patterns live in `router-detail`.
+description: Use when a non-Q&A request needs dispatch to a subagent or skill. Compact trigger-to-destination table; protocol lives in router-detail.
 triggers: [build, create, add, implement, fix, refactor, review, audit, test, debug, document, deploy, plan, analyze, verify, crear, agregar, arreglar, revisar, planear, implementar, desplegar, "this project", "me ayudas", "que skill uso", "que agente uso", route, dispatch]
 ---
 

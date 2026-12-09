@@ -1,6 +1,6 @@
 ---
 name: project-learning
-description: Use when user wants to extract, maintain, or review project-specific learnings from session history. Keeps docs/LEARNING.md updated with patterns, bugs, solutions, and user preferences.
+description: Use when extracting or reviewing project learnings from session history and keeping docs/LEARNING.md current.
 ---
 
 # Project Learning Skill

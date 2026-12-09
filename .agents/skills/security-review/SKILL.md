@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Use this skill when adding authentication, handling user input, working with secrets, creating API endpoints, or implementing payment/sensitive features. Provides comprehensive security checklist and patterns.
+description: Use when touching auth, user input, secrets, endpoints, or payments - OWASP checklist and secure patterns.
 triggers: [auth, password, JWT, session, CSRF, XSS, SQL injection, secret, OWASP, vulnerability]
 origin: starter-pack
 ---

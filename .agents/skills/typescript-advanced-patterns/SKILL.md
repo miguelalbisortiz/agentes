@@ -1,6 +1,6 @@
 ---
 name: typescript-advanced-patterns
-description: Use this skill when working with advanced TypeScript patterns. Covers Zod schemas, tRPC, type-safe APIs, branded types, discriminated unions, template literals, error handling, and runtime validation.
+description: Use when using advanced TypeScript - Zod, tRPC, branded types, discriminated unions, template literals, and runtime validation.
 triggers: [typescript, typescript patterns, zod, trpc, type safe, branded types, discriminated unions, runtime validation]
 origin: starter-pack
 ---

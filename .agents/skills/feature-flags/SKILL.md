@@ -1,6 +1,6 @@
 ---
 name: feature-flags
-description: Use this skill when implementing feature flags, A/B testing, or gradual rollouts. Covers LaunchDarkly, Unleash, custom flag systems, kill switches, experiment tracking, and flag lifecycle management.
+description: Use when adding feature flags or gradual rollouts - kill switches, experiments, and flag lifecycle.
 triggers: [feature flag, feature toggle, A/B test, experiment, rollout, kill switch, gradual release, feature gate]
 origin: starter-pack
 ---

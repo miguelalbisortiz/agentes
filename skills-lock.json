@@ -4,19 +4,19 @@
   "generatedAt": "2026-12-09",
   "skills": {
     "api-contract-tester": {
-      "hash": "21149d1a41b6640750700e8e90708d9f313921629bb07cdd769f077f0a9647f9",
+      "hash": "9c6270190b3a24a09c4e11c4fca7d1881c6c012becb8b262e7b291d97d509e9d",
       "files": 1
     },
     "api-design": {
-      "hash": "3d6379028d280e92f58a3cfe315ca92e3c5ab1ba9418aaaa4ae0279536d25c01",
+      "hash": "c65eda911be996c62ba69237a58cd3ff5b41412a6de743a9fb986132521b969e",
       "files": 1
     },
     "architecture-decision-records": {
-      "hash": "002fe885f207b14f51f6e941da3a02c8c3eeaadb4fc9e211820513677a8a08e5",
+      "hash": "ff8b4f4e44e7485763a3d100d23f6016559bd5df476225262e60650e5036106f",
       "files": 1
     },
     "backend-patterns": {
-      "hash": "ab3672df1eaddf0625472eae9ffe558d458bbab45d6f44bb164d2dd1c1561532",
+      "hash": "dc826fbf4d13732c4cb757dcad3c2f8fa74fbcd95e08c526d01805c7dbf692ef",
       "files": 1
     },
     "caching-patterns": {
@@ -36,43 +36,43 @@
       "files": 1
     },
     "codebase-onboarding": {
-      "hash": "ef4068485dfe089ff1369ebce0402d8db48ec2771acd72b07c9bd088641e3a45",
+      "hash": "8e97f20c48b298f2cdc56ad3f7893c5853bdd0801c74680707fd7432c57fd4a1",
       "files": 1
     },
     "coding-standards": {
-      "hash": "11684b933d2dd60dbe8c2e86e82dd21c1c5592f27fecd23c5fdb7b53d3e18f41",
+      "hash": "b212f623328d51aa743e7d433095221572ff23ee49707c53919970007d6abf8b",
       "files": 1
     },
     "compliance-checker": {
-      "hash": "f08fdfcae500409842b108e41cdde2456933fa97fd8b91600e2690023d98a111",
+      "hash": "ed5da5f0719cc6978e901088bd2afdb1f733c62ef70ba1d07f688521b9874e0e",
       "files": 1
     },
     "database-migrations": {
-      "hash": "f5313c58c79aaeecfa488e23e2d52cc15ea51e8e2b14ede99bded778fd6cf41a",
+      "hash": "647a6e232cae030e92c9bf224ac4a65de89aac2615186a26ba212db6c6efccd6",
       "files": 1
     },
     "db-schema-visualizer": {
-      "hash": "f19d4aa1e96b7b173fe33c049adb6baedb8165bd85a2d197f2a9f49486fdc77c",
+      "hash": "9ea3b77892d4241c7db6c273d78a20a060e4582b7186833b0293ec7a779d08d4",
       "files": 1
     },
     "debugging-patterns": {
-      "hash": "238bde982c524dd6c2f02a9f66a96b7623794fe14b8126364b3817c19d4cc47b",
+      "hash": "cc8deb157d5744ec955f94d3f5fbe00050024bcb191c52f324e5b305949b2273",
       "files": 1
     },
     "dependency-audit": {
-      "hash": "b5a579d7b597f0fb9b6b8f958a0a80bb53c51f4c8776e6b76997ebc3ffa8574b",
+      "hash": "407cd237e5e802c05126252f02c4e71bb0233fae4f80253c7fbcf9cc55655d0d",
       "files": 1
     },
     "design-system": {
-      "hash": "b22f366463b57adb22fbec62f6b50e00f0fd32a3bc5d89f220f70732ef103002",
+      "hash": "a0958719e2f15551d69de8fad5fbbae5359de09ff1348cdb0b241b1aad796db6",
       "files": 1
     },
     "docker-patterns": {
-      "hash": "0039116602abf246d9d9268f4353d0ed8a844e5225c21a55e2de12414d82cf5a",
+      "hash": "b0806d6ce0a8ab561ed1d120b9f180ee95ef77fe00161f914438f1b01e4a16b7",
       "files": 1
     },
     "documentation-lookup": {
-      "hash": "a589130b936fed9cac27f4014ae1b22fdb1e0d7658929e996f4b764c7082520f",
+      "hash": "4747eaa01e4c5a13f19272b6e2508b3ff489eb0a35c73817e76370b868c7d293",
       "files": 1
     },
     "drizzle-patterns": {
@@ -80,19 +80,19 @@
       "files": 1
     },
     "environment-config": {
-      "hash": "6705516cb0d18dd8cebbe5a13018d0aaada82d2020330cec40fb0f6d5fc993d3",
+      "hash": "918e980b882d7a19202bcab2b7ae94525be4ac1623f42288e2952b9531b50cde",
       "files": 1
     },
     "error-handling": {
-      "hash": "98f414a621ccfae93002d1796ec5065e8a71e6574024337b6b5c3dc62397d708",
+      "hash": "0b966786b579fb718fe9c30db4eb418fe203b5f43cc29aba0544da8010a55687",
       "files": 1
     },
     "feature-flags": {
-      "hash": "76c85782bab16e6ba7bfcd29dbc963b256d4e6f04669b5bf679f7ef7f9b90a22",
+      "hash": "8ffa72798fd0cc0787f034f3fe6faaf80fc6efe7db9a64ef1cce1e054bbd1ddf",
       "files": 1
     },
     "file-search": {
-      "hash": "8873489090c48243ba72a2ad108c4820e834d2e5a5616a1a23f3e3b84ae90e2c",
+      "hash": "97a043f6ac9e8e93384a75f2a97a0d16d1257d4f9967758f6c6f6095632c9714",
       "files": 1
     },
     "firebase-patterns": {
@@ -100,15 +100,15 @@
       "files": 1
     },
     "flow-visualizer": {
-      "hash": "6cb7b2638d50f85f3c9fb6c71fd9a5c789f48d6a2166cddc976e23d96d6b113d",
+      "hash": "3d71d0c9454a63c3715bafe6a65e84a2b71cbeac61c6d497b527b6a4db0eeda8",
       "files": 1
     },
     "frontend-patterns": {
-      "hash": "c6c1a9a4db49fb029614094e871176b20e74ee57268c22a3b373384cfa426a45",
+      "hash": "a1184b2604831c8caed38a5c79fc19bcae2d94e8e81dfb396049b7b837101010",
       "files": 1
     },
     "git-workflow": {
-      "hash": "7e2716dae08a189ed5976aad59393958132407ef19736f803f7a0fe83e5cb6a6",
+      "hash": "bb5d9dba88cfb2b22e28c65653174787aa2c0ed4545a3adf1b92bf120f5bfe4a",
       "files": 1
     },
     "github-actions": {
@@ -116,31 +116,31 @@
       "files": 1
     },
     "hexagonal-architecture": {
-      "hash": "8bc3b0520239bff834b32eb17923d6a4f290043910c23febf4fcf5af51791549",
+      "hash": "b9b0a3f503e85887c542181acda3cdd14c1dc0cf370670caf973434496feb49c",
       "files": 1
     },
     "i18n-sync": {
-      "hash": "3163eebb4fd1df98666f02ffb89875f672c8a18a1d158b7c2a45760562e007d8",
+      "hash": "2aa8bdcd5159d324172c74e5c3b4faa543947b5e85f6f9b739e273b8bd8881ac",
       "files": 1
     },
     "intent-driven-development": {
-      "hash": "97d44a402c231a24ebb4a0017ce5920a9ed7c430e6d8b6a87427769b24bc2f58",
+      "hash": "8358c3e95720eb948a05e38b5f606582503c59465309158f0f945289b9cfb402",
       "files": 1
     },
     "kubernetes-specialist": {
-      "hash": "ef5450f1713368b9650290e20595b0b23e843e4e113b6dda4180f6a439fa3d8e",
+      "hash": "1b81790978f0b62b59c86878ea8a6d18b9c5433955ba4b4c8cbf976d932bb94b",
       "files": 12
     },
     "llm-app-patterns": {
-      "hash": "21ed3b6011bdb03b62705b81758a8e8033c0ab1421f2d1967657403861ce69b4",
+      "hash": "81194a5f7d594b4c194bfff4d83ef65bdcccdc7ac5c01f3a451905a15f9d5bf5",
       "files": 1
     },
     "mcp-server-patterns": {
-      "hash": "8c65ae30151a287b59985f06b0dc588c6f935c29d8d391bb738aaafbd1bb3e0e",
+      "hash": "118a0946fc6bfe9702e541e82fafaa9922a4fa93824a805a87cf94d86c98e7f3",
       "files": 1
     },
     "message-queue-patterns": {
-      "hash": "d8ca9823727c6e4b960b82b24e2f3de4d38e87f2b1059ca0866e28e46bac0eb7",
+      "hash": "a1eeb85f66ffba603087a65b3c13240e9d915869ea923c0d3b60f2e83dff81f1",
       "files": 1
     },
     "microservices-patterns": {
@@ -148,11 +148,11 @@
       "files": 1
     },
     "monorepo-patterns": {
-      "hash": "86658291f5c50a97a694dc64de1d7f8a1c10a1d88b4694d18fb54823555e6e74",
+      "hash": "90b0bcb8d1ff140bbd63d066934c24100674673e1845ebdfa0f51b780fbda5d9",
       "files": 1
     },
     "observability": {
-      "hash": "892596f3ca91bae4f23ab5e2499d094eafdc6d654e2562fde9d0a1bda8b32752",
+      "hash": "a444b273d315cf852b08ac7200a5fe31353e7ead94f29fe8f10c82a8be0caeb2",
       "files": 1
     },
     "pack-reference": {
@@ -160,7 +160,7 @@
       "files": 1
     },
     "performance-budget": {
-      "hash": "177bd8f8db14ece68ef08681f205b7546eebf0210b9f71410efbbc673c30bbbe",
+      "hash": "bc6a8a5aaf47929769f7a0bb821f8918136285ecfc9f0b58ca8e28e6a51216e3",
       "files": 1
     },
     "plan-persistence": {
@@ -168,15 +168,15 @@
       "files": 1
     },
     "postgresql-optimization": {
-      "hash": "c309c149b92de06ec885736d99ec96fa36bd62eaa7dc3b6a1d6fae24d886f459",
+      "hash": "ec5319bc25cb7e9e8508d925067973464d468959a6fb7b5f835968a5c367e91b",
       "files": 1
     },
     "project-learning": {
-      "hash": "212ca8a4a345c7d7c8fce001e3bb8ac4e9422b351f12a68b28d3ef2bd1ac16f8",
+      "hash": "b428d98ed3dda895f2f4725c457ec6965ae5b470602797645a14be3fd6430c96",
       "files": 1
     },
     "python-async-patterns": {
-      "hash": "ce6bdd853ab32f0dcb9b487f3908ea4cf10ffa6a16be3b46c3bdb5a984ac5854",
+      "hash": "0ba3790407921b563272d93718f6ce1c0abf76ff2f2e4136817354cf382fc7fc",
       "files": 1
     },
     "railway-deploy": {
@@ -184,23 +184,23 @@
       "files": 1
     },
     "refactoring-patterns": {
-      "hash": "cd276ec278432a36cc1862d71788f2c09a5a8974e0a2f9bcc5ac08e02ba4ef4e",
+      "hash": "ba9ec6184974aebe1e3ddf9e2a5646b7632e09a5fcae0683c9e1bd263bbffe81",
       "files": 1
     },
     "router": {
-      "hash": "c8302785b2782f4b0bee9192d6ea2051ebc299bf9f5b198275ba85a605debb7b",
+      "hash": "d97426a1f117e6d17665cbadcb670658ed76bf9aba72816f2739e7562afd8bb1",
       "files": 1
     },
     "router-detail": {
-      "hash": "c1ea38f44145ed5b9934a867c7327044a43842fc96d70b267f24958ffa9c068e",
+      "hash": "e14bc2721841713481b3975a8b3120b02dda7f6d0dac3bf01e5369b84954b96f",
       "files": 1
     },
     "security-review": {
-      "hash": "1145f7f8b411182acede53e96f13071ae52c667604477d0371a5cf8aedaa3099",
+      "hash": "8a16e2f1fd81eb4e5271959de57422d541916025ce91715bea1f329bc5eeb3b0",
       "files": 2
     },
     "skill-optimizer": {
-      "hash": "c837f16f61b23571299e753265da64af4f1f49e43ee139e3d8390a849a507634",
+      "hash": "81bb2661e3da0c7e4d0c38746508c07c833338b067544e75154d4a9039f73f41",
       "files": 1
     },
     "stripe-integration": {
@@ -212,7 +212,7 @@
       "files": 1
     },
     "task-decomposition": {
-      "hash": "f665b11697c72819f61acfcf1793f8baa913443514478d07beb007bd9e41c513",
+      "hash": "b3af4488823777f07ecd8e3ddc6c94fe662b7e8d358dd3f34b5865380de0e157",
       "files": 1
     },
     "tdd-workflow": {
@@ -220,11 +220,11 @@
       "files": 1
     },
     "testing-patterns": {
-      "hash": "ab985f41a34cbab11cec28369ec6572ae441c5b0dc0fcf9500dda0dbe458f5ef",
+      "hash": "b8366c988e63359b298fe6f587d2757d30b4bf190e735e010bd7d9158e846fd9",
       "files": 1
     },
     "threat-modeling": {
-      "hash": "b8833964c729dad712380f484ae1827ef4781414729aa425065f775813933b18",
+      "hash": "538d8d64b7df7175834e3984efceacfa63efc40de30ce1e11c07e5326551fb03",
       "files": 1
     },
     "turso-libsql": {
@@ -232,11 +232,11 @@
       "files": 1
     },
     "typescript-advanced-patterns": {
-      "hash": "0a05b730d54799b0daa6fb3bf4808e78df8cb13d8064810ea14eb2eb0830e05e",
+      "hash": "1da244c2499d70c90d7fd173abf15df091765cfae3c378c1c3a57f2e3a41336c",
       "files": 1
     },
     "user-manual-generator": {
-      "hash": "ddb2f0cde422b30473b8634e847438ac9eda59bc8a72a84ed372a846ec0f9d34",
+      "hash": "61f633a45ce5828fa615a32bd9eb2d1d7c859a36fb563d76f7ccfa350a9f24e2",
       "files": 1
     },
     "vercel-deploy": {

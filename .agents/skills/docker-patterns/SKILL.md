@@ -1,6 +1,6 @@
 ---
 name: docker-patterns
-description: Use when containerizing apps, writing multi-stage builds or docker-compose files, optimizing image size, or setting up networking, volumes, container security, and debugging for production-ready containers and dev environments.
+description: Use when containerizing or writing compose files - multi-stage builds, image size, networking, volumes, security, and debugging.
 triggers: [docker, dockerfile, docker-compose, container, image, multi-stage, optimization, networking, volume, security, debugging]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: threat-modeling
-description: Use when designing a feature, service or integration and you need to find what can go wrong before code exists - STRIDE over a data-flow diagram, trust boundaries, ranked threats with mitigations and a verification hook per threat. Triggers on threat model, STRIDE, DFD, attack surface, security design review, data flow.
+description: Use when designing a feature, service, or integration - STRIDE over a DFD, trust boundaries, ranked threats, and mitigations.
 triggers: [threat model, threat modeling, STRIDE, DFD, data flow diagram, attack surface, trust boundary, security design, security review, design review, riesgo de seguridad, modelo de amenazas, superficie de ataque, límite de confianza]
 origin: starter-pack
 ---

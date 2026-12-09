@@ -1,6 +1,6 @@
 ---
 name: frontend-patterns
-description: Use this skill when designing, reviewing, or implementing React, JSX, or TSX components and UI architecture. Covers component composition, hooks correctness, state management, forms, rendering performance, error boundaries, accessibility, and styling patterns. Use coding-standards for the shared floor and security-review for input handling.
+description: Use when building or reviewing React/JSX/TSX UI - composition, hooks, state, forms, rendering, a11y, and styling.
 triggers: [React, JSX, TSX, hooks, useState, useEffect, useMemo, form, component, render, error boundary, ErrorBoundary]
 origin: starter-pack
 ---

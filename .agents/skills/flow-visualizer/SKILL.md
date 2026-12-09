@@ -1,6 +1,6 @@
 ---
 name: flow-visualizer
-description: Use this skill when generating visual diagrams of system flows, architecture, sequences, or data pipelines from code. Produces Mermaid diagrams (flowchart, sequence, state, class) that render in GitHub, docs, and VS Code. Works with any language or framework.
+description: Use when diagramming system flows or architecture from code - Mermaid flowcharts, sequence, state, and class diagrams.
 triggers: [diagram, flow, diagrama, flujo, sequence diagram, state diagram, architecture diagram, mermaid, flowchart, visual, visualize, data flow, pipeline, workflow diagram, secuencia]
 origin: starter-pack
 ---

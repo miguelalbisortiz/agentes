@@ -1,6 +1,6 @@
 ---
 name: i18n-sync
-description: Use when translating or synchronizing application JSON locale files: adding keys or languages, updating source copy, or reviewing missing and stale translations. Covers source-key usage, project terminology, and focused validation.
+description: Use when translating or syncing JSON locale files - add keys or languages, update source copy, and find stale translations.
 triggers: [i18n, locale, translation, translate, languages, missing keys, stale translations]
 origin: ecc
 ---

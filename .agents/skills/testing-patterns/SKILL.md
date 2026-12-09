@@ -1,6 +1,6 @@
 ---
 name: testing-patterns
-description: Use this skill when writing or reviewing tests, designing test architecture, or improving test coverage. Covers test pyramid, AAA pattern, mocking strategies per language (jest/vitest, pytest, Go testing, JUnit, Swift Testing), test doubles (dummy/stub/spy/mock/fake), integration tests with databases (testcontainers, transactional), E2E with Playwright, parameterized tests, and coverage anti-patterns. Pair with tdd-workflow for the methodology.
+description: Use when writing or reviewing tests - test pyramid, AAA, mocks and test doubles, integration, E2E, and coverage anti-patterns.
 triggers: [test, testing, unit test, integration test, e2e, mock, stub, spy, fake, fixture, factory, builder, testcontainers, playwright, jest, vitest, pytest, junit, go test, RSpec, parameterized, AAA, arrange act assert, FIRST, test pyramid, coverage, mutation testing, flaky test, snapshot test, test double, harness]
 origin: starter-pack
 ---
