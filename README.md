@@ -281,9 +281,9 @@ powershell -ExecutionPolicy Bypass -File init-opencode.ps1 -ProjectPath "C:\mi-p
 
 El instalador **no pregunta nada**: se lanza y corre solo hasta el final.
 
-### Qué hace
+### Qué hace el instalador
 
-Antes de copiar nada **detecta los stacks** del proyecto mirando sus ficheros de configuración (`pubspec.yaml` → flutter, `package.json` → node, `pyproject.toml` → python, `Cargo.toml` → rust, `go.mod` → go...) y descarta los agents de lenguajes que no aplican. Un repo multi-lenguaje conserva la unión de sus stacks; si no reconoce ninguno, instala la biblioteca completa. Con `--dry-run` imprime el plan (agentes, MCP, LSP y plugins) y no escribe nada.
+Antes de copiar nada **detecta los stacks** del proyecto mirando sus ficheros de configuración (`pubspec.yaml` → flutter, `package.json` → node, `pyproject.toml` → python, `Cargo.toml` → rust, `go.mod` → go...) y aplica un filtro seguro: conserva el núcleo SDD y los agents del stack detectado, y descarta solo los de lenguajes que no aplican. Un repo multi-lenguaje conserva la unión de sus stacks; si no reconoce ninguno, no poda por lenguaje (modo conservador). Opcionalmente puedes acotar por capacidad con `--profile` (default `full`); `--all-agents` instala el catálogo completo. Con `--dry-run` imprime el plan (agentes, MCP, LSP y plugins) y no escribe nada.
 
 Luego ejecuta 7 fases en orden:
 
@@ -415,6 +415,12 @@ SAVINGS     30%            suelo 30% PASS · meta 40% OPEN (faltan ~295 tokens)
 | `/route` + `manual/ROUTE.md` | ~2 281 tok | ❌ solo si se piden |
 
 No se pliega a `savingsPct` porque **la baseline no tiene su propio catálogo**: meterlo ahí falsearía el porcentaje que exige `E7`. Para ocultar un skill de la lista sin eliminarlo existe `opencode/autoinvoke: false` — se sigue pudiendo cargar por id.
+
+## Por dónde empezar (resumen)
+
+- **Nuevo en el pack/proyecto**: instala (`node init-opencode.js --project-path <ruta>`) → `opencode .` → `/project-init` → `/start-here` o `/route "..."`.
+- **Ya conozco la tarea**: usa `/flow-feature|bugfix|refactor|security` o `/orchestrate` para tareas complejas; comandos puntuales (`/code-review`, `/quick-prd`) para tareas chicas.
+- **Solo quiero entender el plan de instalación**: `node init-opencode.js --dry-run --project-path <ruta>`.
 
 ## Estructura
 
