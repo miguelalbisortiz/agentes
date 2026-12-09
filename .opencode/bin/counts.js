@@ -182,16 +182,25 @@ function main() {
 
   const block = renderMarkdown(counts);
 
-  if (updateFiles.length > 0) {
-    for (const f of updateFiles) {
+  if (updateIdx >= 0) {
+    // Sin ficheros explicitos hay que DESCUBRIRLOS. Antes caia al modo
+    // "imprimir bloque" y salia con 0 sin escribir nada: un falso verde.
+    const files = updateFiles.length > 0 ? updateFiles : findCountFiles(ROOT);
+    if (files.length === 0) {
+      process.stdout.write('STALE: 0 ficheros con bloque ## Counts; nada que actualizar\n');
+      process.exit(1);
+    }
+    let failed = 0;
+    for (const f of files) {
       const res = updateFile(f, block);
       if (res.ok) {
         process.stdout.write(`Updated ${f}\n`);
       } else {
         process.stdout.write(`Skipped ${f} (${res.reason})\n`);
+        failed++;
       }
     }
-    return;
+    process.exit(failed > 0 ? 1 : 0);
   }
 
   if (check) {

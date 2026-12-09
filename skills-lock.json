@@ -1,7 +1,7 @@
 {
   "version": 2,
   "algorithm": "sha256",
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "skills": {
     "api-contract-tester": {
       "hash": "21149d1a41b6640750700e8e90708d9f313921629bb07cdd769f077f0a9647f9",
@@ -188,7 +188,7 @@
       "files": 1
     },
     "router": {
-      "hash": "a6b3243d04b8d92ed2ff5c3d05ea6d481ab5330efbbf84c2f224c645b52cc9b5",
+      "hash": "c8302785b2782f4b0bee9192d6ea2051ebc299bf9f5b198275ba85a605debb7b",
       "files": 1
     },
     "router-detail": {
@@ -285,9 +285,6 @@
     "code-explorer": {
       "hash": "66c79d32119ee1dee60d302a22d217dbf73a1100b3e3c28bb4008a9ed70322b1"
     },
-    "code-quality-analyzer": {
-      "hash": "de0937f8076304ed9fa64513b48580c3c91a8adb4f5dce3c840dae1e60bcbca2"
-    },
     "code-reviewer": {
       "hash": "7822798598d04e8f1fd393860c74a30fcfad11fd842f5c749eab2247834fbae1"
     },
@@ -326,9 +323,6 @@
     },
     "docker-reviewer": {
       "hash": "5b3ecb57790d94852901695758e0eb5ca5b46b49d9e46ea5fa80c36e033bf44f"
-    },
-    "docs-lookup": {
-      "hash": "646455cae99ae73b06efcc1d89a4cfef56990f157cf5ea81d54c5ff210af2a27"
     },
     "e2e-runner": {
       "hash": "cd7c341dadb1c9e98828a66cb46b04109e4c39de3aedce3e1de50de68542af3a"
@@ -404,9 +398,6 @@
     },
     "loop-operator": {
       "hash": "78bcd991c8fbb496391c747a8f87dad00a7ff6f306005e1e24f829b321a9a0fd"
-    },
-    "manual-writer": {
-      "hash": "1012e1af30e6736e79dde86a4a6f424ca339beae036851350a7fca94a185e79a"
     },
     "marketing-agent": {
       "hash": "56c381f3ff5aab58cef7bbe27a11dcc00d388887a3e08b8ac8e98e62c26dfdcc"

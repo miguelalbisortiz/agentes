@@ -101,13 +101,20 @@ const SECRET_PATH_ALLOWLIST = [
   // Convention: commit .env.example so new contributors know what vars to set
   /(^|\/)\.env\.(example|sample|template|dist)$/,
   /(^|\/)\.env\.local\.example$/,
+  // Public halves of SSH keypairs are safe to write; only the private half
+  // is a secret. Without this, `id_rsa.pub` was blocked by the id_rsa rule.
+  /(^|\/)id_(rsa|ed25519|dsa|ecdsa)\.pub$/,
 ]
 
 function isSecretPath(filePath: string | undefined): boolean {
   if (!filePath) return false
+  // Windows paths arrive with backslashes (D:\repo\.env) while every pattern
+  // below is written with POSIX separators. Normalize once: without this the
+  // blocker was a no-op on win32, which is the platform this pack runs on.
+  const p = filePath.replace(/\\/g, "/")
   // Allowlist first (so .env.example doesn't trip the blocker)
-  if (SECRET_PATH_ALLOWLIST.some((re) => re.test(filePath))) return false
-  return SECRET_PATH_PATTERNS.some((re) => re.test(filePath))
+  if (SECRET_PATH_ALLOWLIST.some((re) => re.test(p))) return false
+  return SECRET_PATH_PATTERNS.some((re) => re.test(p))
 }
 
 // ────────────────────────────────────────────────────────────────────────────

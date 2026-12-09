@@ -8,10 +8,10 @@ Pack portable de opencode (OpenCode >=2.x). Cópialo a cualquier proyecto, reini
 > Auto-managed by `.opencode/bin/counts.js`. Do not edit by hand.
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
-- **90** agents (.opencode/agents)
+- **87** agents (.opencode/agents)
 - **75** commands (.opencode/commands)
 - **61** skills (.agents/skills)
-- **26** native CLIs (.opencode/bin)
+- **28** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **1** active MCP + **15** optional MCP(s)
 <!-- COUNTS-END -->

@@ -59,6 +59,14 @@ jobs:
       - name: "smoke-test"
         run: node .opencode/bin/smoke-test.js
 
+      # Routing is a contract: every destination in router, /route, ROUTE.md,
+      # COMMANDS.md and the two indexes must resolve, and the generated
+      # surfaces must not be stale. This is the gate that would have caught a
+      # deleted agent leaving dead routing behind while every other check
+      # stayed green.
+      - name: "surfaces --check (routing + derived files)"
+        run: node .opencode/bin/sync-surfaces.js --check
+
       - name: "installer-test (PowerShell)"
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File .opencode/bin/installer-test.ps1
@@ -131,6 +139,9 @@ jobs:
 
       - name: "smoke-test"
         run: node .opencode/bin/smoke-test.js
+
+      - name: "surfaces --check (routing + derived files)"
+        run: node .opencode/bin/sync-surfaces.js --check
 
       - name: "eval-live-lint (dataset de Nivel 2, sin API)"
         run: node .opencode/bin/eval-live-lint.js

@@ -174,6 +174,7 @@ function renderMarkdown(skills) {
 function main() {
   const args = process.argv.slice(2);
   const asJson = args.includes('--json');
+  const check = args.includes('--check');
 
   const skills = listSkills();
   skills.sort((a, b) => a.name.localeCompare(b.name));
@@ -184,6 +185,23 @@ function main() {
   }
 
   const md = renderMarkdown(skills);
+
+  if (check) {
+    let current = null;
+    try { current = fs.readFileSync(OUT_MD, 'utf8'); } catch { /* missing */ }
+    const norm = (s) => String(s).replace(/\r\n/g, '\n');
+    if (current === null) {
+      process.stdout.write('MISSING: ' + OUT_MD + '\n');
+      process.exit(1);
+    }
+    if (norm(current) !== norm(md)) {
+      process.stdout.write('STALE: ' + OUT_MD + ' (regenera: node .opencode/bin/build-skills-index.js)\n');
+      process.exit(1);
+    }
+    process.stdout.write('CLEAN: ' + OUT_MD + ' (' + skills.length + ' skills)\n');
+    return;
+  }
+
   fs.writeFileSync(OUT_MD, md, 'utf8');
   process.stdout.write(`Wrote ${OUT_MD} (${skills.length} skills)\n`);
 }

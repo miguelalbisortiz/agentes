@@ -195,7 +195,7 @@ Then ask the user to clarify or pick.
 | "is this endpoint secure" | `security-review` + `api-design` + `security-reviewer` (agent) |
 | "agregar auth con JWT" | `prd-agent` → `planner` → `backend-patterns` + `security-review` → `tdd-guide` → `security-reviewer` |
 | "fix el bug en login" | `planner` (repro) → `tdd-guide` (failing test) → `build` → stack reviewer + `debugging-patterns` |
-| "como se hace X en React" | `frontend-patterns` + `docs-lookup` |
+| "como se hace X en React" | `frontend-patterns` + `documentation-lookup` |
 | "triage my email" | `chief-of-staff` |
 | "open source this app" | `/opensource-pipeline` command (orchestrates `opensource-forker` → `opensource-sanitizer` → `opensource-packager`) |
 | "audit dependencies for CVEs" | `dependency-audit` + `security-reviewer` (agent) |

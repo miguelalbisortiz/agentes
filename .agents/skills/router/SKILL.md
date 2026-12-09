@@ -63,8 +63,8 @@ triggers: [build, create, add, implement, fix, refactor, review, audit, test, de
 | "E2E tests" / "coverage" | `e2e-runner` `tdd-guide` |
 | "refactor" / "dead code" / "duplicates" | `refactor-cleaner` `coding-standards` |
 | "update docs" / "codemaps" | `doc-updater` |
-| "generate user manual" | `manual-writer` `user-manual-generator` |
-| "find docs for library X" | `docs-lookup` |
+| "generate user manual" | `user-manual-generator` |
+| "find docs for library X" | `documentation-lookup` |
 | "generate API docs" | `api-docs` `code-explorer` |
 | "run full audit" | `audit-orchestrator` |
 | "check compliance" | `compliance-checker` |
@@ -78,7 +78,6 @@ triggers: [build, create, add, implement, fix, refactor, review, audit, test, de
 | "save/resume plan" / "checkpoint" | `plan-persistence` `checkpoint-mode` |
 | "extract learnings" | `project-learning` |
 | "sync env vars" | `env-sync` `environment-config` |
-| "find a skill" | `find-skills` |
 
 ## Skills
 

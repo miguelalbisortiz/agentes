@@ -5,7 +5,7 @@
  * Checks:
  *   - structure (required files and folders)
  *   - counts (agents, skills, commands, bin scripts)
- *   - junctions (agent, skill — backwards compat for opencode 1.17.x)
+ *   - junctions (agent, skill — legacy compat must be ABSENT)
  *   - bin scripts (instinct.js, context.js, prd not needed)
  *   - frontmatter (every agent/command has description, every skill has name)
  *

@@ -1,6 +1,6 @@
 # Ruteo de agentes
 
-> 86 sub-agentes, agrupados por intención. Elige por lo que quieres hacer, no por el nombre del agente.
+> 90 sub-agentes, agrupados por intención. Elige por lo que quieres hacer, no por el nombre del agente.
 > Descripciones completas en `.opencode/agents/<nombre>.md`.
 
 > **Nota (2026)**: el primary agent ahora auto-rutea via el skill `router` (Mandatory Routing Protocol, AGENTS.md comportamiento #8; merged `agent-router` + `skill-router` en pack 1.1). Este archivo es la versión "manual lookup" — útil para entender el catálogo, pero el primary ya no necesita que le digas qué agente invocar.
@@ -28,10 +28,10 @@
 | `code-reviewer` | Calidad, seguridad, mantenibilidad | **OBLIGATORIO** en cada cambio de código |
 | `security-reviewer` | OWASP Top 10, secretos, SSRF, inyección, criptografía insegura | Tras tocar auth, pagos, datos de usuario o secretos |
 | `a11y-architect` | WCAG 2.2, diseño inclusivo | Componentes de UI, design systems |
-| `code-quality-analyzer` (mode: comments) | Comentarios obsoletos, doc desactualizada | Codebases maduros, antes de un PR |
-| `code-quality-analyzer` (mode: silent-failures) | Errores silenciados, fallbacks peligrosos | Tras fusionar un fix crítico, auditorías de robustez |
-| `code-quality-analyzer` (mode: types) | Encapsulación, invariantes, uniones discriminadas | Refactors de modelo de dominio, diseño de APIs internas |
-| `code-quality-analyzer` (mode: tests) | Calidad de cobertura de tests, cobertura conductual | Antes de aprobar un PR |
+| `code-reviewer` (mode: comments) | Comentarios obsoletos, doc desactualizada | Codebases maduros, antes de un PR |
+| `code-reviewer` (mode: silent-failures) | Errores silenciados, fallbacks peligrosos | Tras fusionar un fix crítico, auditorías de robustez |
+| `code-reviewer` (mode: types) | Encapsulación, invariantes, uniones discriminadas | Refactors de modelo de dominio, diseño de APIs internas |
+| `code-reviewer` (mode: tests) | Calidad de cobertura de tests, cobertura conductual | Antes de aprobar un PR |
 | `performance-optimizer` | Perfilado, fugas de memoria, rendimiento de render, bundle | Quejas de latencia, pre-release, frame drops |
 
 ### Revisores por stack (OBLIGATORIOS cuando el stack coincide)
@@ -96,7 +96,6 @@
 | Agente | Qué hace | Cuándo usarlo |
 |--------|----------|---------------|
 | `code-explorer` | Traza paths de ejecución, mapea capas, documenta dependencias | Onboarding en un repo nuevo, antes de un cambio grande |
-| `docs-lookup` | Recupera docs actualizadas de librerías vía Context7 | Cuando necesitas referencia actual de la API, no datos de entrenamiento |
 
 ## "Quiero mantener / limpiar"
 
@@ -104,7 +103,7 @@
 |--------|----------|---------------|
 | `refactor-cleaner` | Código muerto, duplicados (knip/depcheck/ts-prune) | Mantenimiento periódico, pre-release |
 | `doc-updater` | Codemaps, `/update-codemaps`, `/update-docs` | Tras cambios estructurales |
-| `code-quality-analyzer` (mode: simplify) | Claridad, consistencia, sin cambio de comportamiento | Tras un PR pero antes del merge |
+| `code-reviewer` (mode: simplify) | Claridad, consistencia, sin cambio de comportamiento | Tras un PR pero antes del merge |
 | `harness-optimizer` | Ajusta la configuración local del harness de agentes | Cuando el ruteo o los permisos se sienten mal |
 | `loop-operator` | Monitorea bucles autónomos de agentes, abort seguro | Cuando corres agentes de noche |
 

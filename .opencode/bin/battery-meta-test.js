@@ -40,14 +40,10 @@ const { execFileSync } = require('child_process');
 const PACK = path.resolve(__dirname, '..', '..');
 const WORK = path.join(os.tmpdir(), 'opencode', 'battery-meta');
 
-// Los dos enlaces de compatibilidad (opencode 1.17.x) estan en .gitignore
-// porque git no guarda junctions de NTFS, y cpSync no los copia de forma
-// fiable; se recrean en cada copia, igual que hace la CI antes de la bateria.
-const JUNCTIONS = [
-  ['.opencode/agent', '.opencode/agents'],
-  ['.opencode/skill', '.agents/skills'],
-];
-const IGNORED = new Set(['.git', 'node_modules', '.freebuff', ...JUNCTIONS.map(([link]) => link)]);
+// Las junctions de compatibilidad (opencode 1.17.x) ya NO se crean: smoke-test
+// exige que esten ausentes, y recrearlas en la copia ponia el control de
+// smoke-test en rojo por un artefacto del harness, no por un defecto del pack.
+const IGNORED = new Set(['.git', 'node_modules', '.freebuff', '.opencode/agent', '.opencode/skill']);
 
 // CLI falso para el control del aborto de entorno. eval-live invoca el binario
 // como `node run ...`; el preload se activa solo en ese caso (argv[1] = 'run')
@@ -149,9 +145,6 @@ function copyPack(dest) {
       return !IGNORED.has(rel) && !IGNORED.has(rel.split('/')[0]);
     },
   });
-  for (const [link, target] of JUNCTIONS) {
-    fs.symlinkSync(path.join(dest, target), path.join(dest, link), process.platform === 'win32' ? 'junction' : 'dir');
-  }
 }
 
 function runChecker(dir, c, args, envExtra) {
@@ -198,6 +191,17 @@ const CASES = [
     checker: 'wiring-test.js',
     expect: /FAIL\s+W1/,
     mutate: (dir) => replaceOnce(path.join(dir, '.opencode', 'commands', 'verify.md'), /^agent:\s*\S+/m, 'agent: agente-fantasma'),
+  },
+  {
+    id: 'sync-surfaces',
+    what: 'un agente nuevo que los indices derivados no listan',
+    checker: 'sync-surfaces.js',
+    args: ['--check'],
+    expect: /FAIL\s+C6/,
+    mutate: (dir) => fs.writeFileSync(
+      path.join(dir, '.opencode', 'agents', 'zz-battery-meta.md'),
+      '---\ndescription: agente de prueba del meta-test (solo existe en la copia temporal)\nmode: subagent\n---\n',
+    ),
   },
   {
     id: 'validate-frontmatter',
@@ -502,6 +506,15 @@ function clearBaselines(dir) {
  *  esquema de nombres. */
 function seedCompareFixture(dir, otroModelo) {
   clearBaselines(dir);
+  // Un informe local mas reciente (una corrida abortada de hoy) desplazaria al
+  // fixture en latestReport y el control fallaria por un artefacto del entorno.
+  // El caso tiene que vivir en un mundo conocido, no en el estado del clon.
+  const resultsDir = path.join(dir, 'evals', 'results');
+  let names = [];
+  try { names = fs.readdirSync(resultsDir); } catch { /* sin results */ }
+  for (const n of names) {
+    if (/^live-.*\.json$/i.test(n)) fs.rmSync(path.join(resultsDir, n), { force: true });
+  }
   const { baselineFile } = require(path.join(dir, '.opencode', 'bin', 'eval-live.js'));
   const cases = [
     { id: 'L01', group: 'x', title: 'caso que regresiona', ok: true, fails: [] },
