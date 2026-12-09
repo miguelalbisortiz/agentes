@@ -21,7 +21,7 @@ Aprendizajes acumulados del proyecto. `/session-end` lo actualiza vía `project-
 - Una baseline solo es «antes» si su `ranAt` es **anterior al commit del cambio**. Comprobarlo (`git log` vs `ranAt`) antes de confiar en ella: una baseline posterior mide el «después» contra sí mismo.
 - `counts.js --check` imprime cientos de líneas `ok`; lo que importa es el exit code.
 - PowerShell 5.1 muestra mojibake al leer UTF-8: es **display**, no el archivo. `lint-docs` R7 es la fuente de verdad.
-- `.opencode/agent` y `.opencode/skill` son junctions gitignored: un clon limpio no las tiene y `smoke-test` falla 29/31 si no se recrean.
+- Las junctions legacy `.opencode/agent` y `.opencode/skill` **no se crean** desde OpenCode 1.14: `smoke-test` falla si existen. Un clon limpio está en el estado correcto y ninguna herramienta debe recrearlas.
 
 ## Verificación
 

@@ -19,10 +19,10 @@ Sobre el ecosistema de desarrollo de software con IA, este pack no aplica una pr
 > Auto-managed by `.opencode/bin/counts.js`. Do not edit by hand.
 > Regenerate: `node .opencode/bin/counts.js --update <files...>`
 
-- **90** agents (.opencode/agents)
+- **87** agents (.opencode/agents)
 - **75** commands (.opencode/commands)
 - **61** skills (.agents/skills)
-- **26** native CLIs (.opencode/bin)
+- **28** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **1** active MCP + **15** optional MCP(s)
 <!-- COUNTS-END -->
@@ -234,7 +234,7 @@ Y no se deja a la buena fe. El `smoke-test` lo comprueba en **cada** instalació
 ### Requisitos
 
 - **Git** para clonar el repositorio
-- **Node.js 18 o superior** en el `PATH` — es el **único** requisito
+- **Node.js 20 o superior** en el `PATH` — es el **único** requisito
 
 **No hace falta Windows ni PowerShell.** El instalador corre en Windows, Linux y macOS. El `.ps1` clásico se conserva como alternativa para quien prefiera esa vía en Windows.
 

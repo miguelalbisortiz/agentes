@@ -17,7 +17,7 @@
 -->
 # open — Project Context
 
-> **Status**: 🟢 fresh (today) · **Init**: 2026-07-27 · **Refresh**: 2026-12-04 · **Stale after**: 3 days
+> **Status**: 🟢 fresh (today) · **Init**: 2026-07-27 · **Refresh**: 2026-12-09 · **Stale after**: 3 days
 > **Template**: `.opencode/templates/PROJECT.md.template` v2.1
 > Manual sections (preserved): Non-Negotiables · Architecture Notes · Open Questions · Glossary
 > Auto-managed (append-only): Recent Activity
@@ -39,7 +39,7 @@
 
 - **Language**: JavaScript
 - **Framework**: opencode (agents, commands, skills, plugins)
-- **Runtime / Build**: Node >=18.0.0
+- **Runtime / Build**: Node >=20.0.0
 - **Package manager**: ninguno (cero dependencias)
 - **Database**: none detected
 - **Deployment**: not detected
@@ -87,19 +87,19 @@
 ## Directory Layout
 <!-- auto: top 2 levels of common dirs (src, lib, app, test, docs, scripts) with one-line purpose -->
 
-`.opencode/agents/` — sub-agent definitions (90)
+`.opencode/agents/` — sub-agent definitions (87)
 `.opencode/commands/` — slash commands (75)
-`.agents/skills/` — knowledge skills (62)
-`.opencode/bin/` — native CLIs (25)
+`.agents/skills/` — knowledge skills (61)
+`.opencode/bin/` — native CLIs (28)
 `.opencode/plugins/` — local plugins
 
 ## Domain Map
 <!-- auto: detect from top-level dirs and their contents; one-line per module/area -->
 
-- **agents**: 90 sub-agents (reviewers, resolvers, planners, specialists)
+- **agents**: 87 sub-agents (reviewers, resolvers, planners, specialists)
 - **commands**: 75 slash commands (workflows + dispatchers)
-- **skills**: 62 knowledge skills (patterns, processes, security)
-- **bin**: 25 native CLIs (zero deps, CommonJS, cross-platform)
+- **skills**: 61 knowledge skills (patterns, processes, security)
+- **bin**: 28 native CLIs (zero deps, CommonJS, cross-platform)
 - **plugins**: plugins (npm + local hookify.ts + redactor)
 
 ## Glossary
@@ -150,3 +150,5 @@
 - 2026-10-07 — [report](reports/2026-10-07_1313-ecc-vs-open.report.md): "ecc vs open.report"
 - 2026-08-12 — [prd](prds/2026-08-12-optimize-pack-token-consumption.prd.md): "2026 08 12 optimize pack token consumption.prd"
 - 2026-12-04 — [prd](prds/2026-12-04_2052-eval-live-compare.prd.md): "eval live compare.prd"
+- 2026-12-09 — [audit](audits/2026-12-09_1200-opencode-pack-critical-audit.audit.md): "opencode pack critical audit.audit"
+- 2026-12-05 — [report](reports/2026-12-05_2114-router-token-diet-ac6.report.md): "router token diet ac6.report"
