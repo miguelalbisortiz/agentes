@@ -14,6 +14,7 @@ param(
     [Parameter(Mandatory=$false)][switch]$SkipInstall,
     [Parameter(Mandatory=$false)][switch]$SkipDocs,
     [Parameter(Mandatory=$false)][ValidateSet("","flutter","node","python","rust","go","java","csharp","cpp","php","swift","kotlin")][string]$Stack = "",
+    [Parameter(Mandatory=$false)][ValidateSet("","core","web","backend","mobile","devops","data","network","oss","full")][string]$Profile = "full",
     [Parameter(Mandatory=$false)][switch]$AllAgents
 )
 
@@ -42,6 +43,7 @@ if ($SkipInstall) { $argv += '--skip-install' }
 if ($SkipDocs) { $argv += '--skip-docs' }
 if ($AllAgents) { $argv += '--all-agents' }
 if ($Stack -and $Stack -ne '') { $argv += @('--stack', $Stack) }
+if ($Profile -and $Profile -ne '') { $argv += @('--profile', $Profile) }
 
 & node @argv
 exit $LASTEXITCODE

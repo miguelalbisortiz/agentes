@@ -162,7 +162,7 @@ node init-opencode.js --dry-run --project-path C:\mi-proyecto   # plan completo
 node .opencode/bin/project-profile.js C:\mi-proyecto            # solo el perfil
 ```
 
-**Multi-stack**: un repo Next + FastAPI cuenta como `node+python` y recibe la unión de ambos. Si no reconoce ningún stack, no poda nada.
+**Multi-stack**: un repo Next + FastAPI cuenta como `node+python` y recibe la unión de ambos. Si no reconoce ningún stack, no poda nada por lenguaje (modo conservador, máxima cobertura).
 
 **Siempre entra** — el núcleo spec-driven, que no depende de ningún lenguaje:
 
@@ -180,6 +180,27 @@ y con ellos los agents de proceso: `prd-agent`, `planner`, `tdd-guide`, `code-re
 | Go, Rust, Java, Kotlin, C#, C++, PHP, Swift | los de su lenguaje | el resto |
 
 Los skills también se ajustan, pero con criterio conservador: solo los estrictamente JS/TS (`drizzle-patterns`, `turso-libsql`, `clerk-auth`) se descartan fuera de Node. El resto son multi-stack o los usan agents de otros procesos.
+
+### Perfiles de capacidad (opcional)
+
+El catálogo maestro tiene **90 agentes** para cubrir cualquier proyecto. Por defecto (`--profile full`) se mantiene la cobertura completa y solo se poda por stack cuando aplica. Si quieres una instalación más liviana, el perfil poda **solo dominio/nicho** (marketing, GAN, redes, OSS, mobile, etc.) y **nunca** toca el núcleo SDD ni los reviewers/resolvers del stack detectado.
+
+| Perfil | Para qué | Ejemplo |
+|---|---|---|
+| `full` (default) | cualquier proyecto / máxima cobertura | `node init-opencode.js --project-path .` |
+| `core` | mínimo SDD transversal | `node init-opencode.js --project-path . --profile core` |
+| `web` | app web / frontend+API | `--stack node --profile web` |
+| `backend` | servicios / API | `--stack python --profile backend` |
+| `mobile` | app móvil | `--stack flutter --profile mobile` |
+| `devops` | infra / CI/CD / K8s | `--profile devops` |
+| `data` | DB / ML / data | `--profile data` |
+| `network` | redes / homelab | `--profile network` |
+| `oss` | mantenimiento open-source | `--profile oss` |
+
+Reglas de seguridad de la poda:
+- `--all-agents` = sin filtro de stack ni perfil (catálogo completo).
+- Stack desconocido = no se poda por lenguaje.
+- Los agentes core de SDD (`/prd`→`/plan`→`/tasks`→`/verify`→`/audit-report`→`/trace`→`/definition-of-done`, security, testing, review, etc.) siempre se conservan.
 
 ### Lo que no es un agente también se decide
 
@@ -282,7 +303,7 @@ Termina con un resumen que imprime el **recuento real instalado**.
 
 | Ruta | Contenido |
 |---|---|
-| `.opencode/agents/` | Agents filtrados por tu stack (o la biblioteca completa con `--all-agents`) |
+| `.opencode/agents/` | Agents filtrados por tu stack/perfil (o la biblioteca completa con `--all-agents`) |
 | `.opencode/commands/` | Slash commands |
 | `.opencode/bin/` | CLIs de validación |
 | `.opencode/AGENTS.md` | Reglas globales de comportamiento |
@@ -305,7 +326,8 @@ Cada flag de `init-opencode.js` con su equivalente en el `.ps1`:
 | `--project-path <ruta>` | `-ProjectPath <ruta>` | Proyecto destino (por defecto, el directorio actual) |
 | `--pack-path <ruta>` | `-PackPath <ruta>` | Origen del pack (por defecto, la carpeta del propio script) |
 | `--stack <nombre>` | `-Stack <nombre>` | Fuerza el stack; si se omite, se detecta automáticamente |
-| `--all-agents` | `-AllAgents` | Instala la biblioteca completa sin filtrar por stack |
+| `--profile <nombre>` | `-Profile <nombre>` | Perfil de capacidad: `core`, `web`, `backend`, `mobile`, `devops`, `data`, `network`, `oss`, `full` (default: `full`) |
+| `--all-agents` | `-AllAgents` | Instala la biblioteca completa (sin filtro de stack ni de perfil) |
 | `--skip-install` | `-SkipInstall` | Omite la instalación de plugins npm |
 | `--dry-run` | — *(solo Node)* | Imprime el plan del proyecto y no escribe ni modifica nada |
 | `--skip-docs` | `-SkipDocs` | Omite la estructura de `docs/` |

@@ -38,7 +38,7 @@ const { spawnSync } = require('child_process');
 const STACK_AGENTS = [
   'angular-build-resolver', 'angular-reviewer',
   'cpp-build-resolver', 'cpp-reviewer',
-  'csharp-reviewer',
+  'csharp-reviewer', 'fsharp-reviewer',
   'dart-build-resolver', 'flutter-reviewer',
   'django-build-resolver', 'fastapi-reviewer', 'pytorch-build-resolver', 'python-reviewer',
   'go-build-resolver', 'go-reviewer',
@@ -60,13 +60,57 @@ const STACK_KEEP = {
   go: ['go-build-resolver', 'go-reviewer'],
   java: ['java-build-resolver', 'java-reviewer'],
   kotlin: ['kotlin-build-resolver', 'kotlin-reviewer', 'harmonyos-app-resolver'],
-  csharp: ['csharp-reviewer'],
+  csharp: ['csharp-reviewer', 'fsharp-reviewer'],
   cpp: ['cpp-build-resolver', 'cpp-reviewer'],
   php: ['php-reviewer'],
   swift: ['swift-build-resolver', 'swift-reviewer'],
 };
 
 const JS_ONLY_SKILLS = ['drizzle-patterns', 'turso-libsql', 'clerk-auth'];
+
+// Optional install profiles (capability tiers). Default = no profile pruning
+// (current behavior): core + detected stack + domain agents kept.
+// Profiles only DROP domain/niche agents; they never drop stack reviewers/resolvers.
+const PROFILE_AGENTS_DROP = {
+  core: [
+    'api-integrator','auth-builder','chief-of-staff','devops-deploy','docker-reviewer','fullstack-builder','gan-evaluator','gan-generator','gan-planner',
+    'graphql-builder','graphql-reviewer','harness-optimizer','healthcare-reviewer','homelab-architect','iac-reviewer','k8s-reviewer','legacy-modernizer',
+    'loop-operator','marketing-agent','mle-reviewer','mobile-builder','monorepo-architect','network-architect','network-config-reviewer','network-troubleshooter',
+    'opensource-forker','opensource-packager','opensource-sanitizer','payment-integrator','realtime-builder','seo-specialist','supabase-builder'
+  ],
+  web: [
+    'chief-of-staff','gan-evaluator','gan-generator','gan-planner','harness-optimizer','healthcare-reviewer','homelab-architect','iac-reviewer','k8s-reviewer',
+    'loop-operator','marketing-agent','mle-reviewer','mobile-builder','network-architect','network-config-reviewer','network-troubleshooter',
+    'opensource-forker','opensource-packager','opensource-sanitizer','seo-specialist'
+  ],
+  backend: [
+    'chief-of-staff','gan-evaluator','gan-generator','gan-planner','harness-optimizer','healthcare-reviewer','homelab-architect','loop-operator','marketing-agent',
+    'mle-reviewer','mobile-builder','network-architect','network-config-reviewer','network-troubleshooter','opensource-forker','opensource-packager','opensource-sanitizer','seo-specialist'
+  ],
+  mobile: [
+    'chief-of-staff','gan-evaluator','gan-generator','gan-planner','harness-optimizer','healthcare-reviewer','homelab-architect','iac-reviewer','k8s-reviewer',
+    'loop-operator','marketing-agent','mle-reviewer','network-architect','network-config-reviewer','network-troubleshooter','opensource-forker','opensource-packager','opensource-sanitizer','seo-specialist'
+  ],
+  devops: [
+    'chief-of-staff','gan-evaluator','gan-generator','gan-planner','graphql-builder','graphql-reviewer','healthcare-reviewer','loop-operator','marketing-agent',
+    'mle-reviewer','mobile-builder','opensource-forker','opensource-packager','opensource-sanitizer','payment-integrator','realtime-builder','seo-specialist','supabase-builder'
+  ],
+  data: [
+    'chief-of-staff','gan-evaluator','gan-generator','gan-planner','graphql-builder','graphql-reviewer','harness-optimizer','homelab-architect','loop-operator','marketing-agent',
+    'mobile-builder','network-architect','network-config-reviewer','network-troubleshooter','opensource-forker','opensource-packager','opensource-sanitizer','payment-integrator','realtime-builder','seo-specialist','supabase-builder'
+  ],
+  network: [
+    'api-integrator','auth-builder','chief-of-staff','fullstack-builder','gan-evaluator','gan-generator','gan-planner','graphql-builder','graphql-reviewer','harness-optimizer',
+    'healthcare-reviewer','legacy-modernizer','loop-operator','marketing-agent','mle-reviewer','mobile-builder','opensource-forker','opensource-packager','opensource-sanitizer',
+    'payment-integrator','realtime-builder','seo-specialist','supabase-builder'
+  ],
+  oss: [
+    'auth-builder','chief-of-staff','gan-evaluator','gan-generator','gan-planner','graphql-builder','graphql-reviewer','healthcare-reviewer','homelab-architect','loop-operator',
+    'marketing-agent','mle-reviewer','mobile-builder','network-architect','network-config-reviewer','network-troubleshooter','payment-integrator','realtime-builder','seo-specialist','supabase-builder'
+  ],
+  full: []
+};
+const VALID_PROFILES = Object.keys(PROFILE_AGENTS_DROP);
 
 // ---------------------------------------------------------------------------
 // Catalogo LSP
@@ -398,6 +442,7 @@ function plan(opts) {
   const detected = o.detected || detect(o.projectDir || process.cwd());
   const forced = o.stack && STACK_KEEP[o.stack] ? [o.stack] : null;
   const stacks = forced || detected.stacks.slice();
+  const profile = (o.profile && PROFILE_AGENTS_DROP[o.profile]) ? o.profile : 'full';
 
   const pool = o.agentsPool || STACK_AGENTS;
   const keepByStack = o.keepByStack || STACK_KEEP;
@@ -408,6 +453,9 @@ function plan(opts) {
     for (const s of stacks) for (const a of (keepByStack[s] || [])) keep.add(a);
     agentsToDrop = pool.filter((a) => !keep.has(a));
   }
+
+  // Profile pruning is additive and safe: only domain/niche agents, never stack resolvers/reviewers.
+  const profileAgentsToDrop = (!o.allAgents && profile !== 'full') ? (PROFILE_AGENTS_DROP[profile] || []).slice() : [];
 
   const isNode = detected.languages.includes('node');
   const skillsToDrop = (!o.allAgents && !isNode) ? (o.jsOnlySkills || JS_ONLY_SKILLS).slice() : [];
@@ -422,16 +470,21 @@ function plan(opts) {
   if (isNode) {
     notes.push('proyecto Node: los skills JS/TS (drizzle, turso, clerk) se conservan');
   }
+  if (profile !== 'full') {
+    notes.push('perfil ' + profile + ': poda domain/niche (' + profileAgentsToDrop.length + ' candidatos), sin tocar core/stack');
+  }
 
   return {
     detected,
     stacks,
+    profile,
     agents: {
       pool: pool.length,
       drop: agentsToDrop,
       keep: pool.length - agentsToDrop.length,
     },
     agentsToDrop,
+    profileAgentsToDrop,
     skillsToDrop,
     mcp: planMcp(detected),
     lsp: planLsp(detected),
@@ -513,7 +566,7 @@ function main() {
 
 module.exports = {
   detect, plan, render,
-  STACK_AGENTS, STACK_KEEP, JS_ONLY_SKILLS,
+  STACK_AGENTS, STACK_KEEP, JS_ONLY_SKILLS, PROFILE_AGENTS_DROP, VALID_PROFILES,
   LSP_SERVERS, MCP_AUTO, MCP_RECOMMEND, PLUGIN_V2, PLUGIN_V1_ONLY,
   commandExists, platformCommand,
 };

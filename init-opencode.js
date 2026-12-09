@@ -51,7 +51,7 @@ const VALID_STACKS = ['flutter', 'node', 'python', 'rust', 'go', 'java', 'csharp
 const STACK_AGENTS = [
   'angular-build-resolver', 'angular-reviewer',
   'cpp-build-resolver', 'cpp-reviewer',
-  'csharp-reviewer',
+  'csharp-reviewer', 'fsharp-reviewer',
   'dart-build-resolver', 'flutter-reviewer',
   'django-build-resolver', 'fastapi-reviewer', 'pytorch-build-resolver', 'python-reviewer',
   'go-build-resolver', 'go-reviewer',
@@ -74,7 +74,7 @@ const STACK_KEEP = {
   go: ['go-build-resolver', 'go-reviewer'],
   java: ['java-build-resolver', 'java-reviewer'],
   kotlin: ['kotlin-build-resolver', 'kotlin-reviewer', 'harmonyos-app-resolver'],
-  csharp: ['csharp-reviewer'],
+  csharp: ['csharp-reviewer', 'fsharp-reviewer'],
   cpp: ['cpp-build-resolver', 'cpp-reviewer'],
   php: ['php-reviewer'],
   swift: ['swift-build-resolver', 'swift-reviewer'],
@@ -224,10 +224,11 @@ function countFilesDeep(dir) {
 
 function usage() {
   console.log('Uso: node init-opencode.js [--project-path <dir>] [--pack-path <dir>]');
-  console.log('                           [--stack <name>] [--all-agents] [--dry-run]');
+  console.log('                           [--stack <name>] [--all-agents] [--profile <name>] [--dry-run]');
   console.log('                           [--skip-install] [--skip-docs] [--force]');
   console.log('');
-  console.log('  --dry-run   imprime el plan de activacion del proyecto y no escribe nada');
+  console.log('  --dry-run    imprime el plan de activacion del proyecto y no escribe nada');
+  console.log('  --profile    core|web|backend|mobile|devops|data|network|oss|full (default: full)');
 }
 
 // ---------------------------------------------------------------------------
@@ -235,8 +236,8 @@ function usage() {
 // ---------------------------------------------------------------------------
 
 function parseArgs(argv) {
-  const opts = { projectPath: '', packPath: '', stack: '', allAgents: false, skipInstall: false, skipDocs: false, dryRun: false };
-  const valueFlags = { '--project-path': 'projectPath', '--pack-path': 'packPath', '--stack': 'stack' };
+  const opts = { projectPath: '', packPath: '', stack: '', profile: 'full', allAgents: false, skipInstall: false, skipDocs: false, dryRun: false };
+  const valueFlags = { '--project-path': 'projectPath', '--pack-path': 'packPath', '--stack': 'stack', '--profile': 'profile' };
   const boolFlags = { '--all-agents': 'allAgents', '--skip-install': 'skipInstall', '--skip-docs': 'skipDocs', '--dry-run': 'dryRun', '--force': true };
 
   for (let i = 0; i < argv.length; i++) {
@@ -668,6 +669,17 @@ function main() {
     console.log('        Indica el origen con: --pack-path <ruta del pack>');
     process.exit(1);
   }
+
+  // Validar perfil (despues de conocer packPath).
+  let validProfiles = ['core','web','backend','mobile','devops','data','network','oss','full'];
+  try {
+    const prof = require(path.join(packPath, '.opencode', 'bin', 'project-profile.js'));
+    if (Array.isArray(prof.VALID_PROFILES) && prof.VALID_PROFILES.length) validProfiles = prof.VALID_PROFILES;
+  } catch { /* fallback */ }
+  if (opts.profile && validProfiles.indexOf(opts.profile) === -1) {
+    console.log("[ERROR] Perfil invalido: '" + opts.profile + "' - valores permitidos: " + validProfiles.join(', '));
+    process.exit(1);
+  }
   // Verificar que el proyecto destino existe
   if (!fs.existsSync(projectPath)) {
     if (opts.dryRun) {
@@ -687,6 +699,7 @@ function main() {
   const profilePlan = profiler.plan({
     projectDir: projectPath,
     stack: opts.stack || '',
+    profile: opts.profile || 'full',
     allAgents: opts.allAgents,
     agentsPool: STACK_AGENTS,
     keepByStack: STACK_KEEP,
@@ -694,18 +707,28 @@ function main() {
     packDir: packPath,
   });
 
-  const agentsToDrop = profilePlan.agentsToDrop;
+  const stackAgentsToDrop = profilePlan.agentsToDrop || [];
+  const profileAgentsToDrop = (!opts.allAgents ? (profilePlan.profileAgentsToDrop || []) : []);
+  const agentsToDrop = Array.from(new Set([...stackAgentsToDrop, ...profileAgentsToDrop]));
   const skillsToDrop = profilePlan.skillsToDrop;
   const detectedStack = opts.allAgents ? 'all' : (profilePlan.stacks.join('+') || 'unknown');
+  const selectedProfile = profilePlan.profile || opts.profile || 'full';
 
   if (opts.allAgents) {
-    console.log('[INFO] --all-agents: se copian todos los agentes (sin filtro de stack).');
-  } else if (agentsToDrop.length > 0) {
-    console.log('[STACK] Detectado: ' + detectedStack + '  |  agentes de lenguaje que NO aplican: ' + agentsToDrop.length);
-    console.log('        (nucleo spec-driven completo: prd, plan, tasks, verify, audit, trace, security, testing)');
-  } else if (detectedStack === 'unknown') {
-    console.log('[STACK] No detecte stack en el proyecto -> copio todos los agentes.');
-    console.log('        Usa --stack flutter para filtrar, o --all-agents para forzar la biblioteca completa.');
+    console.log('[INFO] --all-agents: se copian todos los agentes (sin filtro de stack/perfil).');
+  } else {
+    if (stackAgentsToDrop.length > 0) {
+      console.log('[STACK] Detectado: ' + detectedStack + '  |  agentes de lenguaje que NO aplican: ' + stackAgentsToDrop.length);
+      console.log('        (nucleo spec-driven completo: prd, plan, tasks, verify, audit, trace, security, testing)');
+    } else if (detectedStack === 'unknown') {
+      console.log('[STACK] No detecte stack en el proyecto -> copio todos los agentes de lenguaje.');
+      console.log('        Usa --stack flutter para filtrar, o --all-agents para forzar la biblioteca completa.');
+    }
+    if (profileAgentsToDrop.length > 0) {
+      console.log('[PROFILE] ' + selectedProfile + '  |  agentes dominio/nicho a podar: ' + profileAgentsToDrop.length);
+    } else {
+      console.log('[PROFILE] ' + selectedProfile + ' (sin poda de dominio)');
+    }
   }
 
   if (opts.dryRun) {
@@ -735,10 +758,13 @@ function main() {
   console.log('  - 16+ CLI scripts');
     console.log('  - Plugins: solo API V2 (hookify local); los V1 quedan excluidos');
   console.log('  - Manual completo');
-  if (agentsToDrop.length > 0) {
-    console.log("  - Filtro de stack '" + detectedStack + "': " + agentsToDrop.length + ' agentes de lenguaje NO se copian');
+  if (stackAgentsToDrop.length > 0) {
+    console.log("  - Filtro de stack '" + detectedStack + "': " + stackAgentsToDrop.length + ' agentes de lenguaje NO se copian');
   } else if (opts.allAgents) {
     console.log('  - Sin filtro: se copian todos los agentes (--all-agents)');
+  }
+  if (profileAgentsToDrop.length > 0 && !opts.allAgents) {
+    console.log("  - Perfil '" + selectedProfile + "': " + profileAgentsToDrop.length + ' agentes dominio/nicho NO se copian');
   }
   console.log('');
 
@@ -794,7 +820,7 @@ function main() {
   if (agentsToDrop.length > 0) {
     try {
       fs.mkdirSync(path.dirname(stackMarkerFile), { recursive: true });
-      fs.writeFileSync(stackMarkerFile, detectedStack, 'ascii'); // -NoNewline -Encoding ascii
+      fs.writeFileSync(stackMarkerFile, detectedStack + (selectedProfile && selectedProfile !== 'full' ? '+' + selectedProfile : ''), 'ascii'); // -NoNewline -Encoding ascii
       fs.writeFileSync(prunedMarkerFile, agentsToDrop.slice().sort().join('\n') + '\n', 'utf8');
     } catch (e) {
       console.log('  [WARN] No pude escribir .stack: ' + firstLine(e.message));
