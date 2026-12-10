@@ -22,6 +22,8 @@ Aprendizajes acumulados del proyecto. `/session-end` lo actualiza vía `project-
 - `counts.js --check` imprime cientos de líneas `ok`; lo que importa es el exit code.
 - PowerShell 5.1 muestra mojibake al leer UTF-8: es **display**, no el archivo. `lint-docs` R7 es la fuente de verdad.
 - Las junctions legacy `.opencode/agent` y `.opencode/skill` **no se crean** desde OpenCode 1.14: `smoke-test` falla si existen. Un clon limpio está en el estado correcto y ninguna herramienta debe recrearlas.
+- Un test que replica las regexes del código no prueba el código: importa el artefacto real. Node ≥22.18 importa `.ts` sin flags (type stripping) y un stub de `@opencode/plugin` basta para ejecutar el hook sin opencode ni API.
+- El instalador copia `.opencode/` entero: todo script que dependa de `evals/` (no instalado) o del router sin podar es deuda. Podarlo con lista explícita y control negativo en `installer-test`; `smoke-test` exige `.opencode/CHANGELOG.md`, así que no se poda sin cambiar ese contrato.
 
 ## Verificación
 

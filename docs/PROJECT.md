@@ -153,3 +153,4 @@
 - 2026-12-09 — [audit](audits/2026-12-09_1200-opencode-pack-critical-audit.audit.md): "opencode pack critical audit.audit"
 - 2026-12-05 — [report](reports/2026-12-05_2114-router-token-diet-ac6.report.md): "router token diet ac6.report"
 - 2026-12-09 — [session](sessions/2026-12-09-routing-contract.md): "2026 12 09 routing contract"
+- 2026-12-09 — [session](sessions/2026-12-09-release-closure.md): "2026 12 09 release closure"
