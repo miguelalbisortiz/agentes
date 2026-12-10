@@ -204,6 +204,19 @@ const CASES = [
     ),
   },
   {
+    id: 'hookify',
+    what: 'el SecretBlocker vuelve a ser un no-op en win32 (sin normalizar \\)',
+    checker: 'hookify-test.js',
+    expect: /FAIL\s+block win32 \.env/,
+    // La regresion real: quitar la normalizacion de separadores deja las rutas
+    // `D:\repo\.env` sin bloquear aunque el plugin se cargue bien.
+    mutate: (dir) => replaceOnce(
+      path.join(dir, '.opencode', 'plugins', 'hookify.ts'),
+      'const p = filePath.replace(/\\\\/g, "/")',
+      'const p = filePath',
+    ),
+  },
+  {
     id: 'validate-frontmatter',
     what: 'un agent sin el campo mode',
     checker: 'validate-frontmatter.js',

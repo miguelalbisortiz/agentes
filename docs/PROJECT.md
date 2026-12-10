@@ -90,7 +90,7 @@
 `.opencode/agents/` — sub-agent definitions (87)
 `.opencode/commands/` — slash commands (75)
 `.agents/skills/` — knowledge skills (61)
-`.opencode/bin/` — native CLIs (28)
+`.opencode/bin/` — native CLIs (29)
 `.opencode/plugins/` — local plugins
 
 ## Domain Map
@@ -99,7 +99,7 @@
 - **agents**: 87 sub-agents (reviewers, resolvers, planners, specialists)
 - **commands**: 75 slash commands (workflows + dispatchers)
 - **skills**: 61 knowledge skills (patterns, processes, security)
-- **bin**: 28 native CLIs (zero deps, CommonJS, cross-platform)
+- **bin**: 29 native CLIs (zero deps, CommonJS, cross-platform)
 - **plugins**: plugins (npm + local hookify.ts + redactor)
 
 ## Glossary
@@ -152,3 +152,4 @@
 - 2026-12-04 — [prd](prds/2026-12-04_2052-eval-live-compare.prd.md): "eval live compare.prd"
 - 2026-12-09 — [audit](audits/2026-12-09_1200-opencode-pack-critical-audit.audit.md): "opencode pack critical audit.audit"
 - 2026-12-05 — [report](reports/2026-12-05_2114-router-token-diet-ac6.report.md): "router token diet ac6.report"
+- 2026-12-09 — [session](sessions/2026-12-09-routing-contract.md): "2026 12 09 routing contract"

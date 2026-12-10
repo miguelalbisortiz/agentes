@@ -119,6 +119,7 @@ const DEV_ONLY_BIN = [
   'eval-live-lint.js',
   'eval-live.js',
   'eval-static.js',
+  'hookify-test.js',
   'installer-parity.js',
   'installer-test.js',
   'installer-test.ps1',

@@ -89,6 +89,12 @@ jobs:
       - name: "battery-meta-test (control negativo)"
         run: node .opencode/bin/battery-meta-test.js
 
+      # El fix de win32 se verifico con una replica de las regexes, no con el
+      # plugin. Este gate importa el .ts real (type stripping >=22.18) y dispara
+      # eventos: sin normalizar "\", una ruta D:\repo\.env deja de bloquear.
+      - name: "hookify-test (plugin real, sin API)"
+        run: node .opencode/bin/hookify-test.js
+
       # El dataset de Nivel 2 se validaba pagando: eval-live compila y evalua
       # DESPUES de la llamada, asi que una regex rota o un caso sin asercion
       # solo se notaba con la API ya gastada. Esto lo valida en frio.
@@ -151,6 +157,9 @@ jobs:
 
       - name: "battery-meta-test (control negativo)"
         run: node .opencode/bin/battery-meta-test.js
+
+      - name: "hookify-test (plugin real, sin API)"
+        run: node .opencode/bin/hookify-test.js
 
       # project-profile only emits an LSP entry when the binary is on PATH;
       # where no language server is installed that branch never runs, which is

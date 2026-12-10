@@ -22,7 +22,7 @@ Sobre el ecosistema de desarrollo de software con IA, este pack no aplica una pr
 - **87** agents (.opencode/agents)
 - **75** commands (.opencode/commands)
 - **61** skills (.agents/skills)
-- **28** native CLIs (.opencode/bin)
+- **29** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **1** active MCP + **15** optional MCP(s)
 <!-- COUNTS-END -->
@@ -317,7 +317,7 @@ Termina con un resumen que imprime el **recuento real instalado**.
 
 **No se pisa nada**: si ya tienes `opencode.json` o `.gitignore`, el pack solo añade las entradas que faltan. Repetir la instalación es seguro (**idempotente**): no duplica carpetas ni crea anidados.
 
-**El payload se poda**: los 11 scripts que solo sirven para verificar el pack maestro (`installer-test.js`/`.ps1`, `installer-parity`, `battery-meta-test`, `eval-static`, `eval-live`, `eval-live-lint`, `build-router-rows`, `measure-tokens`, `route-check`, `sync-surfaces`) no se copian: **185 KB menos** y ningún comando que falle por no existir `evals/` o por el router podado. La auto-instalación (destino = pack) los conserva.
+**El payload se poda**: los 12 scripts que solo sirven para verificar el pack maestro (`installer-test.js`/`.ps1`, `installer-parity`, `battery-meta-test`, `hookify-test`, `eval-static`, `eval-live`, `eval-live-lint`, `build-router-rows`, `measure-tokens`, `route-check`, `sync-surfaces`) no se copian: **195 KB menos** y ningún comando que falle por no existir `evals/` o por el router podado. La auto-instalación (destino = pack) los conserva.
 
 ### Parámetros
 
@@ -358,7 +358,8 @@ Se corre desde la raíz del pack:
 | El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
 | El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
 | Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node, fusión V1/V2, reinstalación encima) + mismo exit con errores |
-| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **26/26** · cada verificador detecta su defecto; los guards de `eval-live` (selección vacía, 429, timeout, informe pisado, reintento de defensa, `--compare` sin regresión y con modelo distinto, baseline parcial) se prueban al revés con un CLI falso, y E12/E13 se prueban con mutaciones que engordan el router y router-detail |
+| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **28/28** · cada verificador detecta su defecto; los guards de `eval-live` (selección vacía, 429, timeout, informe pisado, reintento de defensa, `--compare` sin regresión y con modelo distinto, baseline parcial) se prueban al revés con un CLI falso, E12/E13 se prueban con mutaciones que engordan el router y router-detail, y borrar la normalización win32 de `hookify` enrojece el gate del plugin |
+| Los hooks de `hookify` sobre el plugin real | `node .opencode/bin/hookify-test.js` | **27/27** · importa el `.ts` (sin API ni opencode), dispara eventos y comprueba que `.env` de win32 bloquea, `.env.example`/`id_rsa.pub` pasan y el log redacta Bearer/DSN |
 | Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **13/13** |
 | Dataset de Nivel 2 consistente (sin API) | `node .opencode/bin/eval-live-lint.js` | **exit 0** · ids únicos, una aserción por caso, esquema cerrado |
 | Nivel 2 antes/después con el mismo modelo | `node .opencode/bin/eval-live.js --compare` | **0 llamadas a API** · baseline por `(stack, modelo)` en `evals/results/baselines/`; exit `1` si hay regresión, `4` si no es comparable |

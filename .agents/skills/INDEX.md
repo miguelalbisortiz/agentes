@@ -185,7 +185,7 @@ When a user request comes in, the primary agent loads the right skill based on t
 - **87** agents (.opencode/agents)
 - **75** commands (.opencode/commands)
 - **61** skills (.agents/skills)
-- **28** native CLIs (.opencode/bin)
+- **29** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **1** active MCP + **15** optional MCP(s)
 <!-- COUNTS-END -->

@@ -190,21 +190,22 @@ installer-test     51 PASS / 0 FAIL
 battery-meta-test  PASSED (incluye el control del gate nuevo)
 ```
 
-Pendiente y deliberadamente **no** aplicado: el test automático de `hookify` (no hay harness TS; hoy se
-verifica con una réplica de `isSecretPath`). El resto de la lista original está aplicado: descripciones
-reescritas sin truncar (`4edf772`), basura del árbol fuera y payload del instalador podado (sección 10).
+Pendiente de la lista original: nada. Las descripciones se reescribieron sin truncar (`4edf772`), la basura
+del árbol salió y el payload del instalador quedó podado (sección 10). El último hueco —un test del plugin que
+no fuera una copia de sus regexes— se cerró con el gate de la sección 11.
 
 ## 10. Payload del instalador (2026-12-09)
 
 `init-opencode.js` copiaba `.opencode/` entero, incluidos los scripts que solo verifican el pack maestro. En
 una instalación no sirven: no se copia `evals/` y la poda por stack invalida el router completo. Ahora se
-eliminan tras la fase 2 (`DEV_ONLY_BIN`, 11 ficheros, **185,4 KB**), con guard para no tocar el pack cuando el
+eliminan tras la fase 2 (`DEV_ONLY_BIN`, 12 ficheros, **195 KB**), con guard para no tocar el pack cuando el
 destino es él mismo.
 
 | Se poda | Por qué |
 |---|---|
 | `installer-test.js`, `installer-test.ps1`, `installer-parity.js` | prueban el instalador, no el proyecto |
 | `battery-meta-test.js` | prueba que los gates fallan cuando deben |
+| `hookify-test.js` | gate del plugin del pack (importa `.ts`; requiere Node >=22.18) |
 | `eval-static.js`, `eval-live.js`, `eval-live-lint.js`, `build-router-rows.js` | necesitan `evals/` (no instalado) y el router sin podar |
 | `measure-tokens.js` | presupuesto de tokens del pack maestro |
 | `route-check.js`, `sync-surfaces.js` | gates de CI del pack; la instalación poda superficies de forma asimétrica |
@@ -213,5 +214,19 @@ destino es él mismo.
 `/harness-audit` marca `eval-static` como `N/A` en proyectos instalados en vez de reportar un FAIL imposible.
 Se conserva `.opencode/CHANGELOG.md` (78 KB): `smoke-test` lo exige en la instalación y documenta la versión
 del pack que recibió el proyecto.
+
+## 11. Gate de `hookify` (2026-12-09)
+
+El fix del `SecretBlocker` en win32 estaba verificado con una réplica de `isSecretPath`, no con el plugin. Una
+réplica puede quedar verde mientras el `.ts` real diverge — el mismo patrón que este repo rechaza en los demás
+gates. `bin/hookify-test.js` importa **el archivo real**: copia `hookify.ts` a un harness temporal, le inyecta
+un stub de `@opencode/plugin`, registra `execute.before` con un ctx falso y dispara eventos.
+
+- **SecretBlocker** (27 comprobaciones en total): bloquea `.env`/`.env.local` de win32, `id_ed25519`, `.aws/credentials`, `.pem`, `.key`, `secrets/`, `.kube/config` y gcloud ADC; permite `.env.example`, `.env.sample`, `id_rsa.pub`, `src/app.ts`, `secrets.txt` y herramientas de solo lectura.
+- **DestructiveWarner**: etiqueta correcta, log bajo `ctx.location.directory`, redacción de `Bearer` y contraseñas de DSN, truncado a 500 caracteres, silencio para `rm -rf ./build` y fail-open si el log no se puede escribir.
+- **Control negativo**: `battery-meta-test` elimina la normalización `\` → `/` del plugin y exige que el gate falle nombrando `block win32 .env`.
+
+Requiere Node >=22.18 (type stripping para importar `.ts`); la CI usa Node 24 y lo ejecuta en Windows y Linux.
+El plugin no se modifica y el gate no se copia a los proyectos (`DEV_ONLY_BIN`).
 
 
