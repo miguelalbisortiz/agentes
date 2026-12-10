@@ -25,8 +25,12 @@ node .opencode/bin/counts.js --check
 node .opencode/bin/wiring-test.js
 node .opencode/bin/smoke-test.js
 node .opencode/bin/scan-secrets.js
-node .opencode/bin/eval-static.js
+node .opencode/bin/eval-static.js   # pack only: requires evals/cases/
 ```
+
+`eval-static.js` ships only with the master pack. Installed projects do not
+receive `evals/` (nor the pack-only gates), so when the file is absent mark the
+category `N/A` instead of failing it.
 
 ## Scorecard (report)
 
@@ -37,9 +41,10 @@ Report a simple scorecard:
 - Wiring: PASS/FAIL (wiring-test)
 - Smoke: PASS/FAIL (smoke-test)
 - Secrets: PASS/FAIL (scan-secrets)
-- Eval static: PASS/FAIL (eval-static)
+- Eval static: PASS/FAIL/N/A (eval-static)
 
-Overall = number of PASS categories / 7.
+Overall = number of PASS categories / applicable categories (7 in the master
+pack, 6 in an installed project).
 
 ## Output format
 
@@ -51,7 +56,8 @@ Overall = number of PASS categories / 7.
 
 - Use script output directly; do not invent checks or scores.
 - Do not write files. This command is read-only/reporting.
-- If a script is missing, report it as FAIL with the missing path.
+- If a script is missing, report it as FAIL with the missing path, except the
+  documented pack-only `eval-static.js` in an installed project (report `N/A`).
 
 ## Arguments
 

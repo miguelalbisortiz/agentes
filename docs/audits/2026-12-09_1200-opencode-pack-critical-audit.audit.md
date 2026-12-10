@@ -186,11 +186,32 @@ eval-static        28/28
 smoke-test         PASSED
 lint-docs          276 md, R1–R7 = 0
 scan-secrets       CLEAN (332)
-installer-test     50 PASS / 0 FAIL
+installer-test     51 PASS / 0 FAIL
 battery-meta-test  PASSED (incluye el control del gate nuevo)
 ```
 
-Pendiente y deliberadamente **no** aplicado: reescribir (no truncar) las 44 descripciones largas de skill,
-podar los 8 scripts dev-only del payload del instalador y limpiar `PENDIENTES.md`/`ANALISIS-ECC.md`/corridas
-abortadas. Son cambios de contenido o destructivos que no afectan al routing y merecen su propio commit.
+Pendiente y deliberadamente **no** aplicado: el test automático de `hookify` (no hay harness TS; hoy se
+verifica con una réplica de `isSecretPath`). El resto de la lista original está aplicado: descripciones
+reescritas sin truncar (`4edf772`), basura del árbol fuera y payload del instalador podado (sección 10).
+
+## 10. Payload del instalador (2026-12-09)
+
+`init-opencode.js` copiaba `.opencode/` entero, incluidos los scripts que solo verifican el pack maestro. En
+una instalación no sirven: no se copia `evals/` y la poda por stack invalida el router completo. Ahora se
+eliminan tras la fase 2 (`DEV_ONLY_BIN`, 11 ficheros, **185,4 KB**), con guard para no tocar el pack cuando el
+destino es él mismo.
+
+| Se poda | Por qué |
+|---|---|
+| `installer-test.js`, `installer-test.ps1`, `installer-parity.js` | prueban el instalador, no el proyecto |
+| `battery-meta-test.js` | prueba que los gates fallan cuando deben |
+| `eval-static.js`, `eval-live.js`, `eval-live-lint.js`, `build-router-rows.js` | necesitan `evals/` (no instalado) y el router sin podar |
+| `measure-tokens.js` | presupuesto de tokens del pack maestro |
+| `route-check.js`, `sync-surfaces.js` | gates de CI del pack; la instalación poda superficies de forma asimétrica |
+
+`installer-test` T1 comprueba el resultado con un control negativo: si los scripts vuelven a copiarse, falla.
+`/harness-audit` marca `eval-static` como `N/A` en proyectos instalados en vez de reportar un FAIL imposible.
+Se conserva `.opencode/CHANGELOG.md` (78 KB): `smoke-test` lo exige en la instalación y documenta la versión
+del pack que recibió el proyecto.
+
 

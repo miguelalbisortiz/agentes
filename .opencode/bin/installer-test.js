@@ -191,6 +191,28 @@ function getNesting(p) {
   return ['.opencode/.opencode', '.agents/.agents'].filter(n => fs.existsSync(path.join(p, n)));
 }
 
+/** CLIs pack-only: verifican el pack maestro y no pueden correr en una
+ *  instalacion (no hay evals/ y la poda de stack rompe el router completo).
+ *  La lista se duplica a proposito: si el instalador deja de podarlos, este
+ *  test lo ve en vez de que el usuario descubra un script que solo falla. */
+const DEV_ONLY_BIN = [
+  'battery-meta-test.js',
+  'build-router-rows.js',
+  'eval-live-lint.js',
+  'eval-live.js',
+  'eval-static.js',
+  'installer-parity.js',
+  'installer-test.js',
+  'installer-test.ps1',
+  'measure-tokens.js',
+  'route-check.js',
+  'sync-surfaces.js',
+];
+
+function devOnlyLeft(p) {
+  return DEV_ONLY_BIN.filter(f => fs.existsSync(path.join(p, '.opencode', 'bin', f)));
+}
+
 function hashFile(p) {
   try { return require('crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex'); }
   catch { return 'missing'; }
@@ -266,6 +288,10 @@ function t1() {
   const nest = getNesting(t1);
   if (nest.length === 0) ok('sin anidados residuales (.opencode/.opencode)');
   else bad('anidados: ' + nest.join(', '));
+
+  const devLeft = devOnlyLeft(t1);
+  if (devLeft.length === 0) ok('payload podado: 0 CLIs dev-only copiados');
+  else bad('CLIs dev-only copiados: ' + devLeft.join(', '));
 
   const rd = readFile(path.join(t1, '.opencode', 'README.md'));
   if (rd.indexOf('**' + ag + '** agents') !== -1) ok('conteos del README regenerados (' + ag + ' agents)');

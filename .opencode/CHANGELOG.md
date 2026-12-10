@@ -5,6 +5,7 @@ All notable changes to this starter pack are documented here. The format follows
 ## [Unreleased]
 
 ### Changed
+- **Payload del instalador podado** — los 11 scripts que solo verifican el pack maestro (`installer-test.js`/`.ps1`, `installer-parity`, `battery-meta-test`, `eval-static`, `eval-live`, `eval-live-lint`, `build-router-rows`, `measure-tokens`, `route-check`, `sync-surfaces`) ya no se copian al proyecto: **185 KB menos** y se evita que `/harness-audit` invoque un `eval-static` que no puede correr sin `evals/`. `installer-test` lo comprueba en T1 (control negativo) y la auto-instalación (destino = pack) los conserva.
 - **Router partido en despacho compacto + `router-detail` on-demand** (PRD router-token-diet, Fases 2–4) — el router cargado en cada despacho pasa de **28.321 B / 8.697 tok a 9.655 B / 2.414 tok (−72,2 %)** conservando las 164 filas de despacho y 61/62 skills con fila. Tabla de 2 columnas con 3 triggers en las tablas de agentes y 2 en el catálogo de skills; el protocolo completo (when-NOT, free-tier override, routing process, notas de stack, anti-patrones) vive en `router-detail` (5.870 B, ≤6.000), y los ejemplos de decisión y pareos agente+skill se mudaron a `/route` (on-demand). `measure-tokens` ahora reporta `info.router` con un solo archivo y `info.router.onDemand` aparte, así la métrica de despacho no se infla con un comando que casi nunca se abre. Coste por despacho: 20.404 → **14.011 tok (−31,3 %)**. CR-1: AC-1 pasa a ≤10.000 B porque el 8.000 se midió sobre 100 de las 164 filas reales.
 
 ### Added

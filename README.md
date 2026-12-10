@@ -305,7 +305,7 @@ Termina con un resumen que imprime el **recuento real instalado**.
 |---|---|
 | `.opencode/agents/` | Agents filtrados por tu stack/perfil (o la biblioteca completa con `--all-agents`) |
 | `.opencode/commands/` | Slash commands |
-| `.opencode/bin/` | CLIs de validación |
+| `.opencode/bin/` | CLIs de validación (sin los scripts que solo verifican el pack maestro) |
 | `.opencode/AGENTS.md` | Reglas globales de comportamiento |
 | `.agents/skills/` | Skills + router |
 | `docs/` | Estructura de documentación |
@@ -316,6 +316,8 @@ Termina con un resumen que imprime el **recuento real instalado**.
 | `skills-lock.json` | **Fusionado**: estado de las skills |
 
 **No se pisa nada**: si ya tienes `opencode.json` o `.gitignore`, el pack solo añade las entradas que faltan. Repetir la instalación es seguro (**idempotente**): no duplica carpetas ni crea anidados.
+
+**El payload se poda**: los 11 scripts que solo sirven para verificar el pack maestro (`installer-test.js`/`.ps1`, `installer-parity`, `battery-meta-test`, `eval-static`, `eval-live`, `eval-live-lint`, `build-router-rows`, `measure-tokens`, `route-check`, `sync-surfaces`) no se copian: **185 KB menos** y ningún comando que falle por no existir `evals/` o por el router podado. La auto-instalación (destino = pack) los conserva.
 
 ### Parámetros
 

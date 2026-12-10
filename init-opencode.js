@@ -108,6 +108,25 @@ let copied = 0;
 let skipped = 0;
 let errors = 0;
 
+// CLIs que solo tienen sentido en el pack maestro: verifican el propio pack
+// completo (router sin podar, dataset de evals, paridad de instaladores,
+// presupuesto de tokens). Un proyecto instalado no recibe `evals/` y ademas
+// poda agentes/skills, asi que copiarlos solo deja scripts que fallan o que
+// nadie puede ejecutar. Se eliminan despues de la fase 2.
+const DEV_ONLY_BIN = [
+  'battery-meta-test.js',
+  'build-router-rows.js',
+  'eval-live-lint.js',
+  'eval-live.js',
+  'eval-static.js',
+  'installer-parity.js',
+  'installer-test.js',
+  'installer-test.ps1',
+  'measure-tokens.js',
+  'route-check.js',
+  'sync-surfaces.js',
+];
+
 // ---------------------------------------------------------------------------
 // Small utilities
 // ---------------------------------------------------------------------------
@@ -345,6 +364,26 @@ function copyDirChildren(src, dest) {
 function copyFileSafe(src, dest) {
   if (path.resolve(src) === path.resolve(dest)) return; // self-install
   fs.copyFileSync(src, dest);
+}
+
+/** Poda del payload: quita del proyecto los CLIs que solo sirven para
+ *  desarrollar el pack. Se salta la auto-instalacion (destino === pack),
+ *  donde esos scripts SON el producto. Devuelve {n, bytes}. */
+function pruneDevOnlyBin(projectPath, packPath) {
+  if (path.resolve(projectPath) === path.resolve(packPath)) return { n: 0, bytes: 0 };
+  const binDir = path.join(projectPath, '.opencode', 'bin');
+  let n = 0;
+  let bytes = 0;
+  for (const name of DEV_ONLY_BIN) {
+    const p = path.join(binDir, name);
+    try {
+      const st = fs.statSync(p);
+      bytes += st.size;
+      fs.rmSync(p, { force: true });
+      if (!fs.existsSync(p)) n++;
+    } catch { /* no copiado: nada que podar */ }
+  }
+  return { n, bytes };
 }
 
 /** Copy-ItemSafe del .ps1: copia con conteo y mensajes. */
@@ -792,6 +831,13 @@ function main() {
 
   copyItemSafe(path.join(packPath, '.opencode'), path.join(projectPath, '.opencode'),
     '.opencode/ (agents, commands, plugins, bin, manual, templates, etc.)');
+
+  // --- Poda del payload dev-only (binarios de verificacion del pack) ---
+  const payload = pruneDevOnlyBin(projectPath, packPath);
+  if (payload.n > 0) {
+    console.log('  [OK] Payload: ' + payload.n + ' CLIs de desarrollo no copiados (' +
+      Math.round(payload.bytes / 1024) + ' KB)');
+  }
 
   // --- Filtro de agentes por stack (solo si corresponde) ---
   const agentsDir = path.join(projectPath, '.opencode', 'agents');
