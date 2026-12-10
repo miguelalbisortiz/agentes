@@ -170,7 +170,23 @@ function validateAgent(file) {
     const badEffect = /^\s+effect:\s+(?!allow|deny|ask)\S+/m.test(rawFm);
     if (!hasAction || !hasResource || !hasEffect) log('fail', `agent/${base}`, 'permissions block missing action/resource/effect entries');
     else if (badEffect) log('fail', `agent/${base}`, 'permissions entry has invalid effect (allow|deny|ask)');
-    else log('ok', `agent/${base} permissions block present (V2)`);
+    else {
+      // Un shell "*" allow sin deny deja al agent por encima de los `ask`
+      // globales: las reglas se concatenan y gana la ultima, o sea el allow.
+      // El bloque de guardas debe viajar en el propio agent (ver
+      // scaffold-new-agent.js). Sin este check la proteccion se pierde en el
+      // siguiente agent que alguien anada a mano.
+      const blocks = rawFm.split(/\r?\n(?=\s*-\s*action:)/);
+      const shellStarAllow = blocks.some(
+        (b) => /action:\s*shell\b/.test(b) && /resource:\s*["']?\*["']?\s*$/m.test(b) && /effect:\s*allow\b/.test(b),
+      );
+      const shellDeny = blocks.some((b) => /action:\s*shell\b/.test(b) && /effect:\s*deny\b/.test(b));
+      if (shellStarAllow && !shellDeny) {
+        log('fail', `agent/${base}`, 'shell "*" allow sin guardas deny: pisaria los ask globales de git push --force / reset --hard. Copia el bloque de guardas de scaffold-new-agent.js.');
+      } else {
+        log('ok', `agent/${base} permissions block present (V2)`);
+      }
+    }
   } else {
     log('warn', `agent/${base}`, 'no permissions block (recommended: at minimum edit deny for reviewers)');
   }

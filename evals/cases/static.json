@@ -338,5 +338,11 @@
     "flags": "m",
     "min": 2,
     "why": "A-01/A-15: config MCP en forma V2."
+  },
+  {
+    "id": "E29",
+    "kind": "mcp-catalog",
+    "title": "Todo MCP opcional existe en npm, no esta deprecado y esta pinneado",
+    "why": "2026-12-09: 7 de 15 entradas apuntaban a paquetes inexistentes y 5 a paquetes archivados. `/mcp-on` las escribia en opencode.json y el servidor moria en el siguiente boot con un 404. El snapshot offline (.opencode/mcp-catalog.json) se refresca con `verify-mcp-catalog.js --update`, igual que skills-lock."
   }
 ]

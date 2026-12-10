@@ -368,6 +368,25 @@ function kRouterDetail(c) {
   return { ok: b <= max, detail: b + ' B (max ' + max + ')' }
 }
 
+/** El catalogo de MCPs opcionales roto no rompe ningun test: `/mcp-on` escribe
+ *  opencode.json y el servidor muere en el siguiente boot con un 404 de npm.
+ *  E29 delega en verify-mcp-catalog.js --check (offline, contra el snapshot
+ *  versionado) para que el mismo criterio no viva en dos lugares. */
+function kMcpCatalog(c) {
+  const cli = path.join(ROOT, '.opencode', 'bin', 'verify-mcp-catalog.js')
+  if (!fs.existsSync(cli)) return { ok: false, detail: 'no existe verify-mcp-catalog.js' }
+  try {
+    const out = execFileSync(process.execPath, [cli, '--check'], {
+      cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    return { ok: true, detail: String(out).trim().replace(/^verify-mcp-catalog:\s*/, '') }
+  } catch (e) {
+    const out = String((e.stdout || '') + (e.stderr || '')).trim().split(/\r?\n/)
+    const first = out.find(l => /^\s*-\s+/.test(l)) || out[out.length - 1] || 'sin salida'
+    return { ok: false, detail: first.trim().replace(/^-\s*/, '').slice(0, 220) }
+  }
+}
+
 const KINDS = {
   files: kFiles,
   present: kPresent,
@@ -381,6 +400,7 @@ const KINDS = {
   routed: kRouted,
   router: kRouter,
   'router-detail': kRouterDetail,
+  'mcp-catalog': kMcpCatalog,
 }
 
 // ---------------------------------------------------------------------------

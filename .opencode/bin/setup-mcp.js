@@ -236,27 +236,51 @@ async function activate(name, template, opencode) {
     else if (spec.required) die(`  ${key} is required. Aborting.`)
   }
 
-  // resolve ${VAR} placeholders in command array.
-  // Secrets stay in environment; resolving them into command would leak them into opencode.json.
+  // resolve ${VAR} placeholders in the command array.
+  //
+  // Two modes, because one size leaks credentials:
+  //   command_env: "child"  -> leave the literal `${VAR}` in the command and put
+  //                            the value in `environment`. The child process (e.g.
+  //                            mcp-remote) expands it at runtime, so the secret
+  //                            never reaches opencode.json.
+  //   default                -> substitute at activation. Only for servers that
+  //                            accept the value as an argv flag (e.g. DBHub's
+  //                            --dsn). setup-mcp warns and the catalog documents
+  //                            that `git diff opencode.json` must be reviewed.
+  const childExpands = mcpDef.command_env === "child"
   const leakedSecrets = []
   const command = (mcpDef.command || []).map((part) => {
+    if (childExpands) return part
     return part.replace(/\$\{([A-Z_][A-Z0-9_]*)\}/g, (_, v) => {
       if (!env[v]) die(`  command references \${${v}} but it was not provided.`)
       if (secretKeys.has(v)) leakedSecrets.push(v)
       return env[v]
     })
   })
+  if (childExpands) {
+    const used = (mcpDef.command || []).join(" ").match(/\$\{([A-Z_][A-Z0-9_]*)\}/g) || []
+    for (const ph of used) {
+      const key = ph.slice(2, -1)
+      if (!env[key]) die(`  command references \${${key}} but it was not provided.`)
+    }
+    console.log("  [ok] credentials pass through the environment (the child expands ${VAR}).")
+  }
   if (leakedSecrets.length > 0) {
     console.log(`  [warn] secret(s) embedded in command args (${[...new Set(leakedSecrets)].join(', ')}). Prefer passing via environment, not command args.`)
   }
 
-  // patch opencode.json (V2 schema: mcp.servers.<name> + environment)
+  // patch opencode.json (V2 schema: mcp.servers.<name> + environment|headers)
   const bak = backup(OPENCODE_JSON)
   if (!opencode.mcp || typeof opencode.mcp !== "object") opencode.mcp = {}
   if (!opencode.mcp.servers || typeof opencode.mcp.servers !== "object") opencode.mcp.servers = servers
-  const entry = { type: getMcpType(mcpDef, template), command }
-  if (Object.keys(env).length > 0) entry.environment = env
-  if (mcpDef.url) entry.url = mcpDef.url
+  const type = getMcpType(mcpDef, template)
+  const entry = type === "remote"
+    ? { type, url: mcpDef.url }
+    : { type, command }
+  if (type === "remote" && !mcpDef.url) {
+    die(`  "${name}" is declared remote but has no url.`)
+  }
+  if (type !== "remote" && Object.keys(env).length > 0) entry.environment = env
   opencode.mcp.servers[name] = entry
 
   // mark in the optional template that this one is active (for `--status`)

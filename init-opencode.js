@@ -569,7 +569,16 @@ function resolveMcpServers(packPath, plan) {
   for (const entry of plan.mcp.enabled) {
     if (defaults[entry.name]) { out[entry.name] = defaults[entry.name]; continue; }
     const opt = catalog.find((o) => o.name === entry.name);
-    if (opt) out[entry.name] = { type: 'local', command: opt.command.slice() };
+    if (opt) {
+      // Remote (hosted, OAuth) y local no comparten forma: escribir un remoto
+      // como `local` con `command: []` lo deja muerto en el siguiente boot.
+      if (opt.type === 'remote') {
+        if (!opt.url) continue;
+        out[entry.name] = { type: 'remote', url: opt.url };
+      } else {
+        out[entry.name] = { type: 'local', command: (opt.command || []).slice() };
+      }
+    };
   }
   return out;
 }

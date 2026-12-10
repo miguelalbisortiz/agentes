@@ -22,7 +22,7 @@ Sobre el ecosistema de desarrollo de software con IA, este pack no aplica una pr
 - **87** agents (.opencode/agents)
 - **75** commands (.opencode/commands)
 - **61** skills (.agents/skills)
-- **29** native CLIs (.opencode/bin)
+- **30** native CLIs (.opencode/bin)
 - **0** npm plugins + **1** local plugin(s)
 - **1** active MCP + **15** optional MCP(s)
 <!-- COUNTS-END -->

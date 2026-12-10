@@ -301,6 +301,19 @@ const CASES = [
     ),
   },
   {
+    id: 'eval-static-mcp-catalog',
+    what: 'un MCP opcional que apunta a un paquete que ya no existe (E29)',
+    checker: 'eval-static.js',
+    expect: /FAIL\s+E29/,
+    // El catalogo no lo miraba nadie: /mcp-on escribia el paquete y el servidor
+    // moria en el boot siguiente. Se renombra un paquete real por uno fantasma.
+    mutate: (dir) => replaceOnce(
+      path.join(dir, '.opencode', 'mcp.optional.json'),
+      '"package": "mcp-server-anydoc",',
+      '"package": "mcp-server-anydoc-ghost",',
+    ),
+  },
+  {
     id: 'live-lint-id',
     what: 'dos casos de Nivel 2 con el mismo id',
     checker: 'eval-live-lint.js',

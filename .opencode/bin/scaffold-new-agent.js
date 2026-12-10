@@ -43,6 +43,45 @@ const MODE = arg('--mode', 'subagent');
 const PERMISSION = arg('--permission', 'glob, grep, read');
 const DESCRIPTION = arg('--description', 'Use when <describe the request patterns that should route to this agent>.');
 
+// Un `shell "*" -> allow` reabre TODO lo que el pack bloquea: las reglas se
+// concatenan y gana la ultima, asi que el allow del agent pisa los `ask`
+// globales de git push --force / git reset --hard. Estas guardas van SIEMPRE
+// detras del allow (ultima regla = la que manda) en cuanto el agent pide shell.
+// Misma lista que validate-frontmatter.js exige; si divergen, el gate falla.
+const SHELL_GUARDS = [
+  ['rm -rf /', 'deny'],
+  ['rm -rf /*', 'deny'],
+  ['rm -fr /', 'deny'],
+  ['rm -fr /*', 'deny'],
+  ['mkfs*', 'deny'],
+  ['dd *of=/dev/*', 'deny'],
+  ['format *', 'deny'],
+  ['diskpart*', 'deny'],
+  ['git push --force*', 'ask'],
+  ['git push *--force*', 'ask'],
+  ['git reset --hard*', 'ask'],
+  ['git clean -fd*', 'ask'],
+  ['git clean -xfd*', 'ask'],
+  ['git branch -D*', 'ask'],
+  ['DROP DATABASE*', 'ask'],
+  ['DROP SCHEMA*', 'ask'],
+  ['DROP TABLE*', 'ask'],
+  ['TRUNCATE *', 'ask'],
+];
+
+const PERM_LIST = PERMISSION.split(',').map(p => p.trim()).filter(Boolean);
+const permissionLines = PERM_LIST.map(a => `  - action: ${a}
+    resource: "*"
+    effect: allow`);
+if (PERM_LIST.includes('shell')) {
+  permissionLines.push('  # Guardas de comando destructivo (van DESPUES del allow: la ultima regla manda).');
+  for (const [resource, effect] of SHELL_GUARDS) {
+    permissionLines.push(`  - action: shell
+    resource: "${resource}"
+    effect: ${effect}`);
+  }
+}
+
 if (HELP || !AGENT_NAME) {
   console.log(`Usage: node .opencode/bin/scaffold-new-agent.js <name> [--mode MODE] [--permission "..."] [--force] [--dry-run]
 
@@ -57,7 +96,7 @@ Name rules:
 Options:
   --mode MODE              subagent (default) or primary
   --permission "..."       permission block (default: glob+grep+read, least privilege;
-                            add bash/edit/write/webfetch explicitly if the agent needs them)
+                            add shell/edit/write/webfetch explicitly if the agent needs them)
   --description "..."      Description line (default: "> ")
   --force                  Overwrite existing agent
   --dry-run                Show what would be created, don't write
@@ -89,9 +128,7 @@ description: >
   ${DESCRIPTION}
 mode: ${MODE}
 permissions:
-${PERMISSION.split(',').map(p => p.trim()).filter(Boolean).map(a => `  - action: ${a}
-    resource: "*"
-    effect: allow`).join('\r\n')}
+${permissionLines.join('\r\n')}
 ---`;
 
 const BODY = `<!-- Prompt Defense Baseline: see AGENTS.md § Prompt Defense Baseline (GLOBAL) -->
@@ -162,7 +199,7 @@ console.log(`Created: ${path.relative(CWD, AGENT_FILE)} (${CONTENT.split('\n').l
 console.log(`\nNext:`);
 console.log(`  1. Edit the description (this drives the router skill matching)`);
 console.log(`  2. Replace the TODO sections with the agent's actual workflow`);
-console.log(`  3. Review \`permission:\` - the default is least privilege (glob+grep+read).`);
-console.log(`     Add ONLY what this agent really needs, e.g. \`bash: allow\` or \`edit: allow\`.`);
+console.log(`  3. Review \`permissions:\` - the default is least privilege (glob+grep+read).`);
+console.log(`     Add ONLY what this agent really needs, e.g. \`shell\` or \`edit\`.`);
 console.log(`  4. Run \`node .opencode/bin/validate-frontmatter.js\` to check the frontmatter`);
 console.log(`  5. Run \`node .opencode/bin/build-agents-index.js\` to refresh .opencode/AGENTS_INDEX.md`);

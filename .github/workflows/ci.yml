@@ -53,6 +53,8 @@ jobs:
         run: node .opencode/bin/validate-frontmatter.js
       - name: "verify-lockfile"
         run: node .opencode/bin/verify-lockfile.js --check
+      - name: "verify-mcp-catalog (E29, offline)"
+        run: node .opencode/bin/verify-mcp-catalog.js --check
       - name: "scan-secrets"
         run: node .opencode/bin/scan-secrets.js
 
@@ -140,6 +142,8 @@ jobs:
         run: node .opencode/bin/validate-frontmatter.js
       - name: "verify-lockfile"
         run: node .opencode/bin/verify-lockfile.js --check
+      - name: "verify-mcp-catalog (E29, offline)"
+        run: node .opencode/bin/verify-mcp-catalog.js --check
       - name: "scan-secrets"
         run: node .opencode/bin/scan-secrets.js
 
