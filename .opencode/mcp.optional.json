@@ -103,7 +103,7 @@
       ],
       "env": {
         "POSTGRES_DSN": {
-          "description": "PostgreSQL connection string. Format: postgresql://user:password@host:5432/dbname?sslmode=require. RECOMMEND a read-only role: DBHub writes if the role allows it. This value is placed in argv because the server only accepts the DSN as a flag; review `git diff opencode.json` before committing.",
+          "description": "PostgreSQL connection string. Format: postgresql://user:password@host:5432/dbname?sslmode=require. RECOMMEND a read-only role: DBHub writes if the role allows it. Export POSTGRES_DSN before activation; the config stores only a `{env:POSTGRES_DSN}` reference, never the value.",
           "secret": true,
           "required": true
         }

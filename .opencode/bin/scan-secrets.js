@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scan-secrets.js â€” zero-dep secret scanner for CI and local preflight.
+ * scan-secrets.js — zero-dep secret scanner for CI and local preflight.
  * Scans tracked files (default) for high-signal credential patterns.
  * Exit 0 = clean, 1 = findings or usage error.
  *
@@ -27,9 +27,26 @@ const STAGED = args.has('--staged');
 const IGNORE_DIRS = new Set(['.git', 'node_modules', '.next', 'dist', 'build', '.turbo', '.cache', '.freebuff']);
 const BINARY_EXT = new Set(['.png','.jpg','.jpeg','.gif','.webp','.ico','.pdf','.zip','.gz','.tgz','.woff','.woff2','.ttf','.eot','.mp4','.mp3','.wasm','.exe','.dll','.so','.dylib']);
 
+// Password values that are documentation placeholders, not credentials.
+// Kept deliberately small: `hunter2pass` or `s3cr3tP` must still be flagged.
+const DSN_PLACEHOLDER = /^(?:password|passwd|pass|pwd|postgres|secret|user|username|token|changeme|example|dummy|placeholder|xxx+|\*+|\.\.\.)$/i;
+function dsnIsPlaceholder(m) {
+  const parsed = /^[a-z][a-z0-9+.-]*:\/\/([^@\/\s]+)@/i.exec(m);
+  if (!parsed) return false;
+  const userinfo = parsed[1];
+  const at = userinfo.indexOf(':');
+  const pw = at === -1 ? '' : userinfo.slice(at + 1);
+  if (!pw) return true;
+  if (/^(?:\$\{|\{\{|<|%)/.test(pw)) return true;
+  if (DSN_PLACEHOLDER.test(pw)) return true;
+  return pw.length < 6;
+}
+
 const RULES = [
   { id: 'aws-access-key',   desc: 'AWS access key',            re: /\bAKIA[0-9A-Z]{16}\b/g },
   { id: 'github-token',     desc: 'GitHub token',              re: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b/g },
+  { id: 'gitlab-token',     desc: 'GitLab personal access token', re: /\bglpat-[A-Za-z0-9_-]{20,}\b/g },
+  { id: 'notion-token',     desc: 'Notion integration token',   re: /\bntn_[A-Za-z0-9]{30,}\b/g },
   { id: 'openai-key',       desc: 'OpenAI/secret key',         re: /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9]{20,}\b/g },
   { id: 'anthropic-key',    desc: 'Anthropic API key',         re: /\bsk-ant-[A-Za-z0-9_-]{20,}\b/g },
   { id: 'slack-token',      desc: 'Slack token',               re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g },
@@ -37,6 +54,7 @@ const RULES = [
   { id: 'google-api-key',   desc: 'Google API key',            re: /\bAIza[0-9A-Za-z_-]{35}\b/g },
   { id: 'private-key',      desc: 'Private key block',         re: /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/g },
   { id: 'jwt',              desc: 'JWT token',                 re: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g },
+  { id: 'connection-string', desc: 'DB connection string with embedded password', re: /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|amqp|amqps|mssql):\/\/[^\s\/@:]*:[^\s\/@]+@/gi, skip: dsnIsPlaceholder },
   { id: 'generic-secret',   desc: 'Hardcoded secret assignment', re: /\b(?:api[_-]?key|secret|password|passwd|token)\b\s*[:=]\s*["'](?!<|YOUR_|REPLACE_|CHANGEME|changeme|example|dummy|test|fake|xxx|\$\{|\{\{)[A-Za-z0-9_\-\/+]{12,}["']/gi },
 ];
 
@@ -113,6 +131,7 @@ function scanFile(file) {
       rule.re.lastIndex = 0;
       let m;
       while ((m = rule.re.exec(line))) {
+        if (rule.skip && rule.skip(m[0])) continue;
         if (allowed(file, rule.id)) continue;
         const match = m[0].length > 120 ? m[0].slice(0, 40) + '...' + m[0].slice(-10) : m[0];
         findings.push({ file, line: i + 1, rule: rule.id, desc: rule.desc, match });

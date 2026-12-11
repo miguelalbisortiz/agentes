@@ -5,26 +5,13 @@ agent: build
 
 # Tone Command
 
-Set the primary agent's communication level for the rest of the session.
-
-## Usage
-
-- `/tone lite` — professional but tight: no filler/hedging, full sentences, articles kept. **Default.**
-- `/tone full` — classic caveman: drop articles, fragments OK, short synonyms. ~75% fewer tokens.
-
-Both write the same session state as `/caveman`. For `ultra` or the wenyan levels, use `/caveman <level>`.
+Alias for `/caveman`. Load the `caveman` skill and apply its compression level for the rest of the session.
 
 ## Behavior
 
-1. Read `$ARGUMENTS`. If empty, report current tone and the two options.
-2. Apply the requested level to your responses from now on (persist for the session).
-3. Keep `lite` unless the user explicitly asks for `full` — do not auto-escalate on this command.
+1. Read `$ARGUMENTS`. If empty, report the current level and the two options.
+2. Map `lite` → caveman `lite` (default) and `full` → caveman `full`. For `ultra` or the wenyan levels, use `/caveman <level>`.
+3. Apply the level for the session. Do not auto-escalate on this command; the skill's own auto-detection still applies.
+4. Auto-clarity overrides always win: security warnings and irreversible actions switch to normal clarity regardless of level.
 
-## Auto-detection (built-in)
-
-Even at `lite`, auto-escalate to `full` for a single response when the user's request contains multi-step keywords: `planificar|implementar|refactorizar|desplegar|auditar|migrar` (or EN: `plan|implement|refactor|deploy|audit|migrate`) AND is longer than 120 chars. Resume `lite` after.
-
-## Notes
-
-- Security warnings, irreversible-action confirmations, and ambiguous multi-step instructions always switch to normal clarity (caveman skill: auto-clarity), regardless of tone.
-- User can say "stop caveman" / "normal mode" to disable compression entirely for the session.
+The detailed level definitions and auto-escalation rules live in the `caveman` skill, not here — this file is only the alias.

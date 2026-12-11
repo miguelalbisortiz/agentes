@@ -39,7 +39,7 @@ Especificar antes de construir, y demostrar con evidencia que lo construido cump
 | **CLIs** | *La máquina que valida*: frontmatter, prosa, cableado, smoke-test, conteos, instalador, presupuesto de tokens y las invariantes de comportamiento. |
 | **MCP / LSP / plugins** | Se eligen **por proyecto**: `context7` siempre, `playwright` si el repo tiene E2E, LSP con los builtins de OpenCode 2 más el override del lenguaje detectado, y el plugin local `hookify.ts`. Los MCP que piden credenciales se **recomiendan**, nunca se encienden solos. |
 
-La lista completa de los **75 comandos**, agrupados por intención, está en [`.opencode/manual/COMMANDS.md`](.opencode/manual/COMMANDS.md); el mapa de los **90 agents** por intención, en [`.opencode/manual/ROUTE.md`](.opencode/manual/ROUTE.md).
+La lista completa de los **75 comandos**, agrupados por intención, está en [`.opencode/manual/COMMANDS.md`](.opencode/manual/COMMANDS.md); el mapa de los **87 agents** por intención, en [`.opencode/manual/ROUTE.md`](.opencode/manual/ROUTE.md).
 
 ## Cómo empezar
 
@@ -183,7 +183,7 @@ Los skills también se ajustan, pero con criterio conservador: solo los estricta
 
 ### Perfiles de capacidad (opcional)
 
-El catálogo maestro tiene **90 agentes** para cubrir cualquier proyecto. Por defecto (`--profile full`) se mantiene la cobertura completa y solo se poda por stack cuando aplica. Si quieres una instalación más liviana, el perfil poda **solo dominio/nicho** (marketing, GAN, redes, OSS, mobile, etc.) y **nunca** toca el núcleo SDD ni los reviewers/resolvers del stack detectado.
+El catálogo maestro tiene **87 agentes** para cubrir cualquier proyecto. Por defecto (`--profile full`) se mantiene la cobertura completa y solo se poda por stack cuando aplica. Si quieres una instalación más liviana, el perfil poda **solo dominio/nicho** (marketing, GAN, redes, OSS, mobile, etc.) y **nunca** toca el núcleo SDD ni los reviewers/resolvers del stack detectado.
 
 | Perfil | Para qué | Ejemplo |
 |---|---|---|
@@ -350,28 +350,28 @@ Se corre desde la raíz del pack:
 
 | Chequeo | Comando | Estado |
 |---|---|---|
-| Prosa: enlaces rotos y mojibake (R1–R7) | `node .opencode/bin/lint-docs.js` | **289 .md · 0 hallazgos** |
+| Prosa: enlaces rotos y mojibake (R1–R7) | `node .opencode/bin/lint-docs.js` | **278 .md · 0 hallazgos** |
 | Los bloques `## Counts` reflejan lo real | `node .opencode/bin/counts.js --check` | **exit 0** |
 | Cableado: command → agent → skill (W1–W8) | `node .opencode/bin/wiring-test.js` | **8/8** |
-| Frontmatter de agents, skills y commands | `node .opencode/bin/validate-frontmatter.js` | **546 · 0 fallos** |
-| Salud general del pack | `node .opencode/bin/smoke-test.js` | **35/35** |
-| El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **49/49** |
-| El instalador legado | `node .opencode/bin/installer-test.ps1` | **49/49** |
+| Frontmatter de agents, skills y commands | `node .opencode/bin/validate-frontmatter.js` | **535 · 0 fallos** |
+| Salud general del pack | `node .opencode/bin/smoke-test.js` | **39/39** |
+| El instalador no rompe nada | `node .opencode/bin/installer-test.js` | **51/51** |
+| El instalador legado | `powershell -ExecutionPolicy Bypass -File .opencode/bin/installer-test.ps1` | **49/49** |
 | Paridad Node ↔ PowerShell | `node .opencode/bin/installer-parity.js` | **0 diferencias** (flutter, node, fusión V1/V2, reinstalación encima) + mismo exit con errores |
-| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **28/28** · cada verificador detecta su defecto; los guards de `eval-live` (selección vacía, 429, timeout, informe pisado, reintento de defensa, `--compare` sin regresión y con modelo distinto, baseline parcial) se prueban al revés con un CLI falso, E12/E13 se prueban con mutaciones que engordan el router y router-detail, y borrar la normalización win32 de `hookify` enrojece el gate del plugin |
+| La batería falla cuando tiene que fallar | `node .opencode/bin/battery-meta-test.js` | **29/29** · cada verificador detecta su defecto; los guards de `eval-live` (selección vacía, 429, timeout, informe pisado, reintento de defensa, `--compare` sin regresión y con modelo distinto, baseline parcial) se prueban al revés con un CLI falso, E12/E13 se prueban con mutaciones que engordan el router y router-detail, y borrar la normalización win32 de `hookify` enrojece el gate del plugin |
 | Los hooks de `hookify` sobre el plugin real | `node .opencode/bin/hookify-test.js` | **27/27** · importa el `.ts` (sin API ni opencode), dispara eventos y comprueba que `.env` de win32 bloquea, `.env.example`/`id_rsa.pub` pasan y el log redacta Bearer/DSN |
-| Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **13/13** |
+| Invariantes de comportamiento | `node .opencode/bin/eval-static.js` | **29/29** |
 | Dataset de Nivel 2 consistente (sin API) | `node .opencode/bin/eval-live-lint.js` | **exit 0** · ids únicos, una aserción por caso, esquema cerrado |
 | Nivel 2 antes/después con el mismo modelo | `node .opencode/bin/eval-live.js --compare` | **0 llamadas a API** · baseline por `(stack, modelo)` en `evals/results/baselines/`; exit `1` si hay regresión, `4` si no es comparable |
-| Presupuesto de tokens | `node .opencode/bin/measure-tokens.js --installed` | **30 %** pack · **44 %** perfil · suelo 30 % sobre el peor |
+| Presupuesto de tokens | `node .opencode/bin/measure-tokens.js --installed` | **51 %** pack · **51 %** perfil · suelo 30 % sobre el peor |
 
 ### Gate en CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) corre **en cada push y en cada pull request** en **dos jobs**: `verify` (Windows, con **ambos** instaladores y el test de paridad entre ellos) y `linux` (Ubuntu, con el instalador Node). Un cambio que rompa cualquier chequeo **no llega**.
 
-`measure-tokens` corre ahí **solo informativo** (`continue-on-error`). Sale en **verde** cuando se cumple el suelo del 30 % y en rojo si cae por debajo. **La meta del 40 % se reporta como `OPEN`, no como fallo**: un objetivo aspiracional que hace enrojar un comando que todo el mundo ejecuta en local, mientras la CI lo deja pasar, es una métrica sobre la que nadie actúa. El suelo real lo fija el caso `E7`.
+`measure-tokens` corre ahí **solo informativo** (`continue-on-error`). Sale en **verde** cuando se cumple el suelo del 30 % y en rojo si cae por debajo. **La meta del 40 % se reporta como `MET`** (no como fallo si no se alcanza): un objetivo aspiracional que hace enrojar un comando que todo el mundo ejecuta en local, mientras la CI lo deja pasar, es una métrica sobre la que nadie actúa. El suelo real lo fija el caso `E7`.
 
-> **Cómo se sostiene el suelo (2026-11-10).** Con los plugins V1 fuera del pack, el ahorro máximo posible sin tocar `AGENTS.md` era del 24 %: los 350 tokens de plugins eran la mitad de la palanca. Al corregir el conteo de MCP — se leía `mcp.servers` como si fuera un servidor único y ahora cuenta los 2 reales — el boot subió a ~2221 y E7 se puso en rojo. No se maquilló el número: se comprimió `AGENTS.md` de 5682 a 4701 B (~310 tokens menos) y el ahorro volvió a **33 %**. La cuenta que fija el techo: cada MCP son ~400 tokens y el perfil decide cuántos hay, así que el suelo del 30 % exige que `AGENTS.md` quepa en ~5 KB cuando el proyecto arranca con dos MCPs. El perfil instalado arranca con uno solo (context7), así que mide **47 %**; desde `E7` el gate se aplica a `min(pack, perfil)`, de modo que medir el perfil **no** baja el listón: el 33 % del pack sigue siendo el que manda, y un perfil que engorde tampoco pasa. Hoy (2026-12-04), tras E12/E13, mide **30 % pack / 44 % perfil**.
+> **Cómo se sostiene el suelo (2026-11-10).** Con los plugins V1 fuera del pack, el ahorro máximo posible sin tocar `AGENTS.md` era del 24 %: los 350 tokens de plugins eran la mitad de la palanca. Al corregir el conteo de MCP — se leía `mcp.servers` como si fuera un servidor único y ahora cuenta los 2 reales — el boot subió a ~2221 y E7 se puso en rojo. No se maquilló el número: se comprimió `AGENTS.md` de 5682 a 4701 B (~310 tokens menos) y el ahorro volvió a **33 %**. La cuenta que fija el techo: cada MCP son ~400 tokens y el perfil decide cuántos hay, así que el suelo del 30 % exige que `AGENTS.md` quepa en ~5 KB cuando el proyecto arranca con dos MCPs. El perfil instalado arranca con uno solo (context7), así que mide **47 %**; desde `E7` el gate se aplica a `min(pack, perfil)`, de modo que medir el perfil **no** baja el listón: el 33 % del pack sigue siendo el que manda, y un perfil que engorde tampoco pasa. Hoy (2026-12-10), con los MCPs opcionales fuera del boot, mide **51 % pack / 51 % perfil**.
 
 ### Las 13 invariantes
 
@@ -398,24 +398,24 @@ Los casos viven en [`evals/cases/static.json`](evals/cases/static.json) — son 
 `measure-tokens` compara contra la baseline histórica del PRD `2026-08-12-optimize-pack-token-consumption`. **La baseline no se reescribe** — actualizarla haría que la meta fuera auto-cumplible.
 
 ```text
-AGENTS.md   5055 bytes (~1264 tokens)
-MCP         1 (context7) + opt-in (/setup-mcp) ~ 400 tokens
+AGENTS.md   4183 bytes (~1046 tokens)
+MCP         1 (context7) ~ 400 tokens + 15 opt-in (solo al activarlos)
 plugins     ninguno (hookify es local y no añade tools)
-boot        ~2064 tokens   vs baseline ~2948
-SAVINGS     30%            suelo 30% PASS · meta 40% OPEN (faltan ~295 tokens)
+boot        ~1446 tokens   vs baseline ~2948
+SAVINGS     51%            suelo 30% PASS · meta 40% MET
 ```
 
 **Lo que ese número no cubre.** OpenCode anuncia en cada paso del modelo la descripción de cada skill —`id + name + description`, nunca el cuerpo—, y esa lista **no está en `bootTokens`**:
 
 | Concepto | Coste | ¿Siempre? |
 |---|---:|---|
-| `AGENTS.md` + MCP + plugins | ~2 064 tok | ✅ sí (lo que mide el número de arriba) |
-| 61 descripciones de skills | ~3 881 tok | ✅ sí — se listan en cada paso |
-| 90 descripciones de agents | ~5 588 tok | ✅ sí |
-| **boot real** | **~11 597 tok** | |
+| `AGENTS.md` + MCP + plugins | ~1 446 tok | ✅ sí (lo que mide el número de arriba) |
+| 61 descripciones de skills | ~1 883 tok | ✅ sí — se listan en cada paso |
+| 87 descripciones de agents | ~2 165 tok | ✅ sí |
+| **boot real** | **~5 494 tok** | |
 | Cuerpos `SKILL.md` | — | ❌ bajo demanda |
-| Router de despacho (`router`) | ~2 414 tok | ❌ solo al dispatchar |
-| `/route` + `manual/ROUTE.md` | ~2 281 tok | ❌ solo si se piden |
+| Router de despacho (`router`) | ~1 846 tok | ❌ solo al dispatchar |
+| `/route` | ~3 158 tok | ❌ solo si se pide |
 
 No se pliega a `savingsPct` porque **la baseline no tiene su propio catálogo**: meterlo ahí falsearía el porcentaje que exige `E7`. Para ocultar un skill de la lista sin eliminarlo existe `opencode/autoinvoke: false` — se sigue pudiendo cargar por id.
 

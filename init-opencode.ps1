@@ -27,7 +27,7 @@ if (-not $PackPath) {
 
 $installer = Join-Path $PackPath 'init-opencode.js'
 if (-not (Test-Path $installer)) {
-    Write-Host "[ERROR] No se encontro init-opencode.js en: $PackPath" -ForegroundColor Red
+    Write-Host "[ERROR] No se encontro el pack en: $PackPath (falta init-opencode.js)" -ForegroundColor Red
     exit 1
 }
 

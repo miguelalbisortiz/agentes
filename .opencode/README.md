@@ -41,8 +41,8 @@ Después de copiar el pack **no hay nada que instalar**: los plugins del pack so
 1. `opencode --version` — necesitas la 2.x; en 1.x los plugins locales V2 no se ejecutan.
 2. `opencode debug config` — verifica config mergeada (plugins, MCPs, instructions)
 3. `opencode debug skill` — verifica skill discovery
-4. Node 20+ recomendado (Node 18 funciona con warnings `EBADENGINE`)
-5. MCPs context7 / playwright = 10-30s en el primer boot del proyecto (npx descarga). Después es instant (versiones pineadas).
+4. Node 20.18+ (lo exige `context7-mcp` 4.x); Node 18 y 20.0–20.17 ya no son soportados.
+5. MCPs = 10-30s en el primer boot del proyecto (npx descarga). Después es instant (versiones pineadas). Solo `context7` va activo; el resto se activa con `/setup-mcp`.
 6. Si el proyecto destino tiene su propio `node_modules/` con +10K archivos, el file watcher se satura. Mover a `.gitignore` + `npm prune` ayuda.
 
 ## Documentación

@@ -130,8 +130,8 @@ function getOrphans(p) {
   return bad;
 }
 
-/** Entradas de dispatch (fila de tabla o viÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â±eta) que siguen nombrando a un
- *  agente que el perfil NO instalÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â³. Es la regresiÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â³n del 2026-11-10: borrar el
+/** Entradas de dispatch (fila de tabla o viñeta) que siguen nombrando a un
+ *  agente que el perfil NO instaló. Es la regresión del 2026-11-10: borrar el
  *  .md dejaba al router y a /pr-review apuntando a reviewers inexistentes. */
 function danglingAgentEntries(p, dropped) {
   const esc = (n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

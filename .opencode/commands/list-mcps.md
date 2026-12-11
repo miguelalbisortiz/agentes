@@ -20,26 +20,21 @@ Show the catalog of MCPs available to this project. Two sources:
 ## Output format
 
 ```
-MCPs (3 total: 2 active, 1 optional)
+MCPs (16 total: 1 active, 15 optional)
 
 ACTIVE (auto-loaded by opencode at boot)
   • context7
     Type:   local
-    Cmd:    npx -y @upstash/context7-mcp@3.2.3
+    Cmd:    npx -y @upstash/context7-mcp@4.9.9
     Use:    Fetch up-to-date library/framework docs via Context7
 
-  • playwright
-    Type:   local
-    Cmd:    npx -y @playwright/mcp@0.0.78
-    Use:    Drive a real browser for E2E tests, screenshots, scraping
-
-OPTIONAL (opt-in via /setup-mcp activate <name>)
+OPTIONAL (opt-in via node .opencode/bin/setup-mcp.js activate <name>)
   • github
-    Use:    Read GitHub issues, PRs, code search, repo metadata
+    Use:    Read GitHub issues, PRs, code search, repo metadata via the hosted endpoint
     Activate: /setup-mcp github
 
   • postgres
-    Use:    Read-only SQL queries against a PostgreSQL database
+    Use:    SQL against PostgreSQL through DBHub (read-only role recommended)
     Activate: /setup-mcp postgres
 ```
 
@@ -48,10 +43,10 @@ For `/list-mcps <name>`, show full detail:
 ```
 github (OPTIONAL — not loaded)
 
-Type:        stdio
-Command:     npx -y @modelcontextprotocol/server-github
-Env vars:    GITHUB_PERSONAL_ACCESS_TOKEN (required)
-Docs:        https://github.com/modelcontextprotocol/servers
+Type:        local bridge (mcp-remote) to the hosted GitHub MCP endpoint
+Command:     npx -y mcp-remote@0.18.1 https://api.githubcopilot.com/mcp/ ...
+Env vars:    GITHUB_PERSONAL_ACCESS_TOKEN (required, exported; config stores {env:...})
+Docs:        https://github.com/github/github-mcp-server
 
 Description:
   Read GitHub issues, PRs, code search, repo metadata directly from

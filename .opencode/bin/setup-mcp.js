@@ -12,7 +12,7 @@
  * Usage:
  *   node .opencode/bin/setup-mcp.js                  Interactive wizard
  *   node .opencode/bin/setup-mcp.js --list           List available optional MCPs
- *   node .opencode/bin/setup-mcp.js activate <name>  Activate one (will prompt for secrets)
+ *   node .opencode/bin/setup-mcp.js activate <name>  Activate one (checks required env vars)
  *   node .opencode/bin/setup-mcp.js disable <name>   Remove from opencode.json
  *   node .opencode/bin/setup-mcp.js status           Show which optionals are currently active
  */
@@ -66,43 +66,15 @@ function backup(file) {
   return bak
 }
 
-function prompt(question, { silent = false, defaultValue = "" } = {}) {
+function prompt(question, { defaultValue = "" } = {}) {
   return new Promise((resolve) => {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout })
     const def = defaultValue ? ` [${defaultValue}]` : ""
-    const q = silent ? `${question}${def}: ` : `${question}${def}: `
-    if (silent) {
-      // mute output
-      const stdin = process.openStdin()
-      const mutedRl = readline.createInterface({ input: stdin, output: null })
-      process.stdout.write(q)
-      mutedRl.question("", (answer) => {
-        mutedRl.close()
-        rl.close()
-        resolve(answer || defaultValue)
-      })
-      stdin.on("data", (char) => {
-        const c = char + ""
-        switch (c) {
-          case "\n": case "\r": case "\u0004":
-            process.stdout.write("\n")
-            break
-          default:
-            process.stdout.write("*")
-            break
-        }
-      })
-    } else {
-      rl.question(q, (answer) => {
-        rl.close()
-        resolve(answer || defaultValue)
-      })
-    }
+    rl.question(`${question}${def}: `, (answer) => {
+      rl.close()
+      resolve(answer || defaultValue)
+    })
   })
-}
-
-async function promptSecret(question) {
-  return prompt(question, { silent: true })
 }
 
 // ---------- core ----------
@@ -221,53 +193,49 @@ async function activate(name, template, opencode) {
   console.log(`\n  Activating MCP: ${mcpDef.name}`)
   console.log(`  ${mcpDef.description}\n`)
 
-  // collect env vars
+  // Non-secret settings (paths, base URLs) are written literally. Secrets are
+  // NEVER written to opencode.json: the entry stores `{env:VAR}` and OpenCode
+  // resolves it at load. If the variable is missing we abort before patching,
+  // so the user never ends up with a config that silently fails at boot.
   const env = {}
-  const secretKeys = new Set()
+  const secretKeys = []
+  const missing = []
   for (const [key, spec] of Object.entries(mcpDef.env || {})) {
-    if (spec.secret) secretKeys.add(key)
-    const label = spec.secret ? `${key} (hidden)` : key
-    const val = spec.secret
-      ? await promptSecret(`  ${label}${spec.required ? "" : " (optional)"}`)
-      : await prompt(`  ${label}${spec.required ? "" : " (optional)"}`, {
-          defaultValue: spec.default || ""
-        })
+    if (spec.secret) {
+      if (process.env[key]) secretKeys.push(key)
+      else if (spec.required) missing.push(key)
+      continue
+    }
+    const label = key
+    const val = await prompt(`  ${label}${spec.required ? "" : " (optional)"}`, {
+      defaultValue: spec.default || ""
+    })
     if (val) env[key] = val
     else if (spec.required) die(`  ${key} is required. Aborting.`)
   }
+  if (missing.length > 0) {
+    console.log("\n  Missing required environment variable(s):")
+    for (const k of missing) console.log(`    - ${k}`)
+    console.log("\n  Export them first so OpenCode inherits them (secrets never go in opencode.json):")
+    console.log(`    PowerShell:  $env:${missing[0]} = "<value>"`)
+    console.log(`    bash/zsh:    export ${missing[0]}="<value>"`)
+    console.log("\n  Nothing was written. Re-run this command in the same terminal.\n")
+    process.exit(1)
+  }
 
-  // resolve ${VAR} placeholders in the command array.
-  //
-  // Two modes, because one size leaks credentials:
-  //   command_env: "child"  -> leave the literal `${VAR}` in the command and put
-  //                            the value in `environment`. The child process (e.g.
-  //                            mcp-remote) expands it at runtime, so the secret
-  //                            never reaches opencode.json.
-  //   default                -> substitute at activation. Only for servers that
-  //                            accept the value as an argv flag (e.g. DBHub's
-  //                            --dsn). setup-mcp warns and the catalog documents
-  //                            that `git diff opencode.json` must be reviewed.
+  // Resolve ${VAR} placeholders in the command array. A secret becomes a
+  // `{env:VAR}` reference (OpenCode substitutes it over the raw config text,
+  // argv included); a non-secret setting is substituted literally.
   const childExpands = mcpDef.command_env === "child"
-  const leakedSecrets = []
   const command = (mcpDef.command || []).map((part) => {
+    // mcp-remote expands ${VAR} itself from its process environment.
     if (childExpands) return part
     return part.replace(/\$\{([A-Z_][A-Z0-9_]*)\}/g, (_, v) => {
+      if (secretKeys.includes(v)) return `{env:${v}}`
       if (!env[v]) die(`  command references \${${v}} but it was not provided.`)
-      if (secretKeys.has(v)) leakedSecrets.push(v)
       return env[v]
     })
   })
-  if (childExpands) {
-    const used = (mcpDef.command || []).join(" ").match(/\$\{([A-Z_][A-Z0-9_]*)\}/g) || []
-    for (const ph of used) {
-      const key = ph.slice(2, -1)
-      if (!env[key]) die(`  command references \${${key}} but it was not provided.`)
-    }
-    console.log("  [ok] credentials pass through the environment (the child expands ${VAR}).")
-  }
-  if (leakedSecrets.length > 0) {
-    console.log(`  [warn] secret(s) embedded in command args (${[...new Set(leakedSecrets)].join(', ')}). Prefer passing via environment, not command args.`)
-  }
 
   // patch opencode.json (V2 schema: mcp.servers.<name> + environment|headers)
   const bak = backup(OPENCODE_JSON)
@@ -280,14 +248,17 @@ async function activate(name, template, opencode) {
   if (type === "remote" && !mcpDef.url) {
     die(`  "${name}" is declared remote but has no url.`)
   }
-  if (type !== "remote" && Object.keys(env).length > 0) entry.environment = env
+  if (type !== "remote") {
+    const environment = { ...env }
+    for (const k of secretKeys) environment[k] = `{env:${k}}`
+    if (Object.keys(environment).length > 0) entry.environment = environment
+  }
   opencode.mcp.servers[name] = entry
 
-  // mark in the optional template that this one is active (for `--status`)
-  if (template?._meta) template._meta[`_active_${name}`] = new Date().toISOString()
-  // Persist both files
+  // Only opencode.json is written. The optional catalog is a tracked template;
+  // stamping `_active_*` into it dirtied the repo on every activation, and
+  // `--status` derives active servers from opencode.json anyway.
   saveJson(OPENCODE_JSON, opencode)
-  saveJson(OPTIONAL_TEMPLATE, template)
 
   console.log(`\n  [ok] ${name} added to opencode.json (mcp.servers.${name})`)
   if (bak) console.log(`  [ok] backup: ${path.basename(bak)}`)
@@ -310,9 +281,7 @@ async function disable(name, opencode, template) {
 
   const bak = backup(OPENCODE_JSON)
   delete opencode.mcp.servers[name]
-  if (template?._meta) delete template._meta[`_active_${name}`]
   saveJson(OPENCODE_JSON, opencode)
-  saveJson(OPTIONAL_TEMPLATE, template)
 
   console.log(`\n  [ok] ${name} removed from opencode.json`)
   if (bak) console.log(`  [ok] backup: ${path.basename(bak)}`)
@@ -428,7 +397,7 @@ async function main() {
     setup-mcp.js                       Interactive wizard
     setup-mcp.js --list                List available optional MCPs
     setup-mcp.js --status              Show active + optional MCPs
-    setup-mcp.js activate <name>       Activate one (prompts for secrets)
+    setup-mcp.js activate <name>       Activate one (checks required env vars)
     setup-mcp.js disable <name>        Remove from opencode.json
     setup-mcp.js --help                This help
 
