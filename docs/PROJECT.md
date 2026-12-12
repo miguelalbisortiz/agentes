@@ -147,7 +147,6 @@
 - 2026-12-04 — [session](sessions/2026-12-04-pack-pending-audit.md): "2026 12 04 pack pending audit"
 - 2026-11-09 — [report](reports/2026-11-04_0932-port-verification.report.md): "port verification.report"
 - 2026-10-19 — [plan](plans/2026-10-19_1100-redactor.plan.md): "redactor.plan"
-- 2026-10-07 — [report](reports/2026-10-07_1313-ecc-vs-open.report.md): "ecc vs open.report"
 - 2026-08-12 — [prd](prds/2026-08-12-optimize-pack-token-consumption.prd.md): "2026 08 12 optimize pack token consumption.prd"
 - 2026-12-04 — [prd](prds/2026-12-04_2052-eval-live-compare.prd.md): "eval live compare.prd"
 - 2026-12-09 — [audit](audits/2026-12-09_1200-opencode-pack-critical-audit.audit.md): "opencode pack critical audit.audit"

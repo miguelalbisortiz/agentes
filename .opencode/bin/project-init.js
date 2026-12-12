@@ -41,6 +41,16 @@ const BIN_DIR = path.join(__dirname); // .opencode/bin
 const PLUGINS_DIR = path.join(ROOT, '.opencode', 'plugins');
 const DOCS_DIR = path.join(ROOT, 'docs');
 
+// Working notes that only exist on the maintainer's machine (.gitignore).
+// Never turn them into Recent Activity links: a clean clone (CI) does not have
+// the file, so the link 404s and lint-docs R6 fails. Keep this list in sync
+// with .gitignore and lint-docs.js SKIP_FILES.
+const LOCAL_ONLY = new Set([
+  'PENDIENTES.md',
+  'ANALISIS-ECC.md',
+  '2026-10-07_1313-ecc-vs-open.report.md',
+]);
+
 // ---------- arg parsing ----------
 
 function parseArgs(argv) {
@@ -678,7 +688,7 @@ function detect() {
       const dir = path.join(DOCS_DIR, sub);
       if (!fs.existsSync(dir)) continue;
       for (const f of listDir(dir, f => f.endsWith('.md'))) {
-        if (f === 'LATEST.md' || f === 'README.md') continue; // pointers, not activity
+        if (f === 'LATEST.md' || f === 'README.md' || LOCAL_ONLY.has(f)) continue; // pointers/notes, not activity
         const stat = fs.statSync(path.join(dir, f));
         recent.push({
           type: sub.replace(/s$/, ''),  // 'prds' → 'prd'
