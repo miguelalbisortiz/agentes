@@ -1,6 +1,6 @@
 {
   "name": "opencode-starter-pack",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Sin plugins npm: el pack trae plugins locales de la API V2 en .opencode/plugins/ (auto-cargados). El archivo queda por si algun dia hace falta una dependencia npm.",
   "engines": {

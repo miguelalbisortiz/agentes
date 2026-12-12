@@ -24,6 +24,7 @@ Aprendizajes acumulados del proyecto. `/session-end` lo actualiza vía `project-
 - Las junctions legacy `.opencode/agent` y `.opencode/skill` **no se crean** desde OpenCode 1.14: `smoke-test` falla si existen. Un clon limpio está en el estado correcto y ninguna herramienta debe recrearlas.
 - Un test que replica las regexes del código no prueba el código: importa el artefacto real. Node ≥22.18 importa `.ts` sin flags (type stripping) y un stub de `@opencode/plugin` basta para ejecutar el hook sin opencode ni API.
 - El instalador copia `.opencode/` entero: todo script que dependa de `evals/` (no instalado) o del router sin podar es deuda. Podarlo con lista explícita y control negativo en `installer-test`; `smoke-test` exige `.opencode/CHANGELOG.md`, así que no se poda sin cambiar ese contrato.
+- **Un gate que mide bytes crudos del checkout miente** (2026-12-12): `verify-lockfile`, los índices y el techo de `router-detail` contaban el CRLF local; CI comprueba un clon LF y los cuatro runs salían rojos con la batería local verde. Regla: hashear/medir contenido canónico (LF, binarios intactos) y probarlo en un `git worktree add --detach` (LF), que es lo que ve CI. Reproducir el fallo con el artefacto viejo (`git show HEAD:…`) y cerrar con el nuevo; si el control pasa con ambos, no prueba nada.
 
 ## Verificación
 
