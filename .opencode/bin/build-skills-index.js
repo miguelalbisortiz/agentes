@@ -41,7 +41,7 @@ function parseFrontmatter(content) {
   if (end === -1) return null;
   const fm = stripped.slice(3, end);
   const out = {};
-  for (const line of fm.split(/\r?\n/)) {
+  for (const line of fm.split(/\r\n|\n|\r/)) {
     const m = line.match(/^([a-z_]+)\s*:\s*(.*)$/i);
     if (m) {
       let v = m[2].trim();

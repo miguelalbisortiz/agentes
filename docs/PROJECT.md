@@ -39,7 +39,7 @@
 
 - **Language**: JavaScript
 - **Framework**: opencode (agents, commands, skills, plugins)
-- **Runtime / Build**: Node >=20.0.0
+- **Runtime / Build**: Node >=20.18.1
 - **Package manager**: ninguno (cero dependencias)
 - **Database**: none detected
 - **Deployment**: not detected

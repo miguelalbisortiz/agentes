@@ -1,7 +1,7 @@
 {
   "version": 2,
   "algorithm": "sha256",
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-11",
   "skills": {
     "api-contract-tester": {
       "hash": "9c6270190b3a24a09c4e11c4fca7d1881c6c012becb8b262e7b291d97d509e9d",
@@ -24,7 +24,7 @@
       "files": 1
     },
     "caveman": {
-      "hash": "5615cd0ad824b624a8324cad95dc05bfba5f30be78f91eb0d0fc41f51e6e1a36",
+      "hash": "58bc12a201f05e7b93ac68363c638edd0ba1e90d7b6a954c979e40ca4b74113f",
       "files": 2
     },
     "checkpoint-mode": {
@@ -156,7 +156,7 @@
       "files": 1
     },
     "pack-reference": {
-      "hash": "7678630727226bce59a45725cd17ffff7e8ece876ea43bec793e46e4904d6734",
+      "hash": "96b5b99fe67dba12772449ef7a9afbddac5ae1ac538386b44094862a26bb4718",
       "files": 1
     },
     "performance-budget": {

@@ -4,7 +4,7 @@
  *
  * Checks (zero deps, Node stdlib only):
  *   - agents: description required, mode present, permissions (V2 list) required shape
- *   - skills: name + description required, description 1-1024 chars
+ *   - skills: name + description required, description 20-180 chars
  *   - commands: description required
  *   - cross-references: skill files referenced in code must exist
  *
@@ -216,8 +216,8 @@ function validateSkillFile(file) {
 
   if (!fm.description || fm.description.trim().length === 0) {
     log('fail', `skill/${base}/SKILL.md`, 'missing required field: description');
-  } else if (fm.description.length > 1024) {
-    log('fail', `skill/${base}/SKILL.md`, `description too long (${fm.description.length} chars, max 1024)`);
+  } else if (fm.description.length > 180) {
+    log('fail', `skill/${base}/SKILL.md`, `description too long (${fm.description.length} chars, max 180)`);
   } else if (fm.description.length < 20) {
     log('warn', `skill/${base}/SKILL.md`, `description too short (${fm.description.length} chars, min 20)`);
   } else if (!/^Use (this skill )?when\b/i.test(fm.description)) {

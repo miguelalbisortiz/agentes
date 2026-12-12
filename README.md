@@ -410,9 +410,9 @@ SAVINGS     51%            suelo 30% PASS · meta 40% MET
 | Concepto | Coste | ¿Siempre? |
 |---|---:|---|
 | `AGENTS.md` + MCP + plugins | ~1 446 tok | ✅ sí (lo que mide el número de arriba) |
-| 61 descripciones de skills | ~1 883 tok | ✅ sí — se listan en cada paso |
+| 61 descripciones de skills | ~1 964 tok | ✅ sí — se listan en cada paso |
 | 87 descripciones de agents | ~2 165 tok | ✅ sí |
-| **boot real** | **~5 494 tok** | |
+| **boot real** | **~5 575 tok** | |
 | Cuerpos `SKILL.md` | — | ❌ bajo demanda |
 | Router de despacho (`router`) | ~1 846 tok | ❌ solo al dispatchar |
 | `/route` | ~3 158 tok | ❌ solo si se pide |
