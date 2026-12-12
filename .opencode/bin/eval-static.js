@@ -363,7 +363,10 @@ function kRouter(c) {
 function kRouterDetail(c) {
   const f = path.join(ROOT, '.agents', 'skills', 'router-detail', 'SKILL.md')
   let b
-  try { b = fs.statSync(f).size } catch (e) { return { ok: false, detail: 'no existe router-detail/SKILL.md' } }
+  try {
+    // Canonical size (LF): a CRLF checkout must not spend the 6.000 B ceiling.
+    b = Buffer.byteLength(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), 'utf8')
+  } catch (e) { return { ok: false, detail: 'no existe router-detail/SKILL.md' } }
   const max = (c.maxBytes != null) ? c.maxBytes : 6000
   return { ok: b <= max, detail: b + ' B (max ' + max + ')' }
 }

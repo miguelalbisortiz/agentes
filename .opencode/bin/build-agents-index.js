@@ -61,15 +61,17 @@ function listAgents() {
     .filter(f => f.endsWith('.md') && f !== 'INDEX.md')
     .map(f => {
       const full = path.join(AGENTS_DIR, f);
-      const stat = fs.statSync(full);
       const content = fs.readFileSync(full, 'utf8');
+      // Canonical size (LF) so a Windows checkout and a clean clone render the
+      // same index; raw stat.size would differ by one byte per CRLF line.
+      const size_bytes = Buffer.byteLength(content.replace(/\r\n/g, '\n'), 'utf8');
       const fm = parseFrontmatter(content) || {};
       return {
         name: f.replace(/\.md$/, ''),
         filename: f,
         description: (fm.description || '').trim(),
         mode: (fm.mode || '').trim(),
-        size_bytes: stat.size,
+        size_bytes,
         category: categorize(f),
       };
     });

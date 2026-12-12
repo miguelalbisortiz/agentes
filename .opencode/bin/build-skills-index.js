@@ -67,14 +67,15 @@ function listSkills() {
     .map(dirName => {
       const skillFile = path.join(SKILLS_DIR, dirName, 'SKILL.md');
       if (!fs.existsSync(skillFile)) return null;
-      const stat = fs.statSync(skillFile);
       const content = fs.readFileSync(skillFile, 'utf8');
+      // Canonical size (LF) so the rendered total does not depend on checkout EOL.
+      const size_bytes = Buffer.byteLength(content.replace(/\r\n/g, '\n'), 'utf8');
       const fm = parseFrontmatter(content) || {};
       return {
         name: dirName,
         description: (fm.description || '').trim(),
         triggers: Array.isArray(fm.triggers) ? fm.triggers : [],
-        size_bytes: stat.size,
+        size_bytes,
         category: categorize(dirName),
       };
     })
